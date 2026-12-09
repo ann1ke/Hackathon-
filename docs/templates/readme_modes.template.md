@@ -1,6 +1,6 @@
 ## Result at the official settings (50,000 rows, seed 2834727)
 
-Selected supported modes from one matched historical comparison: every column below comes from the same benchmark run, on the same machine, with the same
+One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
 input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
 `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
 `python -m rulecheck <file> --strict` exits with 0 for every mode.
@@ -15,12 +15,11 @@ input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scor
 | Platform | @@prov.platform@@ |
 | Command | `@@prov.command@@` |
 
-**About the baseline.** DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
-reports 35,935 violating rows and S_pMSE 22.41 for the same seed. On our machine DUO's unmodified
-`scripts/baseline.py`, in a fresh environment with synthpop-py 1.0.0 from PyPI, gives the baseline shown above. We
-have not established which difference in platform or packages causes this; DUO's docs say to expect small
-differences between environments. Compare each mode with the baseline of the same run, as this table does, and not
-with a baseline from another machine.
+**About the baseline.** The baseline column is DUO's own baseline: 35,935 violating rows and S_pMSE mean 22.41,
+exactly the numbers in DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md),
+in the environment DUO documents (Python 3.13, synthpop-py 1.0.0, pandas 3.1.1, scikit-learn 1.9.1, numpy 2.5.5).
+With other package versions the numbers shift slightly (on a macOS machine with pandas 3.1.2 and Python 3.14 the
+baseline was 21.92), so always compare each mode with the baseline of the same run, as this table does.
 
 ## Modes: quality against cost
 
@@ -31,7 +30,7 @@ replaced by newly generated ones. Near-copies (one column differs from a real re
 rare, as on DUO's data. The report and the app show the privacy results (copies removed, near-copies, distance to
 the closest real record).
 
-`fast` is the engine described below. The other modes let it generate a larger pool of rule-valid rows and keep the
+`fast` is the core constraint-aware engine. The other modes let it generate a larger pool of rule-valid rows and keep the
 rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a guard that
 keeps the distance to real records where the engine has it. `max_fidelity` builds half of its pool with smoother
 trees, which makes it both more accurate and further from the real records.

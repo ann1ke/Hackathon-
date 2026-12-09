@@ -35,16 +35,16 @@ The original synthpop-py library remains unchanged. Our implementation uses its 
 
 ## Results at a glance
 
-In our matched benchmark using DUO's challenge dataset, 50,000 generated rows and seed `2834727`:
+At the official settings (DUO's data, 50,000 rows, seed `2834727`, DUO's `scripts/evaluate.py`; the baseline equals DUO's published baseline):
 
 | Metric | synthpop-py baseline | Our max-fidelity mode |
 |---|---:|---:|
 | Generated rows | 50,000 | 50,000 |
-| Rows violating business rules | 35,862 | **0** |
-| Invalid rows | 71.72% | **0%** |
+| Rows violating business rules | 35,935 | **0** |
+| Invalid rows | 71.87% | **0%** |
 | Business rules passing validation | 3/10 | **10/10** |
-| Mean S_pMSE ↓ | 21.92 | **12.37** |
-| Relative improvement in mean S_pMSE | — | **43.6%** |
+| Mean S_pMSE ↓ | 22.41 | **12.35** |
+| Relative improvement in mean S_pMSE | — | **44.9%** |
 
 **Zero business rule violations, with improved statistical fidelity in the measured benchmark.**
 
@@ -228,7 +228,7 @@ See the [generated benchmark tables](../README.md#benchmark-results) and the [fu
 
 We also evaluated a generate-and-discard approach during the development of the first constraint engine.
 
-| Approach — historical experiment | Invalid rows | Mean S_pMSE ↓ |
+| Approach — historical experiment (another environment, baseline 21.92 there) | Invalid rows | Mean S_pMSE ↓ |
 |---|---:|---:|
 | Unconstrained baseline | 35,862 | 21.92 |
 | Generate and discard invalid records | 0 | 114.89 |

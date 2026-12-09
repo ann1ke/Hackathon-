@@ -1,5 +1,5 @@
 {
- "code_commit": "267080b0fcb11e4a15c577fdd0fcf8f86bfe3d6f",
+ "code_commit": "69c30dca67955b5344f551061aa240caddb80120",
  "code_changed_since_commit": [],
  "challenge_commit": "574fea69ba9d4bb8278c01946b3b1b8effac9f9d",
  "input_file": "Synthetic_Homicide.csv",
@@ -19,14 +19,14 @@
   2024,
   555
  ],
- "python": "3.14.6",
+ "python": "3.13.18",
  "packages": {
   "synthpop-py": "1.0.0",
-  "pandas": "3.1.2",
+  "pandas": "3.1.1",
   "scikit-learn": "1.9.1",
   "numpy": "2.5.5",
   "scipy": "1.18.1"
  },
- "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
- "command": "python benchmarks/benchmark_modes.py --challenge <onegov3-synthpop-py> --workers 6"
+ "platform": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+ "command": "python benchmarks/benchmark_modes.py --challenge <onegov3-synthpop-py> --workers 3"
 }

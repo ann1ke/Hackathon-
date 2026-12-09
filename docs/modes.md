@@ -29,11 +29,11 @@ Full tables with every run: [results/modes/benchmark.md](../results/modes/benchm
 
 | | S_pMSE mean, seed 2834727 | S_pMSE mean, 5 seeds | violating rows | `rulecheck --strict` | exact copies per 50,000 | near-copies per 50,000 | closest-record distance, 5th pct | S_pMSE on holdout | seconds | peak memory |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 36,092 per run | fails | 0.6 | 4.5 | 0.1177 | 187.7 | 4.0 | 405 MB |
-| `fast` | 24.30 | 24.22 ± 0.27 | 0 | passes | 0.0 | 0.0 | 0.1181 | 200.4 | 5.4 | 611 MB |
-| `balanced` | 16.80 | 16.69 ± 0.09 | 0 | passes | 0.0 | 0.0 | 0.1181 | 189.3 | 14.0 | 887 MB |
-| **`max_fidelity`** | **12.37** | **12.57 ± 0.14** | **0** | passes | **0.0** | 0.0 | 0.1273 | 177.3 | 71.7 | 1,759 MB |
-| rejected: CART proposal calibration (the "8.38" run) | 8.36 | 8.30 ± 0.11 | 0 | passes | 55.6 | 134.5 | 0.1051 | 313.4 | 32.4 | 1,739 MB |
+| baseline (synthpop-py defaults, no rules) | 22.41 | 22.10 ± 0.35 | 36,147 per run | fails | 0.6 | 8.0 | 0.1180 | 186.4 | 8.1 | 327 MB |
+| `fast` | 24.34 | 24.32 ± 0.16 | 0 | passes | 0.0 | 0.0 | 0.1176 | 200.2 | 11.7 | 422 MB |
+| `balanced` | 16.70 | 16.64 ± 0.10 | 0 | passes | 0.0 | 0.0 | 0.1179 | 187.8 | 30.0 | 603 MB |
+| **`max_fidelity`** | **12.35** | **12.49 ± 0.14** | **0** | passes | **0.0** | 0.0 | 0.1274 | 177.5 | 150.6 | 1,008 MB |
+| rejected: CART proposal calibration (the "8.38" run) | 8.38 | 8.30 ± 0.07 | 0 | passes | 58.2 | 109.5 | 0.1043 | 312.0 | 68.7 | 959 MB |
 
 Exact copies: synthetic rows equal to a real row in all columns. Near-copies: rows that differ from a real row in
 exactly one column. Closest-record distance: Gower distance, higher = further from the real records. Holdout: fit on
@@ -42,8 +42,8 @@ half of the rows, score against the other half (lower is better; only compare ho
 - **No exact copies, and here no near-copies.** `synthesise()` replaces every row that equals a real record, in
   every mode, and also every row that differs from a real record in only one column when such rows are rare
   (see [No exact copies](#no-exact-copies)). The baseline and the rejected configuration are shown as they come.
-- **`max_fidelity` has the best measured mean S_pMSE among supported modes:** 12.57 against 24.22 for `fast` and 22.08 for the baseline, with 0 violations.
-- It also improves mean holdout S_pMSE (177.3 against 187.7 for the baseline) and has no near-copies on this benchmark. See [Evidence](#evidence).
+- **`max_fidelity` has the best measured mean S_pMSE among supported modes:** 12.49 against 24.32 for `fast` and 22.10 for the baseline, with 0 violations.
+- It also improves mean holdout S_pMSE (177.5 against 186.4 for the baseline) and has no near-copies on this benchmark. See [Evidence](#evidence).
 - **Still rejected:** the configuration behind the earlier 8.38. It has the lowest official score in the table and
   the worst holdout score, the most copies and the smallest distance to real records.
 
@@ -109,10 +109,10 @@ with an error. In the selection modes a pool row that equals a real record alrea
 The report says how many rows were replaced (`report["privacy"]["exact_copies_removed"]`), and the app shows the
 privacy results next to those of plain synthpop-py.
 
-In the benchmark (5 seeds, 50,000 rows): copies removed per run: `fast` 1.6, `balanced` 0.0,
+In the benchmark (5 seeds, 50,000 rows): copies removed per run: `fast` 1.2, `balanced` 0.0,
 `max_fidelity` 0.0. Exact copies left: 0 in every run of
 every mode (0 in total over all 30 mode runs). Plain synthpop-py: 0.6 per run;
-the rejected configuration: 55.6.
+the rejected configuration: 58.2.
 
 **Near-copies.** A near-copy differs from a real record in exactly one column
 (`privacy.closest_record_distance(..., mismatches=True)`). We found that our own engine produced about twice as many
@@ -125,10 +125,10 @@ they are replaced, in every mode, **when copies and near-copies together are at 
 (`privacy.disclosive_rows`). Above that share, resembling a real row is a normal property of the data (few or coarse
 columns) and near-copies are only counted and reported.
 
-In the benchmark: near-copies removed per run: `fast` 9.4, `balanced` 0.0,
+In the benchmark: near-copies removed per run: `fast` 6.2, `balanced` 0.0,
 `max_fidelity` 0.0 (for the selection modes this
 is 0 because such pool rows already have weight 0). Near-copies left, counted on 20,000 rows of each of the
-30 mode runs: 0. Plain synthpop-py: 18 in its 10 runs.
+30 mode runs: 0. Plain synthpop-py: 27 in its 10 runs.
 
 ## Evidence
 
@@ -139,18 +139,18 @@ is 0 because such pool rows already have weight 0). Near-copies left, counted on
 
 | | S_pMSE vs train half | S_pMSE vs holdout half |
 |---|---:|---:|
-| baseline (synthpop-py defaults) | 43.5 | 187.7 |
-| `fast` | 52.4 | 200.4 |
-| `balanced` | 39.3 | 189.3 |
-| `max_fidelity` | 30.0 | 177.3 |
-| rejected: CART proposal calibration | 22.8 | 313.4 |
+| baseline (synthpop-py defaults) | 43.1 | 186.4 |
+| `fast` | 51.9 | 200.2 |
+| `balanced` | 38.8 | 187.8 |
+| `max_fidelity` | 30.1 | 177.5 |
+| rejected: CART proposal calibration | 21.9 | 312.0 |
 | control: resampled training rows (pure copying) | 0.9 | 1028.3 |
 
 `max_fidelity` is below the baseline on holdout in
 5 of 5. The settings of `max_fidelity` were chosen on five development splits (1901, 7, 11, 22, 33),
 two of which are in this benchmark. On the three splits that were never used for any choice (99, 2024, 555):
-`max_fidelity` 183.4, `balanced` 195.8,
-`fast` 211.5, baseline 193.2, CART proposal calibration 318.6.
+`max_fidelity` 183.1, `balanced` 193.3,
+`fast` 210.3, baseline 191.4, CART proposal calibration 318.5.
 
 ### Privacy signals on the same holdout runs
 
@@ -160,11 +160,11 @@ leaks nothing gives 50%.
 
 | | exact copies, train / holdout | near-copies, train / holdout | closest-record distance 5th pct, train / holdout | median, train / holdout | closer to train |
 |---|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults) | 1.0 / 0.0 | 4.5 / 0.0 | 0.1244 / 0.1632 | 0.2242 / 0.2488 | 68.8% |
-| `fast` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1250 / 0.1621 | 0.2239 / 0.2481 | 68.6% |
-| `balanced` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1249 / 0.1626 | 0.2244 / 0.2480 | 68.1% |
-| `max_fidelity` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1372 / 0.1624 | 0.2315 / 0.2473 | 63.4% |
-| rejected: CART proposal calibration | 146.8 / 0.0 | 339.0 / 0.0 | 0.0919 / 0.1615 | 0.2123 / 0.2463 | 73.4% |
+| baseline (synthpop-py defaults) | 0.6 / 0.0 | 5.5 / 0.0 | 0.1235 / 0.1627 | 0.2241 / 0.2488 | 68.9% |
+| `fast` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1258 / 0.1622 | 0.2242 / 0.2479 | 68.4% |
+| `balanced` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1250 / 0.1624 | 0.2244 / 0.2484 | 68.4% |
+| `max_fidelity` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1373 / 0.1622 | 0.2313 / 0.2471 | 63.3% |
+| rejected: CART proposal calibration | 152.2 / 0.0 | 349.5 / 0.0 | 0.0917 / 0.1615 | 0.2122 / 0.2465 | 73.6% |
 | control: pure copying | 50,000.0 / 0.0 | 0.0 / 0.0 | 0.0000 / 0.1611 | 0.0000 / 0.2481 | 100.0% |
 
 Near-copies are measured on 20,000 sampled rows per run and scaled to 50,000. The modes remove them (see above);
@@ -173,9 +173,9 @@ the baseline and the rejected configuration are shown as they come.
 ### Cost
 
 Seed 2834727, all rows, each run alone in its own process (a 10-core Mac with 24 GB, one BLAS thread):
-`fast` 5.4 s / 611 MB, `balanced` 14.0 s / 887 MB,
-`max_fidelity` 71.7 s /
-1,759 MB (baseline 4.0 s / 405 MB). `max_fidelity` takes about 13 times as
+`fast` 11.7 s / 422 MB, `balanced` 30.0 s / 603 MB,
+`max_fidelity` 150.6 s /
+1,008 MB (baseline 8.1 s / 327 MB). `max_fidelity` takes about 13 times as
 long as `fast`. Time and memory grow linearly with n × pool size.
 
 ### Second dataset
@@ -201,16 +201,16 @@ near-copies). On data like this the copy rules are the wrong tool. See the limit
 ## Why the 8.38 configuration stays rejected
 
 `CalibratedCart` (8 CART proposals per row, 7 calibration passes; `results/quality/`) scores
-8.36 at seed 2834727 and 8.30 ± 0.11 over 5 seeds with 0 violations. Measured like
+8.38 at seed 2834727 and 8.30 ± 0.07 over 5 seeds with 0 violations. Measured like
 every other candidate:
 
-- **Exact copies:** 55.6 per 50,000 rows on the full data (plain synthpop-py: 0.6).
-  Fitted on half of the data it reproduces 147 training rows per 50,000 and
+- **Exact copies:** 58.2 per 50,000 rows on the full data (plain synthpop-py: 0.6).
+  Fitted on half of the data it reproduces 152 training rows per 50,000 and
   0.0 holdout rows.
 - **Distance to the closest record:** 5th percentile 0.092 for training records against
-  0.124 for plain synthpop-py; 73.4% of its rows are closer to a training record
-  than to any holdout record (plain synthpop-py: 68.8%).
-- **Holdout:** 313.4 against 200.4 for `fast` (56% worse).
+  0.124 for plain synthpop-py; 73.6% of its rows are closer to a training record
+  than to any holdout record (plain synthpop-py: 68.9%).
+- **Holdout:** 312.0 against 200.2 for `fast` (56% worse).
 
 It calibrates every cell of every two-way table, including cells with one or two original rows, so it learns the
 sample's noise. It is not registered as a mode and does not appear in the app; `modes.run_profile` with
@@ -239,7 +239,7 @@ closest-record distance (5th pct, train half) 0.1264.
 | Mixed pool, threshold 5, pool 8 × n | 12.48 | 195.1 | 0.1379 | Rejected: no better official score and worse on holdout (4 of 5 splits finished). |
 | Mixed pool, leaves 3 + 20 | 12.39 | 173.1 | 0.1171 | Rejected: closer to the real records than the 4x development reference (3 of 5 splits finished). |
 | Mixed pool, leaves 5 + 10 + 20, pool 6 × n | 12.81 | 174.5 | 0.1386 | Works; a cheaper alternative, slightly behind the chosen setting. |
-| CART proposal calibration (the 8.38 run) | 8.30 | 313.4 (benchmark splits) | 0.092 | Rejected: copies and overfits. |
+| CART proposal calibration (the 8.38 run) | 8.30 | 312.0 (benchmark splits) | 0.092 | Rejected: copies and overfits. |
 
 Not done: the last experiment round was stopped early to leave time for the final benchmark, so some mixed-pool
 variants have results on fewer than five development splits (the column "dev splits" in experiments.md). None of
@@ -279,7 +279,7 @@ were not explored.
 - **One dataset, one machine, settings chosen on this dataset.** The method ran unchanged on the students example,
   but leaf sizes 5 + 20 and threshold 10 were only validated here. On other data repeat the holdout check:
   `python benchmarks/benchmark_modes.py --one max_fidelity --split 1`.
-- **Environment:** baseline numbers differ slightly between environments (this machine: 21.92).
+- **Environment:** baseline numbers differ slightly between environments (this machine: 22.41).
 
 ## Reproduce
 
