@@ -288,3 +288,32 @@ def test_coverage_label_says_which_rules_the_zero_covers():
     assert h.coverage_label({"total": 10, "approved": 9, "not_approved": ["4a"]}) == \
         "Approved subset: 9 of 10 rules enforced"
     assert h.coverage_label({"total": 2, "approved": 0, "not_approved": ["a", "b"]}).startswith("No rules evaluated")
+
+
+# --- public demo mode ------------------------------------------------------------------------------
+
+def test_demo_mode_follows_the_variable_then_the_streamlit_cloud_path():
+    from pathlib import Path
+    cloud, local = Path("/mount/src/hackathon-"), Path("/home/me/Hackathon-")
+    assert h.demo_mode({"DEMO_MODE": "1"}, local) and h.demo_mode({"DEMO_MODE": "true"}, local)
+    assert not h.demo_mode({"DEMO_MODE": "0"}, cloud)
+    assert h.demo_mode({}, cloud) and not h.demo_mode({}, local)
+
+
+def test_demo_caps_rows_per_mode():
+    assert h.max_rows("fast", demo=True) == 50_000
+    assert h.max_rows("max_fidelity", demo=True) == 10_000
+    assert h.max_rows("max_fidelity", demo=False) == 200_000
+
+
+def test_demo_needs_a_typed_greenpt_key_and_refuses_other_servers(monkeypatch):
+    monkeypatch.setenv("GREENPT_API_KEY", "server-key-must-not-be-used")
+    with pytest.raises(h.AppError, match="no API key of its own"):
+        h.make_client("greenpt", "", demo=True)
+    with pytest.raises(h.AppError, match="only supports GreenPT"):
+        h.make_client("local", "k", base_url="http://169.254.169.254/v1", demo=True)
+
+
+def test_duo_data_is_found_in_this_repo_without_onegov3_repo(monkeypatch):
+    monkeypatch.delenv("ONEGOV3_REPO", raising=False)
+    assert h.find_duo_csv() is not None

@@ -33,6 +33,30 @@ ROOT = Path(__file__).resolve().parent
 DUO_CSV_NAME = "Synthetic_Homicide.csv"
 
 
+def demo_mode(env: Mapping[str, str] | None = None, root: Path = ROOT) -> bool:
+    """The locked-down public demo: DEMO_MODE=1 turns it on, DEMO_MODE=0 off. Without the variable it is on
+    when the app runs on Streamlit Community Cloud (which serves apps from /mount/src)."""
+    value = (os.environ if env is None else env).get("DEMO_MODE", "").strip().lower()
+    if value in {"1", "true", "yes", "on"}:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+    return root.as_posix().startswith("/mount/src/")
+
+
+DEMO = demo_mode()
+# In the demo, rows are capped so one visitor cannot exhaust the shared server (Max fidelity at 50,000 rows
+# takes ~150 s and ~0.9 GB; Fast at 50,000 rows ~15 s and ~0.3 GB).
+DEMO_MAX_ROWS = {"fast": 50_000}
+DEMO_MAX_ROWS_OTHER = 10_000
+MAX_ROWS = 200_000
+
+
+def max_rows(mode: str, demo: bool | None = None) -> int:
+    demo = DEMO if demo is None else demo
+    return DEMO_MAX_ROWS.get(mode, DEMO_MAX_ROWS_OTHER) if demo else MAX_ROWS
+
+
 class AppError(ValueError):
     """An error with a message meant for the person using the app."""
 
@@ -44,7 +68,8 @@ def find_duo_csv() -> Path | None:
     candidates = []
     if os.environ.get("ONEGOV3_REPO"):
         candidates.append(Path(os.environ["ONEGOV3_REPO"]).expanduser())
-    candidates += [ROOT.parent / "onegov3-synthpop-py", Path.home() / "Desktop" / "hackaton" / "onegov3-synthpop-py"]
+    candidates += [ROOT,   # data/ in this repo: a copy for hosting (see data/README.md)
+                   ROOT.parent / "onegov3-synthpop-py", Path.home() / "Desktop" / "hackaton" / "onegov3-synthpop-py"]
     for repo in candidates:
         path = repo / "data" / DUO_CSV_NAME
         if path.is_file():
@@ -547,11 +572,17 @@ def coverage_label(coverage: Mapping[str, Any]) -> str:
     return f"Approved subset: {approved} of {total} rules enforced"
 
 
-def make_client(provider: str, api_key: str = "", model: str = "", base_url: str = ""):
+def make_client(provider: str, api_key: str = "", model: str = "", base_url: str = "", demo: bool | None = None):
     """An OpenAI-compatible client for the agent. A key typed in the app is used for this client only:
     it is passed through a temporary environment variable that is removed at once, never written anywhere."""
     from synthpop_constraints.agent import OpenAICompatibleClient
 
+    if DEMO if demo is None else demo:   # the public demo holds no key and never calls a server a visitor names
+        if provider != "greenpt":
+            raise AppError("the public demo only supports GreenPT")
+        if not api_key.strip():
+            raise AppError("the public demo has no API key of its own: paste your own GreenPT key under "
+                           "'Assistant settings', or run the app locally")
     if provider == "greenpt":
         base_url = GREENPT_BASE_URL
     elif not base_url.strip():

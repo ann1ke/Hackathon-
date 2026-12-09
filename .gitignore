@@ -7,3 +7,4 @@ __pycache__/
 # synthetic CSVs are large and reproducible with the scripts in examples/
 results/*.csv
 results/modes/*.csv
+build/
