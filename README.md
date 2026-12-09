@@ -38,8 +38,10 @@ streamlit run app.py                 # opens http://localhost:8501 (served on th
    `ONEGOV3_REPO=/path/to/onegov3-synthpop-py`) or the artificial students dataset.
 2. **Rules**: write them in TOML (no AI needed; the example's rule file is pre-filled), or switch on the
    **AI rule assistant** in the sidebar and write them in plain English. The assistant drafts rules, checks them
-   with the deterministic validator and asks a question when the text is ambiguous. Model: GreenPT (EU) or any
-   local OpenAI-compatible server (e.g. Ollama: `http://localhost:11434/v1`).
+   with the deterministic validator and asks a question when the text is ambiguous, and always asks how empty
+   values count for columns that can be empty; choosing an option applies it without a model call. Model:
+   GreenPT (EU, default `glm-5.3`, the benchmarked model) or any local OpenAI-compatible server (e.g. Ollama:
+   `http://localhost:11434/v1`).
 3. **Review**: every rule shows its status and the reason (holds in the original data, how often it fires on
    scrambled test data, warnings). Approve, edit (creates a new version) or reject it with a reason, or let the
    assistant revise it. **Nothing is used without approval.**

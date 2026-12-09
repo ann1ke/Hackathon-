@@ -150,6 +150,8 @@ def test_a_typed_key_is_not_left_in_the_environment(monkeypatch):
     client = h.make_client("greenpt", api_key="sk-test-123456", model="m")
     assert client.describe()["host"] == "api.greenpt.ai" and client.model == "m"
     assert dict(os.environ) == before and "sk-test-123456" not in json.dumps(client.describe())
+    monkeypatch.delenv("RULE_AGENT_MODEL", raising=False)
+    assert h.make_client("greenpt", api_key="sk-test-123456").model == "glm-5.3"  # the benchmarked model
     local = h.make_client("local", base_url="http://localhost:11434/v1", model="llama")
     assert local.describe()["host"] == "localhost"
 
@@ -190,3 +192,14 @@ def test_comparison_table_and_report(df):
     md = h.report_markdown(full)
     assert "| order | end after start |" in md and "audit log" in md
     assert CANARY not in h.to_json(full)  # the report holds no data values
+
+
+def test_question_topics_and_option_labels():
+    from synthpop_constraints.agent.schemas import Option, Question
+
+    q = Question(id="q", requirement="r", question="?", why_it_matters="!", topics=["empty_values", "scope"],
+                 options=[Option(label="fine", when="notna(a)", then="a > 1"), Option(label="strict", then="a > 1")])
+    assert h.question_topics(q) == "[🕳️ Empty values] · [🎯 Scope]"
+    assert h.question_topics(q.model_copy(update={"topics": ["other"]})) == ""
+    assert h.option_label(q.options[0]) == "fine  →  if notna(a) then a > 1"
+    assert h.option_label(q.options[1]) == "strict  →  always a > 1"

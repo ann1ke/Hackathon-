@@ -23,7 +23,7 @@ from typing import Any
 import pandas as pd
 
 from synthpop_constraints.agent import PrivacyPolicy, RuleSession, verify_chain
-from synthpop_constraints.agent.llm import DEFAULT_MODEL, GREENPT_BASE_URL, LLMConfig
+from synthpop_constraints.agent.llm import GREENPT_BASE_URL, LLMConfig
 from synthpop_constraints.agent.schemas import RuleVersion
 from synthpop_constraints.api import SynthesisInputError, evaluate, load_rules
 
@@ -325,6 +325,23 @@ def explain(version: RuleVersion) -> str:
     return reason
 
 
+QUESTION_TOPICS = {"empty_values": "🕳️ Empty values", "scope": "🎯 Scope", "bounds": "📏 Bounds",
+                   "values": "🏷️ Values", "other": ""}
+
+
+def question_topics(question: Any) -> str:
+    """Badges for a clarification question's topics (e.g. how empty values count)."""
+    topics = getattr(question, "topics", None) or []
+    badges = [QUESTION_TOPICS.get(t, t) for t in topics if QUESTION_TOPICS.get(t, t)]
+    return " · ".join(f"[{b}]" for b in badges)
+
+
+def option_label(option: Any) -> str:
+    """An answer option with the exact rule it would apply, so the person sees what they choose."""
+    rule = f"if {option.when} then {option.then}" if option.when else f"always {option.then}"
+    return f"{option.label}  →  {rule}"
+
+
 def warning_codes(version: RuleVersion) -> list[str]:
     return version.report.warning_codes
 
@@ -353,6 +370,8 @@ def approvable_without_warnings(session: RuleSession) -> list[str]:
 # --- the AI client -----------------------------------------------------------------------------
 
 _KEY_LOCK = threading.Lock()
+# the model the team benchmarked on GreenPT (results/agent/benchmark.md); RULE_AGENT_MODEL overrides it
+DEFAULT_MODEL = "glm-5.3"
 PROVIDERS = {"greenpt": "GreenPT (EU-hosted)", "local": "Local model (OpenAI-compatible, e.g. Ollama)"}
 
 

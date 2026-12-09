@@ -112,3 +112,73 @@ def test_ai_flow_drafts_asks_and_needs_approval():
     assert len(sent) == calls and metrics(at)["Questions"] == "0"
     button(at, "Approve all").click().run()
     assert metrics(at)["Approved"] == "2"
+
+
+def _empty_values_model(sent: list[str], phase: dict):
+    """A scripted model that follows the agent's rule: ask how empty values count for nullable columns."""
+    rule = {"id": "age", "requirement": "age", "description": "old enough",
+            "when": "notna(age)", "then": "age >= 11 + school_year", "target": "age"}
+    question = {"id": "q_empty", "requirement": "age", "rule_id": "age", "topics": ["empty_values"],
+                "question": "Does a pupil with an empty age break this rule?",
+                "why_it_matters": "Decides whether empty ages are allowed.", "options": [
+                    {"label": "An empty age is fine", "when": "notna(age)", "then": "age >= 11 + school_year"},
+                    {"label": "An empty age is a violation", "when": None, "then": "age >= 11 + school_year"}]}
+
+    def model(messages, tools, response_format):
+        sent.append(json.dumps(messages))
+        phase["calls"] = phase.get("calls", 0) + 1
+        if phase["mode"] == "draft":
+            # first submission forgets the question; the agent refuses it and the model then asks
+            sub = {"rules": [rule]} if phase["calls"] == 1 else {"rules": [rule], "questions": [question]}
+        else:  # after a free-text answer: the revised rule, no new question
+            sub = {"rules": [{**rule, "when": None, "description": "empty age is a violation"}]}
+        return ChatResponse(None, [ToolCall(id=f"c{len(sent)}", name="submit_rules", arguments=json.dumps(sub))])
+
+    return model
+
+
+def _draft_with_empty_question(phase: dict, sent: list[str]) -> AppTest:
+    at = start(ai=True)
+    at.text_area[0].set_value("age: A pupil is at least 11 plus the school year old.").run()
+    at.session_state["agent"] = RuleAgent(ScriptedClient(_empty_values_model(sent, phase)))
+    button(at, "Draft rules with AI").click().run()
+    assert not at.exception and not at.error, [e.value for e in at.error]
+    assert metrics(at)["Questions"] == "1"
+    shown = [w.value for w in at.warning]
+    assert any("Empty values" in w and "empty age" in w for w in shown), shown
+    assert any("→  if notna(age) then age >= 11 + school_year" in o for o in at.radio(key="q_q_empty").options)
+    # an open question blocks approval of that requirement
+    assert not [b for b in at.button if b.label.startswith("Approve all")]
+    return at
+
+
+def test_empty_values_question_is_shown_and_answered_by_option():
+    phase, sent = {"mode": "draft"}, []
+    at = _draft_with_empty_question(phase, sent)
+    calls = len(sent)
+    at.radio(key="q_q_empty").set_value(1).run()  # "an empty age is a violation"
+    button(at, "Answer").click().run()
+    assert len(sent) == calls  # an option is applied without a model call
+    assert metrics(at)["Questions"] == "0" and metrics(at)["Awaiting approval"] == "1"
+    assert any("always age >= 11 + school_year" in c.value for c in at.code)
+    # the original data has empty ages, so this choice carries a warning a person must accept
+    assert button(at, "✅ Approve").disabled
+    ack = [c for c in at.checkbox if c.label.startswith("I accept the warnings")]
+    assert ack and "violated_in_original" in ack[0].label
+    ack[0].check().run()
+    button(at, "✅ Approve").click().run()
+    assert metrics(at)["Approved"] == "1"
+
+
+def test_empty_values_question_answered_in_words_goes_to_the_assistant():
+    phase, sent = {"mode": "draft"}, []
+    at = _draft_with_empty_question(phase, sent)
+    phase["mode"] = "answer"
+    at.radio(key="q_q_empty").set_value(2).run()  # "Other answer"
+    at.text_input(key="qt_q_empty").set_value("An unknown age should count as a violation.").run()
+    calls = len(sent)
+    button(at, "Answer").click().run()
+    assert not at.exception and not at.error, [e.value for e in at.error]
+    assert len(sent) > calls and "An unknown age should count as a violation." in sent[-1]
+    assert metrics(at)["Questions"] == "0"
+    assert any("always age >= 11 + school_year" in c.value for c in at.code)

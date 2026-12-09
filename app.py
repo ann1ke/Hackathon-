@@ -17,7 +17,6 @@ import streamlit as st
 
 import app_helpers as h
 from synthpop_constraints.agent import Answer, ApprovalError, PrivacyViolation, RuleAgent
-from synthpop_constraints.agent.llm import DEFAULT_MODEL
 from synthpop_constraints.api import SynthesisInputError, available_modes, synthesise
 
 st.set_page_config(page_title="Synthetic data with business rules", page_icon="🧩", layout="wide")
@@ -56,7 +55,7 @@ with st.sidebar:
         if provider == "local":
             st.text_input("Server URL", value=os.environ.get("RULE_AGENT_BASE_URL", "http://localhost:11434/v1"),
                           key="base_url", on_change=reset_agent)
-        st.text_input("Model name", value=os.environ.get("RULE_AGENT_MODEL", DEFAULT_MODEL), key="model",
+        st.text_input("Model name", value=os.environ.get("RULE_AGENT_MODEL", h.DEFAULT_MODEL), key="model",
                       on_change=reset_agent)
         env_key = bool(os.environ.get("GREENPT_API_KEY"))
         st.text_input("API key", type="password", key="api_key", on_change=reset_agent,
@@ -209,8 +208,8 @@ for req in session.requirements.values():
         st.markdown(req.text)
 
         for q in session.open_questions(req.id):
-            st.warning(f"❓ **{q.question}**  \n_{q.why_it_matters}_")
-            labels = [o.label for o in q.options] + ["Other answer (the assistant revises the rule)"]
+            st.warning(f"❓ {h.question_topics(q)} **{q.question}**  \n_{q.why_it_matters}_")
+            labels = [h.option_label(o) for o in q.options] + ["Other answer (the assistant revises the rule)"]
             pick = st.radio("Your answer", range(len(labels)), format_func=labels.__getitem__, key=f"q_{q.id}")
             text = st.text_input("Your answer in words", key=f"qt_{q.id}") if pick == len(q.options) else None
             if st.button("Answer", key=f"qa_{q.id}"):
