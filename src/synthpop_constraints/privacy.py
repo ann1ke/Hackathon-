@@ -10,13 +10,20 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-__all__ = ["closest_record_distance", "exact_matches", "privacy_summary"]
+__all__ = ["closest_record_distance", "copy_mask", "exact_matches", "privacy_report", "privacy_summary"]
 
 
 def exact_matches(synthetic: pd.DataFrame, real: pd.DataFrame) -> int:
     """Number of synthetic rows equal to some real row in every column (missing equals missing)."""
     columns = list(real.columns)
     return int(synthetic[columns].merge(real.drop_duplicates(), how="inner", on=columns).shape[0])
+
+
+def copy_mask(synthetic: pd.DataFrame, real: pd.DataFrame) -> np.ndarray:
+    """True for every synthetic row that equals some real row in every column (missing equals missing)."""
+    columns = list(real.columns)
+    marked = synthetic[columns].merge(real.drop_duplicates().assign(_copy_=True), how="left", on=columns)
+    return marked["_copy_"].notna().to_numpy()
 
 
 def _encode(frames: list[pd.DataFrame]) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -42,11 +49,15 @@ def _encode(frames: list[pd.DataFrame]) -> list[tuple[np.ndarray, np.ndarray]]:
     return out
 
 
-def closest_record_distance(synthetic: pd.DataFrame, *reals: pd.DataFrame, chunk: int = 2048) -> list[np.ndarray]:
+def closest_record_distance(synthetic: pd.DataFrame, *reals: pd.DataFrame, chunk: int = 2048,
+                            mismatches: bool = False) -> list[np.ndarray]:
     """Gower distance from every synthetic row to its closest row in each real dataset.
 
     Per column: categories differ = 1; numbers = |a - b| / range; missing vs value = 1; both missing = 0.
     The distance is the mean over columns (0 = identical).
+
+    With ``mismatches=True`` the result is instead the smallest *number of columns* in which the
+    synthetic row differs from a real row (0 = an exact copy, 1 = a copy but for one column).
     """
     columns = list(reals[0].columns)
     encoded = _encode([synthetic[columns], *[r[columns] for r in reals]])
@@ -59,8 +70,9 @@ def closest_record_distance(synthetic: pd.DataFrame, *reals: pd.DataFrame, chunk
         for start in range(0, len(synthetic), chunk):
             d = n_cat - s_hot[start:start + chunk] @ r_hot.T
             for k in range(s_num.shape[1]):   # missing is coded 2: |2 - v| >= 1 -> 1, |2 - 2| = 0
-                d += np.minimum(np.abs(s_num[start:start + chunk, k, None] - r_num[None, :, k]), 1.0)
-            best[start:start + chunk] = d.min(axis=1) / p
+                gap = np.abs(s_num[start:start + chunk, k, None] - r_num[None, :, k])
+                d += (gap > 0) if mismatches else np.minimum(gap, 1.0)
+            best[start:start + chunk] = d.min(axis=1) / (1 if mismatches else p)
         results.append(np.maximum(best, 0.0))
     return results
 
@@ -83,3 +95,29 @@ def privacy_summary(synthetic: pd.DataFrame, train: pd.DataFrame, holdout: pd.Da
         # 0.5 = no closer to training than to unseen records (ties count half)
         out["share_closer_to_train"] = float(((dist[0] < dist[1]) + 0.5 * (dist[0] == dist[1])).mean())
     return out
+
+
+def privacy_report(synthetic: pd.DataFrame, real: pd.DataFrame, sample: int = 20_000, seed: int = 0) -> dict:
+    """Copies and near-copies of real records in ``synthetic``. JSON-serialisable.
+
+    * ``exact_copies``: rows equal to a real row in every column (counted on all rows).
+    * ``near_copies``: rows that differ from some real row in exactly one column.
+    * ``dcr_*``: Gower distance to the closest real record (0 = identical).
+
+    Near-copies and distances are measured on at most ``sample`` random rows (``measured_rows``).
+    These are signals, not a guarantee.
+    """
+    n = len(synthetic)
+    part = synthetic if n <= sample else synthetic.sample(sample, random_state=seed)
+    differing = closest_record_distance(part, real, mismatches=True)[0]
+    distance = closest_record_distance(part, real)[0]
+    near = int((differing.round() == 1).sum())
+    return {
+        "exact_copies": int(copy_mask(synthetic, real).sum()),
+        "near_copies": near,
+        "near_copy_percentage": round(100 * near / len(part), 3),
+        "measured_rows": int(len(part)),
+        "dcr_min": round(float(distance.min()), 4),
+        "dcr_p05": round(float(np.quantile(distance, 0.05)), 4),
+        "dcr_median": round(float(np.median(distance)), 4),
+    }

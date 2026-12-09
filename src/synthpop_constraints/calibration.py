@@ -22,7 +22,7 @@ Privacy guard (``privacy_guard=True``): fitting tables of the real data pulls th
 toward the real records. The guard adds one more table to the raking: the distance of each pool
 row to its closest real record, binned, with the *pool's own* shares as target. The selected rows
 are then no closer to real records than the rows the engine generates by itself, at every
-threshold of the grid, and a row equal to a real record is never favoured.
+threshold of the grid. A pool row equal to a real record gets weight 0: it is never selected.
 """
 
 from __future__ import annotations
@@ -123,12 +123,19 @@ class PairwiseCalibrator:
         uncovered = 0.0
         guard = guard_target = None
         if self.privacy_guard:
-            from .privacy import closest_record_distance
+            from .privacy import closest_record_distance, copy_mask
 
             distance = closest_record_distance(pool, self.reference_)[0]
             edges = np.unique(np.quantile(distance, GUARD_QUANTILES))
-            guard = np.where(distance <= 1e-9, 0, np.searchsorted(edges, distance, side="right") + 1)
-            guard_target = np.bincount(guard) * (n / m)
+            copies = copy_mask(pool, self.reference_)
+            guard = np.where(copies, 0, np.searchsorted(edges, distance, side="right") + 1)
+            guard_target = np.bincount(guard).astype(float)
+            guard_target[0] = 0.0   # a row equal to a real record is never selected
+            if guard_target.sum() < n:
+                raise ValueError("the pool holds fewer than n rows that are not copies of a real record")
+            guard_target *= n / guard_target.sum()
+            w[copies] = 0.0
+            w *= n / w.sum()
         for p in range(self.passes):
             for i, j, counts in self.tables_:
                 index = fine[:, i] if j < 0 else codes[:, i] * self.coders_[j].size + codes[:, j]
@@ -155,8 +162,7 @@ class PairwiseCalibrator:
                 "effective_pool_rows": float(w.sum() ** 2 / np.square(w).sum()),
                 "privacy_guard": guard is not None}
         if guard is not None:
-            info["pool_rows_equal_to_a_reference_row"] = int((guard == 0).sum())
-            info["expected_selected_rows_equal_to_a_reference_row"] = float(w[guard == 0].sum())
+            info["pool_rows_equal_to_a_reference_row"] = int((guard == 0).sum())   # never selected
         return w, info, guard
 
     @staticmethod
@@ -187,7 +193,7 @@ class PairwiseCalibrator:
         picks = np.searchsorted(cum, rng.random() + np.arange(n), side="right").clip(max=len(pool) - 1)
         chosen = order[np.unique(picks)]
         if len(chosen) < n:   # numerical ties only; fill with the heaviest unused rows
-            unused = np.setdiff1d(order, chosen)
+            unused = np.setdiff1d(order[w[order] > 0], chosen)
             chosen = np.concatenate([chosen, unused[np.argsort(-w[unused])[: n - len(chosen)]]])
         chosen = rng.permutation(chosen)
         return pool.iloc[chosen].reset_index(drop=True), info

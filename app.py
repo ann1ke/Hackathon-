@@ -388,6 +388,26 @@ if before:
                       {"data": "after (with rules)", **{k_: report["quality"][k_] for k_ in stats}}])
     st.caption("Quality: pairwise S_pMSE between original and synthetic data (lower is better)")
     st.dataframe(q, hide_index=True)
+privacy = report.get("privacy")
+if privacy:
+    st.subheader("Privacy signals")
+    prior = (before or {}).get("privacy")
+    c = st.columns(4)
+    c[0].metric("Exact copies of a real record", f"{privacy['exact_copies']:,}",
+                delta=f"{privacy['exact_copies'] - prior['exact_copies']:,} vs no rules" if prior else None,
+                delta_color="inverse",
+                help=f"{privacy.get('exact_copies_removed', 0):,} copies were generated and replaced by new rows.")
+    c[1].metric("Near-copies (one column differs)", f"{privacy['near_copy_percentage']}%",
+                delta=(f"{round(privacy['near_copy_percentage'] - prior['near_copy_percentage'], 3)} pt vs no rules"
+                       if prior else None), delta_color="inverse",
+                help=f"{privacy['near_copies']:,} of {privacy['measured_rows']:,} measured rows.")
+    c[2].metric("Closest-record distance, 5th pct", privacy["dcr_p05"],
+                delta=round(privacy["dcr_p05"] - prior["dcr_p05"], 4) if prior else None,
+                help="Gower distance to the closest real record; higher is further away.")
+    c[3].metric("Closest-record distance, median", privacy["dcr_median"],
+                delta=round(privacy["dcr_median"] - prior["dcr_median"], 4) if prior else None)
+    st.dataframe(h.privacy_table(report, before), hide_index=True, width="stretch")
+    st.caption(h.PRIVACY_NOTE)
 if report["warnings"]:
     with st.expander(f"{len(report['warnings'])} warning(s) during synthesis"):
         st.write(report["warnings"])

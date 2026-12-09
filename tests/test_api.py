@@ -88,20 +88,44 @@ def test_bad_data_gives_clear_errors():
 
 
 def test_a_registered_mode_is_available_and_gets_the_same_report(pupils):
+    from synthpop_constraints import api
+
     calls = []
 
-    def copy_mode(data, rules, n, seed):
+    def other_mode(data, rules, n, seed):
         calls.append((n, seed))
-        return data.sample(n, replace=True, random_state=seed), {"note": "test mode"}
+        return api._fast(data, rules, n, seed)[0], {"note": "test mode"}
 
-    register_mode("test_copy", copy_mode, description="for tests")
+    register_mode("test_other", other_mode, description="for tests")
     try:
         assert list(available_modes())[0] == "fast"  # the default stays first
-        assert available_modes()["test_copy"].label == "Test copy"
-        _, report = synthesise(pupils, RULES, mode="test_copy", n=50, seed=2)
-        assert calls == [(50, 2)] and report["mode"] == "test_copy" and report["details"] == {"note": "test mode"}
-        assert report["rows_with_violation"] == 0  # a copy of the original follows the rules
+        assert available_modes()["test_other"].label == "Test other"
+        _, report = synthesise(pupils, RULES, mode="test_other", n=50, seed=2)
+        assert calls[0] == (50, 2) and report["mode"] == "test_other" and report["details"] == {"note": "test mode"}
+        assert report["rows_with_violation"] == 0
     finally:
-        from synthpop_constraints import api
+        api._MODES.pop("test_other", None)
 
+
+def test_no_mode_returns_an_exact_copy_of_a_real_record(pupils):
+    from synthpop_constraints.privacy import copy_mask
+
+    coarse = pupils.iloc[:, :4]            # few columns: the engine reproduces many real rows
+    syn, report = synthesise(coarse, None, mode="fast", n=600, seed=3)
+    assert len(syn) == 600 and not copy_mask(syn, coarse).any()
+    p = report["privacy"]
+    assert p["exact_copies"] == 0 and p["exact_copies_removed"] > 0 and p["replacement_rounds"] >= 1
+    assert {"near_copies", "near_copy_percentage", "dcr_p05", "dcr_median", "measured_rows"} <= set(p)
+    again, _ = synthesise(coarse, None, mode="fast", n=600, seed=3)
+    pd.testing.assert_frame_equal(syn, again)                      # still reproducible
+
+
+def test_a_mode_that_only_copies_is_refused(pupils):
+    from synthpop_constraints import api
+
+    register_mode("test_copy", lambda data, rules, n, seed: (data.sample(n, replace=True, random_state=seed), {}))
+    try:
+        with pytest.raises(SynthesisInputError, match="copies of a real record"):
+            synthesise(pupils, RULES, mode="test_copy", n=50, seed=2)
+    finally:
         api._MODES.pop("test_copy", None)

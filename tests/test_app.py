@@ -65,7 +65,10 @@ def test_mode_list_shows_registered_modes_and_high_fidelity_runs():
     at.number_input[0].set_value(1000).run()
     button(at, "Generate").click().run()
     assert not at.exception and not at.error
-    assert metrics(at)["Rows with a rule violation"] == "0"
+    m = metrics(at)
+    assert m["Rows with a rule violation"] == "0"
+    assert m["Exact copies of a real record"] == "0"          # privacy results are shown, and there are none
+    assert {"Near-copies (one column differs)", "Closest-record distance, 5th pct"} <= set(m)
 
 
 def test_invalid_rule_shows_status_and_reason():
