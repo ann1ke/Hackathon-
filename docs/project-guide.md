@@ -240,7 +240,7 @@ This demonstrates why business rules should be integrated into synthesis rather 
 
 These earlier results predate the current statistical calibration and copy-control mechanisms.
 
-See [historical experiment results](../results/comparison.md) and [multi-seed comparisons](../results/seeds.md).
+See [historical experiment results](../results/comparison.md) and [multi-seed comparisons](../results/seeds.md). The current comparison at the official settings, including **repair afterwards**, is in the README: [Enforce during synthesis, or repair afterwards?](../README.md#enforce-during-synthesis-or-repair-afterwards).
 
 ---
 
@@ -482,6 +482,7 @@ Hackathon-/
 │   ├── privacy.py         # Disclosure indicators
 │   ├── diagnostics.py     # Statistical diagnostics
 │   ├── suggest.py         # Candidate rule discovery
+│   ├── repair.py          # Repair afterwards (comparison only)
 │   └── agent/             # Optional AI rule assistant
 │
 ├── examples/
@@ -536,6 +537,9 @@ The benchmark uses DUO's evaluation tooling and records the environment, input d
 ### Additional experiments
 
 ```bash
+# Enforce during synthesis vs repair or discard afterwards
+python examples/homicide/compare_repair.py --challenge ../onegov3-synthpop-py
+
 # Sweep the number of redraw rounds (trade-off)
 python benchmarks/rounds_sweep.py --challenge ../onegov3-synthpop-py
 

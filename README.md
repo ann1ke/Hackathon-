@@ -157,6 +157,33 @@ A value that breaks a rule is redrawn from the same CART leaf, at most `max_atte
 
 [Full sweep](results/rounds/sweep.md) · `python benchmarks/rounds_sweep.py --challenge ../onegov3-synthpop-py`
 
+### Enforce during synthesis, or repair afterwards?
+
+Three ways to reach 0 violations, from the same baseline model, at the official settings (DUO's data, 50,000 rows, seed `2834727`, DUO's rulecheck and S_pMSE):
+
+- **Repair afterwards** ([`repair`](src/synthpop_constraints/repair.py)): plain synthpop-py, then recompute derived columns and overwrite every value that breaks a rule with an observed value that is valid for that row. Generic: it reads the same `rules.toml`.
+- **Discard afterwards:** generate extra rows with plain synthpop-py and drop every row that breaks a rule.
+- **Enforce during synthesis** (ours): `fast`, and `max_fidelity` (enforcement plus calibrated selection).
+
+| 50,000 rows, seed 2834727 | Baseline | Repair afterwards | Discard afterwards | Enforce: `fast` | Enforce: `max_fidelity` |
+|---|---:|---:|---:|---:|---:|
+| Rows with a violation | 35,935 | **0** | **0** | **0** | **0** |
+| Rows changed or dropped after generation | — | 35,935 (72%) changed | 72% of 200,000 dropped | **0** | **0** |
+| S_pMSE mean ↓ | 22.41 | 25.34 | 118.12 | 24.34 | **12.35** |
+| S_pMSE median ↓ | 23.38 | 26.03 | 50.95 | 26.91 | **9.23** |
+| S_pMSE max ↓ (worst column pair) | 58.56 | 97.28 | 1,764.83 | 60.82 | **36.50** |
+| Share of 'confession' (original 0.93%) | 0.74% | 0.32% | 0.15% | 0.47% | **0.88%** |
+| Holdout S_pMSE mean ↓ (split 1901, fit on half) | 169.2 | **165.8** | 312.5 | 173.1 | 163.9 |
+
+What this shows, honestly:
+
+- **Discarding is not an option:** it keeps only rows where the guessed age difference happens to be right, so the age distributions collapse (worst pair 1,765).
+- **Repairing afterwards is close to `fast` on average** (25.34 vs 24.34) and slightly better on this holdout split. Its weak spot is the worst pair: overwriting the evidence type without looking at the rest of the row distorts *Solved × Main evidence type* (97.3; `fast` 60.8), and 'confession' drops to a third of its original share.
+- **Enforcing during synthesis wins where it matters:** no finished row is edited, every redraw comes from the same model and is counted, and the calibrated modes build on that valid pool to reach S_pMSE 12.35 with 'confession' at 0.88%.
+- Our repair is not silent either: its report counts every overwritten value per column. A plain repair script without that hides the 72% of rows it changes.
+
+[Full comparison](results/repair/comparison.md) (per-rule table, per-column distances, worst pairs) · `python examples/homicide/compare_repair.py --challenge ../onegov3-synthpop-py`
+
 ## Jury evidence
 
 [Official judging criteria](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/judging-criteria.md). The following links map our implementation to the requirements, not an official jury assessment.
@@ -168,7 +195,7 @@ A value that breaks a rule is redrawn from the same CART leaf, at most `max_atte
 | M3 — measured statistical utility | [Benchmark](results/modes/benchmark.md), [quality diagnostics](results/quality/) |
 | M4 — open source and rule authoring | [Licence](LICENSE), [how to add a rule](#add-a-business-rule) |
 | S1–S4 — reuse, quality, integration, trade-offs | [Students](examples/students/), [mode analysis](docs/modes.md), [redraw-rounds sweep](#how-many-redraw-rounds), [integration](src/synthpop_constraints/synthesis.py) |
-| C1–C4 — comparisons, visualization, rule discovery, tests/docs | [Experiments](results/modes/experiments.md), [dashboard](results/quality/dashboard.html), [suggestions](results/candidate_rules.md), [tests](tests/) |
+| C1–C4 — comparisons, visualization, rule discovery, tests/docs | [Enforce vs repair vs discard](#enforce-during-synthesis-or-repair-afterwards), [experiments](results/modes/experiments.md), [dashboard](results/quality/dashboard.html), [suggestions](results/candidate_rules.md), [tests](tests/) |
 
 ## Reproduce and test
 
