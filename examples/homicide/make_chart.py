@@ -13,7 +13,6 @@ import json
 import sys
 from pathlib import Path
 
-import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,7 +67,8 @@ def main() -> int:
 <html lang="en"><head><meta charset="utf-8"><title>Business rules in synthpop-py: violations and quality</title>
 <style>body{{font-family:system-ui,sans-serif;color:{TEXT};max-width:1100px;margin:24px auto;padding:0 16px}}
 p,caption{{color:{TEXT_2}}} table{{border-collapse:collapse;margin-top:16px}}
-td,th{{padding:4px 12px;border-bottom:1px solid #ececec;text-align:right}} td:first-child,th:first-child{{text-align:left}}</style>
+td,th{{padding:4px 12px;border-bottom:1px solid #ececec;text-align:right}}
+td:first-child,th:first-child{{text-align:left}}</style>
 </head><body>
 <h1>Business rules in synthpop-py</h1>
 <p>DUO's homicide dataset, {settings['n']:,} synthetic rows, seed {settings['seed']}. Violations counted with rulecheck,
