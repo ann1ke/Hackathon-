@@ -1,4 +1,7 @@
 __pycache__/
+.venv/
+.env
+*.jsonl
 *.egg-info/
 .pytest_cache/
 # synthetic CSVs are large and reproducible with the scripts in examples/
