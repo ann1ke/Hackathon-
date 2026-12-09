@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+import numpy as np
 import pandas as pd
 
 from .expressions import Expression
@@ -95,6 +96,64 @@ class Derivation:
     def columns(self) -> tuple[str, ...]:
         return self.expression.columns
 
+    def mismatches(self, df: pd.DataFrame) -> pd.Series:
+        """Boolean Series: ``True`` where the column does not hold the value its expression gives.
+
+        With ``missing="model"`` a missing value is allowed where the expression has one; a value
+        where the expression is missing, or a different value, is a mismatch in both policies.
+        """
+        computed, actual = self.expression.evaluate(df), df[self.column]
+        if not isinstance(computed, pd.Series):
+            computed = pd.Series(computed, index=df.index)
+        both = computed.notna() & actual.notna()
+        numeric = (pd.api.types.is_numeric_dtype(computed) and pd.api.types.is_numeric_dtype(actual)
+                   and not pd.api.types.is_bool_dtype(actual))
+        if numeric:
+            a, b = (s.where(both, 0).to_numpy(dtype=float) for s in (computed, actual))
+            differ = pd.Series(~np.isclose(a, b, rtol=1e-9, atol=1e-12), index=df.index)
+        else:
+            try:
+                differ = (computed != actual).astype(bool)
+            except TypeError:
+                differ = computed.astype(str) != actual.astype(str)
+        out = (both & differ) | (actual.notna() & computed.isna())
+        if self.missing == "propagate":
+            out |= actual.isna() & computed.notna()
+        return out.astype(bool)
+
+
+RULE_KEYS = frozenset({"id", "if", "then", "target", "description"})
+DERIVE_KEYS = frozenset({"column", "expression", "missing", "description"})
+SPEC_KEYS = frozenset({"aliases", "tables", "rules", "derive", "meta"})
+
+
+def check_spec(spec: Mapping[str, Any]) -> None:
+    """Check the shape of a rule specification (the parsed form of a TOML/JSON file).
+
+    The one place that knows which keys a rule may have. An unknown key is an error, never
+    ignored: a misspelt ``if`` (say ``when``) would otherwise turn a conditional rule into one
+    that applies to every row.
+
+    :raises ValueError: with the block number and the offending keys.
+    """
+    unknown = set(spec) - SPEC_KEYS
+    if unknown:
+        raise ValueError(f"unknown keys in rule specification: {sorted(unknown)}")
+    for name, keys, required in (("rules", RULE_KEYS, ("then",)), ("derive", DERIVE_KEYS, ("column", "expression"))):
+        blocks = spec.get(name, [])
+        what = "rule" if name == "rules" else "derivation"
+        if not isinstance(blocks, list):
+            raise ValueError(f"'{name}' must be a list of blocks ([[{name}]] in TOML)")
+        for i, block in enumerate(blocks, 1):
+            if not isinstance(block, Mapping):
+                raise ValueError(f"{what} #{i} must be a block of key = value lines")
+            unknown = set(block) - keys
+            if unknown:
+                raise ValueError(f"{what} #{i}: unknown keys {sorted(unknown)}; allowed keys are {sorted(keys)}")
+            for key in required:
+                if key not in block:
+                    raise ValueError(f"{what} #{i}: '{key}' is required")
+
 
 @dataclass(frozen=True)
 class RuleSet:
@@ -132,9 +191,7 @@ class RuleSet:
         ``{id, if?, then, target?, description?}``) and ``derive`` (list of
         ``{column, expression, missing?, description?}``).
         """
-        unknown = set(spec) - {"aliases", "tables", "rules", "derive", "meta"}
-        if unknown:
-            raise ValueError(f"unknown keys in rule specification: {sorted(unknown)}")
+        check_spec(spec)
         aliases = dict(spec.get("aliases", {}))
         tables = {name: dict(t) for name, t in spec.get("tables", {}).items()}
         base = cls(aliases=aliases, tables=tables)
@@ -144,11 +201,6 @@ class RuleSet:
 
         constraints = []
         for i, r in enumerate(spec.get("rules", [])):
-            unknown = set(r) - {"id", "if", "then", "target", "description"}
-            if unknown:
-                raise ValueError(f"rule #{i + 1}: unknown keys {sorted(unknown)}")
-            if "then" not in r:
-                raise ValueError(f"rule #{i + 1}: 'then' is required")
             constraints.append(Constraint(
                 id=str(r.get("id", i + 1)),
                 when=base.expression(r["if"]) if r.get("if") else None,
@@ -157,10 +209,7 @@ class RuleSet:
                 description=r.get("description", ""),
             ))
         derivations = []
-        for i, d in enumerate(spec.get("derive", [])):
-            unknown = set(d) - {"column", "expression", "missing", "description"}
-            if unknown:
-                raise ValueError(f"derivation #{i + 1}: unknown keys {sorted(unknown)}")
+        for d in spec.get("derive", []):
             derivations.append(Derivation(
                 column=_alias(d["column"]),
                 expression=base.expression(d["expression"]),
@@ -208,6 +257,29 @@ class RuleSet:
     def violations(self, df: pd.DataFrame) -> pd.DataFrame:
         """One boolean column per constraint id: ``True`` marks a violating row."""
         return pd.DataFrame({c.id: c.violations(df) for c in self.constraints}, index=df.index)
+
+    def derivation_mismatches(self, df: pd.DataFrame) -> pd.DataFrame:
+        """One boolean column per derived column: ``True`` marks a row whose value is not the computed one."""
+        return pd.DataFrame({d.column: d.mismatches(df) for d in self.derivations}, index=df.index)
+
+    def check_derivations(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Number and share of rows per derived column whose value is not the one its expression gives."""
+        m, n = self.derivation_mismatches(df), len(df)
+        return pd.DataFrame([
+            {"column": d.column, "expression": str(d.expression), "description": d.description,
+             "mismatches": int(m[d.column].sum()),
+             "percentage": round(100 * float(m[d.column].sum()) / n, 2) if n else 0.0}
+            for d in self.derivations
+        ], columns=["column", "expression", "description", "mismatches", "percentage"])
+
+    def broken_rows(self, df: pd.DataFrame) -> pd.Series:
+        """Boolean Series: ``True`` where a row violates a constraint or holds a wrong derived value."""
+        out = pd.Series(False, index=df.index)
+        if self.constraints:
+            out |= self.violations(df).any(axis=1)
+        if self.derivations:
+            out |= self.derivation_mismatches(df).any(axis=1)
+        return out
 
     def check(self, df: pd.DataFrame) -> pd.DataFrame:
         """Number and share of violating rows per constraint."""

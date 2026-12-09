@@ -39,7 +39,7 @@ from synthpop.methods import BaseSynthMethod, CartMethod
 from synthpop.reproducibility import RandomStateManager
 
 from .expressions import Expression
-from .rules import Constraint
+from .rules import Constraint, Derivation
 
 InfeasiblePolicy = Literal["raise", "warn", "ignore"]
 
@@ -158,6 +158,9 @@ class ConstrainedMethod(BaseSynthMethod):
         Without this, a value that is allowed in few rows (such as 'confession', which needs a
         complete record) becomes rarer than in the original data.
     :param max_rule_features: maximum number of distinct values for ``rule_features``.
+    :param derivations: derived columns of the rule set. A constraint may mention a derived column
+        that is synthesised after this one (it is computed from this column): its value is then
+        computed here to judge the rule, so the rule is enforced on the column it follows from.
 
     After ``transform``, ``report_`` holds the counts of each step.
     """
@@ -166,8 +169,10 @@ class ConstrainedMethod(BaseSynthMethod):
                  base_method: BaseSynthMethod | Callable[[], BaseSynthMethod] | None = None,
                  max_attempts: int = 100, fallback: bool = True,
                  on_infeasible: InfeasiblePolicy = "warn",
-                 rule_features: bool = True, max_rule_features: int = 20) -> None:
+                 rule_features: bool = True, max_rule_features: int = 20,
+                 derivations: Sequence[Derivation] = ()) -> None:
         super().__init__()
+        self.derivations = derivations
         self.constraints = constraints
         self.base_method = base_method
         self.max_attempts = max_attempts
@@ -183,11 +188,28 @@ class ConstrainedMethod(BaseSynthMethod):
         if self.max_attempts < 0:
             raise ValueError("max_attempts must be >= 0")
         target = y.name
+        # derived columns the constraints need that are not known yet: computed from X and the target
+        known, needed = set(X.columns) | {target}, {col for c in self.constraints for col in c.columns}
+        pending = [d for d in self.derivations if d.column not in known]
+        while True:   # a needed derived column needs its inputs, which may be derived too
+            more = {col for d in pending if d.column in needed for col in d.columns} - needed
+            if not more:
+                break
+            needed |= more
+        self.computed_: list[Derivation] = []
+        while True:   # in an order in which each can be computed
+            ready = [d for d in pending if d.column in needed and set(d.columns) <= known]
+            if not ready:
+                break
+            self.computed_ += ready
+            known |= {d.column for d in ready}
+            pending = [d for d in pending if d.column not in known]
         for c in self.constraints:
-            if target not in c.columns:
+            follows = {d.column for d in self.computed_}
+            if target not in c.columns and not follows & set(c.columns):
                 raise ValueError(f"constraint {c.id} does not involve column {target!r}")
-            _check_columns([col for col in c.columns if col != target], list(X.columns), f"constraint {c.id}",
-                           str(target))
+            _check_columns([col for col in c.columns if col != target], sorted(known - {target}, key=str),
+                           f"constraint {c.id}", str(target))
         self.target_name_ = target
         self.target_dtype_ = y.dtype
         self.feature_names_in_ = list(X.columns)
@@ -205,7 +227,7 @@ class ConstrainedMethod(BaseSynthMethod):
         self.base_ = _new_method(self.base_method).fit(self._with_rule_features(X), y)
 
         # Transparency: the original data should follow the rules; report if it does not.
-        frame = X.assign(**{str(target): y.to_numpy()})
+        frame = self._complete(X.assign(**{str(target): y.to_numpy()}))
         self.training_violations_ = {c.id: int(c.violations(frame).sum()) for c in self.constraints}
         broken = {k: v for k, v in self.training_violations_.items() if v}
         if broken:
@@ -214,7 +236,17 @@ class ConstrainedMethod(BaseSynthMethod):
         return self
 
     # generation --------------------------------------------------------------
+    def _complete(self, frame: pd.DataFrame) -> pd.DataFrame:
+        """``frame`` plus the derived columns that follow from it and are needed by the constraints."""
+        if not self.computed_:
+            return frame
+        frame = frame.copy()
+        for d in self.computed_:
+            frame[d.column] = d.expression.evaluate(frame)
+        return frame
+
     def _invalid(self, frame: pd.DataFrame) -> pd.Series:
+        frame = self._complete(frame)
         out = pd.Series(False, index=frame.index)
         for c in self.constraints:
             out |= c.violations(frame)
@@ -253,7 +285,8 @@ class ConstrainedMethod(BaseSynthMethod):
         frame = X.copy()
         frame[target] = pd.Series(drawn.to_numpy(), index=X.index, dtype=self.target_dtype_)
 
-        initial = {c.id: int(c.violations(frame).sum()) for c in self.constraints}
+        completed = self._complete(frame)
+        initial = {c.id: int(c.violations(completed).sum()) for c in self.constraints}
         invalid = self._invalid(frame)
         n_initial = int(invalid.sum())
         attempts_used = 0
@@ -296,11 +329,11 @@ class ConstrainedMethod(BaseSynthMethod):
         # 4. rows without any valid value
         if n_infeasible:
             message = (f"{n_infeasible} rows have no valid value for column {target!r} given the earlier columns "
-                       f"(rules {[c.id for c in self.constraints]}); they keep the drawn value and still violate.")
+                       f"(rules {[c.id for c in self.constraints]}).")
             if self.on_infeasible == "raise":
                 raise InfeasibleRowsError(message)
             if self.on_infeasible == "warn":
-                warnings.warn(message, RuleWarning, stacklevel=2)
+                warnings.warn(message + " They keep the drawn value and still violate.", RuleWarning, stacklevel=2)
         return frame[target].rename(target)
 
     def _fallback(self, rows: pd.DataFrame, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:

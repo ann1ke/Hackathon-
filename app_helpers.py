@@ -27,6 +27,7 @@ from synthpop_constraints.agent import DatasetCard, PrivacyPolicy, RuleSession, 
 from synthpop_constraints.agent.llm import GREENPT_BASE_URL, LLMConfig
 from synthpop_constraints.agent.schemas import RuleVersion
 from synthpop_constraints.api import SynthesisInputError, evaluate, load_rules
+from synthpop_constraints.rules import check_spec
 
 ROOT = Path(__file__).resolve().parent
 DUO_CSV_NAME = "Synthetic_Homicide.csv"
@@ -180,6 +181,10 @@ def parse_rules_text(text: str) -> dict[str, Any]:
     for i, d in enumerate(derive, 1):
         if not isinstance(d, dict) or not d.get("column") or not d.get("expression"):
             raise AppError(f"derive block {i} needs a 'column' and an 'expression'")
+    try:
+        check_spec(spec)   # the engine's own schema: a misspelt key (say 'when' for 'if') is an error
+    except ValueError as exc:
+        raise AppError(f"{exc}. Correct the key and check again.") from exc
     return spec
 
 
@@ -582,6 +587,16 @@ def comparison_table(report: Mapping[str, Any], before: Mapping[str, Any] | None
         if before is not None:
             row["before (no rules)"] = prior.get(r["rule"])
         row["after (with rules)"] = r["violations"]
+        rows.append(row)
+    prior = {d["column"]: d["mismatches"] for d in (before or {}).get("derivations", [])}
+    original = {d["column"]: d["mismatches"] for d in report.get("derivations_in_original", [])}
+    for d in report.get("derivations", []):   # a derived column must hold the value its formula gives
+        row = {"rule": f"derive:{d['column']}",
+               "description": d.get("description") or f"{d['column']} = {d['expression']}",
+               "original data": original.get(d["column"])}
+        if before is not None:
+            row["before (no rules)"] = prior.get(d["column"])
+        row["after (with rules)"] = d["mismatches"]
         rows.append(row)
     return pd.DataFrame(rows)
 

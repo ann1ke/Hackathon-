@@ -259,3 +259,13 @@ def test_status_labels_have_no_emoji():
 def test_card_preview_is_names_and_types_by_default(df):
     card = json.dumps(h.card_preview(df, share_labels=False))
     assert '"values": [' not in card and "start" in card
+
+
+def test_a_misspelt_key_is_refused_instead_of_changing_the_rule():
+    """'when' for 'if' must not turn a conditional rule into one that applies to every row."""
+    text = "[[rules]]\nid = 'r'\nwhen = \"kind == 'a'\"\nthen = 'start > 5'\n"
+    with pytest.raises(h.AppError, match=r"rule #1: unknown keys \['when'\]"):
+        h.parse_rules_text(text)
+    with pytest.raises(h.AppError, match=r"derivation #1: unknown keys \['formula'\]"):
+        h.parse_rules_text("[[derive]]\ncolumn = 'x'\nexpression = 'a + b'\nformula = 'a + b'\n")
+    assert h.parse_rules_text(text.replace("when", "if"))["rules"][0]["if"] == "kind == 'a'"

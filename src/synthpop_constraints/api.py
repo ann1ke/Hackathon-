@@ -39,7 +39,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .calibration import PoolTooSmallError
 from .expressions import ExpressionError
+from .methods import InfeasibleRowsError
 from .ordering import OrderingError
 from .privacy import disclosive_rows, privacy_report
 from .rules import RuleSet
@@ -149,14 +151,19 @@ def quality(original: pd.DataFrame, synthetic: pd.DataFrame, worst: int = 5) -> 
 
 
 def evaluate(original: pd.DataFrame, synthetic: pd.DataFrame, rules: RuleSet) -> dict[str, Any]:
-    """Rule violations per rule, S_pMSE and privacy signals of ``synthetic`` against ``original``."""
+    """Rule violations per rule, derived columns checked against their formulas, S_pMSE and privacy signals.
+
+    ``rows_with_violation`` counts rows that break a rule or hold a derived value that is not the
+    one its formula gives.
+    """
     n = len(synthetic)
     check = rules.check(synthetic) if rules.constraints else pd.DataFrame(
         columns=["rule", "description", "violations", "percentage"])
-    any_row = int(rules.violations(synthetic).any(axis=1).sum()) if rules.constraints else 0
+    any_row = int(rules.broken_rows(synthetic).sum())   # a broken rule or a wrong derived value
     return {
         "rows": n,
         "violations": check.to_dict("records"),
+        "derivations": rules.check_derivations(synthetic).to_dict("records"),
         "rows_with_violation": any_row,
         "percentage_rows_with_violation": round(100 * any_row / n, 2) if n else 0.0,
         "quality": quality(original, synthetic),
@@ -237,6 +244,15 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
                 lambda rows, _: _MODES[mode].run(data, ruleset, rows, int(rng.integers(2**31)))[0])
         except OrderingError as exc:
             raise SynthesisInputError(f"the rules cannot be applied in any column order: {exc}") from exc
+        except PoolTooSmallError as exc:
+            raise SynthesisInputError(
+                f"mode {mode!r} could not select {n} rows: too many of the generated rows are copies of a real "
+                "record (the data has few distinct rows). Use mode 'fast' or ask for fewer rows.") from exc
+        except InfeasibleRowsError as exc:
+            raise SynthesisInputError(
+                f"no data was generated, because the rules cannot be satisfied for every row: {exc} "
+                "Check that the rule is possible with the values in the data, or give the rule a 'target' "
+                "column so that it is synthesised after the rule's other columns.") from exc
     seconds = time.perf_counter() - start
     synthetic = synthetic[list(data.columns)].reset_index(drop=True)
     messages = list(dict.fromkeys(f"{w.category.__name__}: {w.message}" for w in caught
@@ -250,6 +266,7 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
         "rules": {"constraints": [c.id for c in ruleset.constraints],
                   "derived_columns": [d.column for d in ruleset.derivations]},
         "violations_in_original": ruleset.check(data).to_dict("records") if ruleset.constraints else [],
+        "derivations_in_original": ruleset.check_derivations(data).to_dict("records"),
         **evaluate(data, synthetic, ruleset),
         "warnings": messages,
         "details": details,
@@ -261,8 +278,11 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
 # --- built-in modes ---------------------------------------------------------------------------------
 
 def _fast(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Rules enforced during synthesis: CART per column, rejection sampling + fallback (see README)."""
-    synth = constrained_synthesiser(rules, data, random_seed=seed).fit(data)
+    """Rules enforced during synthesis: CART per column, rejection sampling + fallback (see README).
+
+    Like every mode, it refuses to return rows for which no valid value exists (``InfeasibleRowsError``).
+    """
+    synth = constrained_synthesiser(rules, data, random_seed=seed, on_infeasible="raise").fit(data)
     synthetic = synth.generate(n)
     plan = synthesis_plan(rules, list(data.columns))
     return synthetic, {

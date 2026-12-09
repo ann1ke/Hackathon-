@@ -111,11 +111,13 @@ def constrained_synthesiser(
     for d in rules.derivations:
         methods[d.column] = DerivedMethod(d.expression, d.missing,
                                           base_method=methods.get(d.column, default_syn_method))
+    # A derived column is never wrapped: a rule about it is enforced on the columns it follows from
+    # (assign_constraints), so its computed value is never overwritten.
     for column, constraints in assign_constraints(rules, order).items():
         methods[column] = ConstrainedMethod(
             constraints, base_method=methods.get(column, default_syn_method),
             max_attempts=max_attempts, fallback=fallback, on_infeasible=on_infeasible,
-            rule_features=rule_features,
+            rule_features=rule_features, derivations=rules.derivations,
         )
     return Synthesiser(random_seed=random_seed, column_order=order,
                        default_syn_method=default_syn_method, special_syn_method=methods)

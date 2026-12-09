@@ -173,7 +173,13 @@ rules.toml ──► RuleSet ──► plan_column_order ──► Synthesiser(c
    3. if that fails, a **fallback** picks a valid value among the column's observed values, weighted by
       frequency. It keeps the base method's decision on missing versus present where possible;
    4. if no observed value is valid, the row is **infeasible**. It is reported, never hidden: the method warns
-      (default) or raises (`on_infeasible="raise"`).
+      (default) or raises (`on_infeasible="raise"`). `synthesise()` raises in every mode, `fast` included: it
+      returns no data rather than rows that break a rule.
+
+   A **derived column is never adjusted**: its value is computed. A rule that mentions a derived column (say
+   `margin >= 0` with `margin = x - y`) is enforced on the last of the columns it is computed from, with the
+   derived value computed there to judge the rule. The final check in `synthesise()` also verifies every derived
+   column against its formula (`report["derivations"]`); a wrong derived value counts as a row with a violation.
 
    Every step is counted in `enforcement_report(synth)`. In the official run, 945 rows broke a rule at the
    first draw: 853 were fixed by redrawing, 92 sentences (0.18% of rows) by the fallback; 0 rows were infeasible.
@@ -430,7 +436,8 @@ python -m synthpop_constraints.agent.api --dataset homicide=../onegov3-synthpop-
 - **A rule acts at one column**, its `target`, once its other columns are known. Rules that span columns before
   and after their target need a different order (what we do for 6.4) or a split into parts; both are supported
   and measured above. The engine does not look ahead: an earlier choice can leave no valid value later. Such
-  rows are counted as *infeasible* and reported (0 for DUO's rules), never silently kept or dropped.
+  rows are counted as *infeasible* and reported (0 for DUO's rules), never silently kept or dropped; `synthesise()`
+  then stops with an error instead of returning data.
 - **The fallback** draws from observed values of the column, not from new ones. With DUO's rules it is
   used for 92 of 50,000 sentence values (minors in CART leaves that only hold adult sentences). This loses some
   of the conditional structure for those rows; the count is always in the report.

@@ -6,6 +6,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -13,6 +14,7 @@ from synthpop_constraints import RuleSet
 from synthpop_constraints.api import (
     SynthesisInputError,
     available_modes,
+    evaluate,
     load_rules,
     register_mode,
     synthesise,
@@ -129,3 +131,51 @@ def test_a_mode_that_only_copies_is_refused(pupils):
             synthesise(pupils, RULES, mode="test_copy", n=50, seed=2)
     finally:
         api._MODES.pop("test_copy", None)
+
+
+# --- derived columns, impossible rules (review findings) ---------------------------------------------
+
+def _margin_data(n: int = 600) -> pd.DataFrame:
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 5000, n)
+    x = y + rng.integers(0, 4000, n)
+    return pd.DataFrame({"x": x, "y": y, "g": rng.choice(list("abc"), n), "w": rng.normal(size=n), "margin": x - y})
+
+
+MARGIN_RULES = {"rules": [{"id": "pos", "then": "margin >= 0"}],
+                "derive": [{"column": "margin", "expression": "x - y"}]}
+
+
+@pytest.mark.parametrize("mode", ["fast", "balanced"])
+@pytest.mark.parametrize("target", [None, "margin"])
+def test_a_rule_on_a_derived_column_never_overwrites_the_computed_value(mode, target):
+    data = _margin_data()
+    spec = {**MARGIN_RULES, "rules": [{**MARGIN_RULES["rules"][0], **({"target": target} if target else {})}]}
+    syn, report = synthesise(data, spec, mode=mode, n=1000, seed=1)
+    assert (syn["margin"] == syn["x"] - syn["y"]).all()      # the formula holds ...
+    assert (syn["margin"] >= 0).all()                        # ... and so does the rule about its result
+    assert report["rows_with_violation"] == 0
+    assert report["derivations"] == [{"column": "margin", "expression": "x - y", "description": "",
+                                      "mismatches": 0, "percentage": 0.0}]
+    at = report["details"]["constraints_at"]
+    assert "margin" not in at and at in ({"x": ["pos"]}, {"y": ["pos"]})   # enforced on an input, not on the result
+
+
+def test_the_final_check_verifies_derived_columns():
+    data = _margin_data()
+    rules = load_rules(MARGIN_RULES)
+    wrong = data.copy()
+    wrong.loc[:9, "margin"] += 1          # still >= 0: only the formula is broken
+    report = evaluate(data, wrong, rules)
+    assert report["violations"][0]["violations"] == 0
+    assert report["derivations"][0]["mismatches"] == 10 and report["rows_with_violation"] == 10
+    assert evaluate(data, data, rules)["rows_with_violation"] == 0
+
+
+@pytest.mark.parametrize("mode", ["fast", "balanced"])
+def test_no_mode_returns_rows_that_break_an_impossible_rule(mode):
+    rng = np.random.default_rng(1)
+    data = pd.DataFrame({"a": rng.integers(0, 10, 300), "b": rng.choice(list("uv"), 300),
+                         "c": rng.normal(size=300)})
+    with pytest.raises(SynthesisInputError, match="no data was generated"):
+        synthesise(data, {"rules": [{"id": "impossible", "then": "a > 100"}]}, mode=mode, n=100, seed=1)

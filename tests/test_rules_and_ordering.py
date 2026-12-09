@@ -96,3 +96,17 @@ class TestOrdering:
     def test_untargeted_rule_acts_at_last_column(self):
         rules = RuleSet.from_dict(SPEC)
         assert enforcement_column(rules.constraints[1], ["end", "start"]) == "start"
+
+
+def test_a_rule_on_a_derived_column_is_enforced_on_its_inputs():
+    from synthpop_constraints.ordering import assign_constraints, plan_column_order
+
+    rules = RuleSet.from_dict({"rules": [{"id": "pos", "then": "margin >= 0", "target": "margin"},
+                                         {"id": "cap", "then": "total <= limit", "target": "limit"}],
+                               "derive": [{"column": "margin", "expression": "x - y"},
+                                          {"column": "total", "expression": "margin + z"}]})
+    order = plan_column_order(["margin", "total", "limit", "x", "y", "z"], rules)
+    assert order.index("limit") > max(order.index(c) for c in "xyz")     # 'total' follows from x, y and z
+    at = {col: [c.id for c in cons] for col, cons in assign_constraints(rules, order).items()}
+    assert at == {"y": ["pos"], "limit": ["cap"]}
+    assert enforcement_column(rules.constraints[0], order) == "margin"   # without the rule set: as before
