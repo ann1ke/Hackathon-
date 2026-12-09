@@ -3,8 +3,8 @@
 
 [meta]
 dataset = "Synthetic_Homicide.csv"
-session = "621e37bf961e"
-exported_at = "2026-12-09T12:25:10+00:00"
+session = "7bfa6a48f89f"
+exported_at = "2026-12-09T12:47:41+00:00"
 data_sha256 = "fc813871e18d26b543d62369ab3c31af5446b78d4865b6370f916b12dab21563"
 
 [[meta.requirements]]
@@ -50,7 +50,7 @@ status = "approved"
 [[meta.requirements]]
 id = "6.3"
 text = "No 'confession' for a homicide by a perpetrator who is not criminally responsible ('Killing by mentally disturbed person (non-family)')."
-status = "approved"
+status = "needs_clarification"
 
 [[meta.requirements]]
 id = "6.4"
@@ -64,111 +64,102 @@ status = "not_enforceable"
 
 [[meta.approvals]]
 key = "1"
-version = 1
-sha256 = "01d32bdeeadbdc2793748d233cdf7e756755ba1ba2e2c2857b085a719ea79aa3"
+version = 2
+sha256 = "33ffdb9a624ea5d162ca4d4e7c1af534d931e4ba7e0e5fb67eb360e53edb1247"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:09+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "2"
-version = 1
-sha256 = "ba253afb54428e3b0f6fb892aa2491de7de9927faa902f4207e89550c342c0a3"
+version = 2
+sha256 = "65b09fbb5b01c973a15d8b31624ef300cc494ff0124cb46c89afd2b391d314ab"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:09+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "3.1"
-version = 1
-sha256 = "6cd868d8f4f364a77aec3d0061ad53f0c41df235fc54d92266e586ce837f7bf5"
+version = 2
+sha256 = "c4a07851267b992a9467ddeffdd92200cd54eda0b667e419c4b879f47133b82c"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:09+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "3.2"
-version = 1
-sha256 = "9e57824c188779eb3b4104b1be62298a5e8ade225dccd14c27532d87c0a8267e"
+version = 2
+sha256 = "b60bd15856d72d4ec51fd480d5e691d497be9085055f4ab6203102dfe6df449a"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:09+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "4a"
 version = 2
-sha256 = "ec873e7d2e1da22f2ee7e06ad8e41c58d81a9e504a115d9fb28e98ea80c61f74"
+sha256 = "6254ac507cc3a1d7104cbc716b2ae163179c736409fc7f772d967cef178addfb"
 approver = "demo user"
 acknowledged = ["never_fires"]
 note = ""
-at = "2026-12-09T12:25:09+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "4b"
 version = 2
-sha256 = "1faab13783a074cca93703cd4a6a9c94b6d4349c534d27565efb1160531c28b7"
+sha256 = "9717fab3fa65359e5cce6fc4dd729a41b3f77d2edea0703b03fd0bfe1520fd62"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:10+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "5"
 version = 2
-sha256 = "7018b7381009bab765979fbbab2c08cf14b815c517bb7615e7540b997bb9156f"
+sha256 = "77ddc69d377453c203ba164d90ba1ddf19b0340a9d43559812d7dbe7bd08ecea"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:10+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "6.1"
-version = 1
-sha256 = "5e6508108dc17f3cb913842448dca8f1de7957da48e5d4ea32f4209b92d11475"
+version = 2
+sha256 = "8fef9ab64f7029b361a56f4856f5d659579d223cc3683da12e41f14243dc0c9e"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:10+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "6.2"
-version = 1
-sha256 = "7dd5cdd8cf7ef51b66680309a745dab8fa70a47c9955fdf903a8b68354184163"
+version = 2
+sha256 = "c8e038ec89890afc467d657f6b636622578d1432198d782351cda83ed6eb67cb"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:10+00:00"
-
-[[meta.approvals]]
-key = "6.3"
-version = 1
-sha256 = "9e05a509bf08292de76ba8ab7255fd5ea02e226e908fc475f3fe73723e2920af"
-approver = "demo user"
-acknowledged = []
-note = ""
-at = "2026-12-09T12:25:10+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "6.4"
 version = 2
-sha256 = "e77bd43886638ae91f6cd3d8af13067f4fd4efe116971628b3d328c7d45c8311"
+sha256 = "59cbc7f75b89ff3ce4830baf5c7535f1849f4ecb9267744d032f86c798d071e8"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:10+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [[meta.approvals]]
 key = "derive:Age difference"
-version = 1
-sha256 = "4de6a3b8aede5e6906c61850a5d21b3ad0d8a031148a2e9618271a9e90bf8908"
+version = 2
+sha256 = "71e3c2088ad99b720917e674d6f3b221176786eca45b8ff28ab4932298b53023"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:25:10+00:00"
+at = "2026-12-09T12:47:41+00:00"
 
 [tables]
 
@@ -181,81 +172,74 @@ Netherlands = ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven", "G
 column = "Age difference"
 expression = "abs(`Age of main perpetrator` - `Age of victim`)"
 missing = "propagate"
-description = "Age difference is the absolute difference of perpetrator and victim ages."
+description = "Age difference computed as absolute difference between perpetrator and victim age; a missing age propagates to a missing difference"
 
 [[rules]]
 id = "1"
-description = "Birth city must be a valid city of the birth country."
-if = "notna(`Birthcity of main perpetrator`) and notna(`Birthcountry of main perpetrator`)"
-then = "`Birthcity of main perpetrator` in cities_in_country[`Birthcountry of main perpetrator`]"
+description = "A known birth city requires a known birth country and must be in that country's city list"
+if = "notna(`Birthcity of main perpetrator`)"
+then = "notna(`Birthcountry of main perpetrator`) and `Birthcity of main perpetrator` in cities_in_country[`Birthcountry of main perpetrator`]"
 target = "Birthcity of main perpetrator"
 
 [[rules]]
 id = "2"
-description = "Age difference equals the absolute difference of victim and perpetrator ages."
-if = "all_notna(`Age difference`, `Age of victim`, `Age of main perpetrator`)"
-then = "`Age difference` == abs(`Age of main perpetrator` - `Age of victim`)"
+description = "A filled age difference requires both ages and equals their absolute difference"
+if = "notna(`Age difference`)"
+then = "all_notna(`Age of victim`, `Age of main perpetrator`) and `Age difference` == abs(`Age of main perpetrator` - `Age of victim`)"
 target = "Age difference"
 
 [[rules]]
 id = "3.1"
-description = "Previous crime date is not after the current crime date."
-if = "notna(`Date of previous crime main perpetrator`)"
+description = "Previous crime date is not after current crime date (both dates must be filled)"
+if = "notna(`Date of previous crime main perpetrator`) and notna(`Date of current crime`)"
 then = "`Date of previous crime main perpetrator` <= `Date of current crime`"
 target = "Date of previous crime main perpetrator"
 
 [[rules]]
 id = "3.2"
-description = "Release date is not before the current crime date."
-if = "notna(`Date of release from current crime main perpetrator`)"
+description = "Release date is not before the current crime date (both dates must be filled)"
+if = "notna(`Date of release from current crime main perpetrator`) and notna(`Date of current crime`)"
 then = "`Date of release from current crime main perpetrator` >= `Date of current crime`"
 target = "Date of release from current crime main perpetrator"
 
 [[rules]]
 id = "4a"
-description = "Solved case: prison sentence at most 10 years (empty allowed)."
+description = "Solved case: prison sentence at most 10 years (if filled)"
 if = "`Solved vs unsolved homicide` == 'Solved' and notna(`Years prison sentence main perpetrator`)"
 then = "`Years prison sentence main perpetrator` <= 10"
 target = "Years prison sentence main perpetrator"
 
 [[rules]]
 id = "4b"
-description = "Unsolved case: prison sentence is empty."
+description = "Unsolved case: prison sentence is empty"
 if = "`Solved vs unsolved homicide` == 'Unsolved'"
 then = "isna(`Years prison sentence main perpetrator`)"
 target = "Years prison sentence main perpetrator"
 
 [[rules]]
 id = "5"
-description = "Perpetrator under 18 (without the family-relationship exception) gets at most 5 years."
-if = "notna(`Age of main perpetrator`) and `Age of main perpetrator` < 18 and not (`Age of main perpetrator` > 12 and `Victim-perpetrator relationship` in ['(Step)Parent', 'Other relative']) and notna(`Years prison sentence main perpetrator`)"
-then = "`Years prison sentence main perpetrator` <= 5"
+description = "Perpetrator under 18: sentence at most 5 years unless older than 12 with (Step)Parent or Other relative relationship"
+if = "notna(`Age of main perpetrator`) and notna(`Years prison sentence main perpetrator`) and `Age of main perpetrator` < 18"
+then = "`Years prison sentence main perpetrator` <= 5 or (`Age of main perpetrator` > 12 and `Victim-perpetrator relationship` in ['(Step)Parent', 'Other relative'])"
 target = "Years prison sentence main perpetrator"
 
 [[rules]]
 id = "6.1"
-description = "Unsolved case: main evidence type is empty."
+description = "Unsolved case: main evidence type is empty"
 if = "`Solved vs unsolved homicide` == 'Unsolved'"
 then = "isna(`Main evidence type`)"
 target = "Main evidence type"
 
 [[rules]]
 id = "6.2"
-description = "Bullets or ballistics evidence only with a firearm."
-if = "`Main evidence type` in ['bullets', 'ballistics']"
-then = "`Type of weapon used` == 'Firearm'"
-target = "Main evidence type"
-
-[[rules]]
-id = "6.3"
-description = "No confession evidence when the homicide was by a mentally disturbed person."
-if = "`Context of homicide` == 'Killing by mentally disturbed person (non-family)'"
-then = "`Main evidence type` != 'confession'"
+description = "Solved case with a non-firearm (or empty) weapon: main evidence is not bullets or ballistics"
+if = "`Solved vs unsolved homicide` == 'Solved' and `Type of weapon used` != 'Firearm'"
+then = "`Main evidence type` not in ['bullets', 'ballistics']"
 target = "Main evidence type"
 
 [[rules]]
 id = "6.4"
-description = "Confession only when all other columns are filled, except previous-crime date, release date and sentence (solved cases only)."
+description = "Solved case with confession: all other columns filled (except previous crime date, release date, sentence)"
 if = "`Solved vs unsolved homicide` == 'Solved' and `Main evidence type` == 'confession'"
 then = "all_notna(`Urban vs rural`, `Time of day`, `Single vs multiple homicide victims`, `Single vs multiple homicide perpetrators`, `Type of crimescene`, `Type of weapon used`, `Context of homicide`, `Victim-perpetrator relationship`, `Solved vs unsolved homicide`, `Gender of victim`, `Gender of main perpetrator`, `Age of victim`, `Age of main perpetrator`, `Age difference`, `Birthcountry of victim`, `Birthcity of main perpetrator`, `Birthcountry of main perpetrator`, `Date of current crime`)"
 target = "Main evidence type"

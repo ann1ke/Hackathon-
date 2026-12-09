@@ -109,11 +109,16 @@ class TurnResult:
 class RuleAgent:
     """A single tool-calling agent bound to a :class:`ChatClient` (GreenPT, local or fake)."""
 
-    def __init__(self, client: ChatClient, max_steps: int = 16, max_nudges: int = 2, review: bool = True):
+    def __init__(self, client: ChatClient, max_steps: int = 16, max_nudges: int = 2, review: bool = True,
+                 always_ask_empty: bool = True):
         """:param review: give the first error-free submission of a drafting turn one review round
-        with the deterministic ambiguity findings (empty values, overlapping rules)."""
+        with the deterministic ambiguity findings (empty values, overlapping rules).
+        :param always_ask_empty: refuse a submission unless every requirement whose rules use a column
+        that can be empty has a question about empty values (topic ``empty_values``), or had one answered.
+        How missing values count is rarely in the text, and an unasked assumption is never confirmed."""
         self.client = client
         self.review = review
+        self.always_ask_empty = always_ask_empty
         self.max_steps = max_steps
         self.max_nudges = max_nudges
 
@@ -301,6 +306,8 @@ class RuleAgent:
             errors.append(f"requirement {req!r} is listed as not enforceable but also has rules or derivations; "
                           "choose one")
         asked = {q.requirement for q in sub.questions}
+        if self.always_ask_empty:
+            errors += self._missing_empty_questions(session, sub)
         # Findings that mean "the draft and the data disagree" must not reach a person silently:
         # either the draft is fixed, or the data owner is asked.
         must_ask = {"violated_in_original", "never_applies", "derivation_inexact", "missing_pattern_differs"}
@@ -343,6 +350,23 @@ class RuleAgent:
                       and x.derivation is not None for d in [v.derivation(x.derivation)[0]] if d is not None]
             errors += [i.message for i in v.check_order(kept_c + constraints, kept_d + derivations)]
         return errors
+
+    @staticmethod
+    def _missing_empty_questions(session: RuleSession, sub: Submission) -> list[str]:
+        """Requirements whose rules use a column that can be empty, without an empty-value question."""
+        data = session.validator.data
+        settled = {q.requirement for qid, q in session.questions.items() if "empty_values" in q.topics
+                   and qid in session.answers and not (session.answers[qid].text or "").startswith("(superseded")}
+        asking = {q.requirement for q in sub.questions if "empty_values" in q.topics}
+        nullable: dict[str, set[str]] = {}
+        for r in sub.rules:
+            c, _ = session.validator.constraint(r)
+            if c is not None:
+                nullable.setdefault(r.requirement, set()).update(
+                    col for col in c.columns if col in data.columns and data[col].isna().any())
+        return [f"requirement {req!r}: its rules use columns that can be empty ({sorted(cols)}). Ask the data owner "
+                "how an empty value counts: add a question with topics ['empty_values'] (your draft as one option)."
+                for req, cols in nullable.items() if cols and req not in settled | asking]
 
     @staticmethod
     def _review_items(session: RuleSession, sub: Submission) -> list[dict[str, Any]]:

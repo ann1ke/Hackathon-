@@ -113,11 +113,12 @@ class AdoptRequest(BaseModel):
 
 
 def create_app(datasets: dict[str, DatasetSpec], client: ChatClient | None = None,
-               policy: PrivacyPolicy | None = None, audit_dir: str | None = None) -> FastAPI:
+               policy: PrivacyPolicy | None = None, audit_dir: str | None = None,
+               agent_options: dict[str, Any] | None = None) -> FastAPI:
     app = FastAPI(title="synthpop-constraints rule agent", version="0.1.0")
     sessions: dict[str, RuleSession] = {}
     locks: dict[str, threading.Lock] = {}
-    agent = RuleAgent(client) if client is not None else None
+    agent = RuleAgent(client, **(agent_options or {})) if client is not None else None
 
     def get(sid: str) -> RuleSession:
         if sid not in sessions:

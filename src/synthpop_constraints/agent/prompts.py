@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-PROMPT_VERSION = "2026-12-09.3"
+PROMPT_VERSION = "2026-12-09.4"
 
 SYSTEM = """\
 You help a data scientist turn business rules written in plain language into machine-checkable \
@@ -61,7 +61,11 @@ inclusive vs exclusive bounds, absolute vs signed, which values a word refers to
 record is not confirmed by anyone, so do not settle these gaps by assumption. Give 2-4 options, \
 each a complete rule variant (when/then) for the rule it would replace (rule_id); include your draft \
 as one option. Still submit your best draft for that rule. Do not ask about what the text states \
-clearly. One question per requirement is usually enough: combine its points.
+clearly. One question per requirement is usually enough: combine its points. Tag each question with \
+its topics (empty_values, scope, bounds, values, other).
+   Always ask about empty values: for every requirement whose rules use a column that can be empty (see \
+"missing" in the card), ask how an empty value of those columns counts (topic empty_values), even if \
+you think the text implies it. submit_rules refuses a submission without these questions.
 4. If a requirement is not a row-level constraint (it allows everything, or compares rows), list it \
 under not_enforceable with the reason instead of inventing a rule.
 5. Finish by calling submit_rules with all rules, derivations, questions and not_enforceable items for \
