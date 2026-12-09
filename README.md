@@ -100,6 +100,38 @@ The baseline numbers differ slightly from DUO's [docs/baseline.md](https://githu
 
 A visual comparison is in [results/chart.html](results/chart.html).
 
+<!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
+## Modes: quality against cost
+
+`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity", n=None, seed=None)` returns
+`(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; `balanced` and
+`high_fidelity` are registered there with `register_mode`, so the app lists them next to `fast`.
+`fast` is the engine described below. The other two generate a larger pool of rule-valid rows with the same engine
+and keep the rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a
+guard that keeps the distance to real records where the plain engine has it.
+
+| 50,000 rows, 5 seeds | S_pMSE mean | violating rows | S_pMSE on unseen data (holdout) | exact copies per 50,000 | seconds |
+|---|---:|---:|---:|---:|---:|
+| baseline (synthpop-py defaults) | 22.08 | 36,092 | 187.7 | 0.6 | 3.5 |
+| `fast` | 24.23 | **0** | 200.4 | 1.6 | 3.9 |
+| `balanced` | 16.75 | **0** | 189.5 | 1.2 | 11.9 |
+| `high_fidelity` | **15.78** | **0** | 184.8 | 1.4 | 24.5 |
+
+Read this table with two things in mind:
+
+- **Exact copies:** 1.4 against 0.6 per 50,000 rows is within run-to-run noise (0 to 5 per run for every method).
+  We do not claim fewer copies than synthpop-py's defaults.
+- **The selection step uses the one- and two-way tables of the original data,** the same kind of table S_pMSE
+  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
+
+A configuration with a lower official score (8.30) exists on this branch and was **rejected**: measured on a
+holdout it copies training records (55.6 exact copies per 50,000 rows, against 0.6 for synthpop-py's defaults)
+and is 56% worse on unseen data. What each mode does, the evidence, everything we tried and rejected, and the
+limitations are in [docs/modes.md](docs/modes.md); all runs are in
+[results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
+
+<!-- modes:end -->
+
 ## How it works
 
 ```

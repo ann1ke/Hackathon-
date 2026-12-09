@@ -31,6 +31,11 @@ LABELS = {
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--quality"]:
+        from quality_chart import render
+
+        render(ROOT / "results" / "quality", LABELS)
+        return 0
     data = json.loads((ROOT / "results" / "comparison.json").read_text(encoding="utf-8"))
     results = data["results"]
     names = [LABELS.get(r["label"], r["label"]) for r in results][::-1]
@@ -86,3 +91,4 @@ quality with synthpop-py's pairwise S_pMSE (as in scripts/evaluate.py). The high
 
 if __name__ == "__main__":
     sys.exit(main())
+

@@ -1,0 +1,1864 @@
+method,table,row,column,reference,generated
+default,17_16,<NA>,<NA>,1,1
+default,17_16,<NA>,Almere,0,0
+default,17_16,<NA>,Amsterdam,0,0
+default,17_16,<NA>,Athens,0,0
+default,17_16,<NA>,Bangkok,0,0
+default,17_16,<NA>,Barcelona,0,0
+default,17_16,<NA>,Berlin,0,0
+default,17_16,<NA>,Breda,0,0
+default,17_16,<NA>,Bristol,0,0
+default,17_16,<NA>,Brussels,0,0
+default,17_16,<NA>,Budapest,0,0
+default,17_16,<NA>,Cape Town,0,0
+default,17_16,<NA>,Copenhagen,0,0
+default,17_16,<NA>,Deurne,0,0
+default,17_16,<NA>,Dubai,0,0
+default,17_16,<NA>,Dublin,0,0
+default,17_16,<NA>,Eindhoven,0,0
+default,17_16,<NA>,Geneva,0,0
+default,17_16,<NA>,Groningen,0,0
+default,17_16,<NA>,Hamburg,0,0
+default,17_16,<NA>,Harlingen,0,0
+default,17_16,<NA>,Helsinki,0,0
+default,17_16,<NA>,Hong Kong,0,0
+default,17_16,<NA>,Jakarta,0,0
+default,17_16,<NA>,Kuala Lumpur,0,0
+default,17_16,<NA>,Lagos,0,0
+default,17_16,<NA>,Leuven,0,0
+default,17_16,<NA>,London,0,0
+default,17_16,<NA>,Madrid,0,0
+default,17_16,<NA>,Munich,0,0
+default,17_16,<NA>,Napels,0,0
+default,17_16,<NA>,New York,0,0
+default,17_16,<NA>,Nijmegen,0,0
+default,17_16,<NA>,Paris,0,0
+default,17_16,<NA>,Prague,0,0
+default,17_16,<NA>,Rome,0,0
+default,17_16,<NA>,Rotterdam,0,0
+default,17_16,<NA>,Spitsbergen,0,0
+default,17_16,<NA>,Stockholm,0,0
+default,17_16,<NA>,Sydney,0,0
+default,17_16,<NA>,The Hague,0,0
+default,17_16,<NA>,Tilburg,0,0
+default,17_16,<NA>,Tokyo,0,0
+default,17_16,<NA>,Utrecht,0,0
+default,17_16,<NA>,Vienna,0,0
+default,17_16,<NA>,Warsaw,0,0
+default,17_16,<NA>,Wezel,0,0
+default,17_16,<NA>,Zurich,0,0
+default,17_16,Netherlands,<NA>,0.1843318,0.2029151
+default,17_16,Netherlands,Almere,0.03456221,0.02963052
+default,17_16,Netherlands,Amsterdam,0.03225806,0.03113004
+default,17_16,Netherlands,Athens,0,0
+default,17_16,Netherlands,Bangkok,0,0
+default,17_16,Netherlands,Barcelona,0,0
+default,17_16,Netherlands,Berlin,0,0
+default,17_16,Netherlands,Breda,0.02995392,0.03238964
+default,17_16,Netherlands,Bristol,0,0
+default,17_16,Netherlands,Brussels,0,0
+default,17_16,Netherlands,Budapest,0,0
+default,17_16,Netherlands,Cape Town,0,0
+default,17_16,Netherlands,Copenhagen,0,0
+default,17_16,Netherlands,Deurne,0.02764977,0.03346929
+default,17_16,Netherlands,Dubai,0,0
+default,17_16,Netherlands,Dublin,0,0
+default,17_16,Netherlands,Eindhoven,0.03456221,0.03208973
+default,17_16,Netherlands,Geneva,0,0
+default,17_16,Netherlands,Groningen,0.02995392,0.03298944
+default,17_16,Netherlands,Hamburg,0,0
+default,17_16,Netherlands,Harlingen,0.07142857,0.06699856
+default,17_16,Netherlands,Helsinki,0,0
+default,17_16,Netherlands,Hong Kong,0,0
+default,17_16,Netherlands,Jakarta,0,0
+default,17_16,Netherlands,Kuala Lumpur,0,0
+default,17_16,Netherlands,Lagos,0,0
+default,17_16,Netherlands,Leuven,0.06682028,0.06855806
+default,17_16,Netherlands,London,0,0
+default,17_16,Netherlands,Madrid,0,0
+default,17_16,Netherlands,Munich,0,0
+default,17_16,Netherlands,Napels,0.05760369,0.05404271
+default,17_16,Netherlands,New York,0,0
+default,17_16,Netherlands,Nijmegen,0.03456221,0.03316939
+default,17_16,Netherlands,Paris,0,0
+default,17_16,Netherlands,Prague,0,0
+default,17_16,Netherlands,Rome,0,0
+default,17_16,Netherlands,Rotterdam,0.02764977,0.03029031
+default,17_16,Netherlands,Spitsbergen,0.0875576,0.08607246
+default,17_16,Netherlands,Stockholm,0,0
+default,17_16,Netherlands,Sydney,0,0
+default,17_16,Netherlands,The Hague,0.05069124,0.04492562
+default,17_16,Netherlands,Tilburg,0.05529954,0.04714491
+default,17_16,Netherlands,Tokyo,0,0
+default,17_16,Netherlands,Utrecht,0.03917051,0.03760797
+default,17_16,Netherlands,Vienna,0,0
+default,17_16,Netherlands,Warsaw,0,0
+default,17_16,Netherlands,Wezel,0.06451613,0.06004079
+default,17_16,Netherlands,Zurich,0.07142857,0.07653551
+default,17_16,Other Europe,<NA>,0.2280702,0.2295895
+default,17_16,Other Europe,Almere,0,0.0045106
+default,17_16,Other Europe,Amsterdam,0,0.00067659
+default,17_16,Other Europe,Athens,0.00877193,0.00924673
+default,17_16,Other Europe,Bangkok,0,0.00157871
+default,17_16,Other Europe,Barcelona,0.02631579,0.01398286
+default,17_16,Other Europe,Berlin,0.01754386,0.0135318
+default,17_16,Other Europe,Breda,0,0.00293189
+default,17_16,Other Europe,Bristol,0.02631579,0.00563825
+default,17_16,Other Europe,Brussels,0.01754386,0.00834461
+default,17_16,Other Europe,Budapest,0.00877193,0.01398286
+default,17_16,Other Europe,Cape Town,0,0.00315742
+default,17_16,Other Europe,Copenhagen,0.01754386,0.01623816
+default,17_16,Other Europe,Deurne,0.1842105,0.1684709
+default,17_16,Other Europe,Dubai,0,0.00315742
+default,17_16,Other Europe,Dublin,0.01754386,0.01871899
+default,17_16,Other Europe,Eindhoven,0,0.00157871
+default,17_16,Other Europe,Geneva,0.00877193,0.00586378
+default,17_16,Other Europe,Groningen,0,0.00135318
+default,17_16,Other Europe,Hamburg,0.00877193,0.00789355
+default,17_16,Other Europe,Harlingen,0,0.00563825
+default,17_16,Other Europe,Helsinki,0.00877193,0.00360848
+default,17_16,Other Europe,Hong Kong,0,0.00293189
+default,17_16,Other Europe,Jakarta,0,0.00315742
+default,17_16,Other Europe,Kuala Lumpur,0,0.00067659
+default,17_16,Other Europe,Lagos,0,0.00157871
+default,17_16,Other Europe,Leuven,0,0.00360848
+default,17_16,Other Europe,London,0.00877193,0.01217862
+default,17_16,Other Europe,Madrid,0.01754386,0.01533604
+default,17_16,Other Europe,Munich,0.01754386,0.01781687
+default,17_16,Other Europe,Napels,0.00877193,0.01150203
+default,17_16,Other Europe,New York,0,0.00270636
+default,17_16,Other Europe,Nijmegen,0,0.00766802
+default,17_16,Other Europe,Paris,0.00877193,0.01601263
+default,17_16,Other Europe,Prague,0.03508772,0.03946775
+default,17_16,Other Europe,Rome,0.01754386,0.00992332
+default,17_16,Other Europe,Rotterdam,0,0.00157871
+default,17_16,Other Europe,Spitsbergen,0.02631579,0.00428507
+default,17_16,Other Europe,Stockholm,0.00877193,0.01240415
+default,17_16,Other Europe,Sydney,0,0.00405954
+default,17_16,Other Europe,The Hague,0,0.00496166
+default,17_16,Other Europe,Tilburg,0,0.00135318
+default,17_16,Other Europe,Tokyo,0,0.00270636
+default,17_16,Other Europe,Utrecht,0,0.00135318
+default,17_16,Other Europe,Vienna,0.04385965,0.04172305
+default,17_16,Other Europe,Warsaw,0.00877193,0.01262968
+default,17_16,Other Europe,Wezel,0.2017544,0.2239513
+default,17_16,Other Europe,Zurich,0.01754386,0.00473613
+default,17_16,Other non-European,<NA>,0.2267442,0.2171344
+default,17_16,Other non-European,Almere,0,0.0005908419
+default,17_16,Other non-European,Amsterdam,0,0.0001477105
+default,17_16,Other non-European,Athens,0,0
+default,17_16,Other non-European,Bangkok,0.02325581,0.01846381
+default,17_16,Other non-European,Barcelona,0.09302326,0.1098966
+default,17_16,Other non-European,Berlin,0,0
+default,17_16,Other non-European,Breda,0,0.0001477105
+default,17_16,Other non-European,Bristol,0.09302326,0.1022157
+default,17_16,Other non-European,Brussels,0,0
+default,17_16,Other non-European,Budapest,0,0
+default,17_16,Other non-European,Cape Town,0.02906977,0.02437223
+default,17_16,Other non-European,Copenhagen,0,0
+default,17_16,Other non-European,Deurne,0,0
+default,17_16,Other non-European,Dubai,0.02906977,0.02422452
+default,17_16,Other non-European,Dublin,0,0
+default,17_16,Other non-European,Eindhoven,0,0
+default,17_16,Other non-European,Geneva,0,0
+default,17_16,Other non-European,Groningen,0,0
+default,17_16,Other non-European,Hamburg,0,0
+default,17_16,Other non-European,Harlingen,0.02325581,0.02067947
+default,17_16,Other non-European,Helsinki,0,0
+default,17_16,Other non-European,Hong Kong,0.01744186,0.016839
+default,17_16,Other non-European,Jakarta,0.02906977,0.0239291
+default,17_16,Other non-European,Kuala Lumpur,0.005813953,0.008862629
+default,17_16,Other non-European,Lagos,0.03488372,0.03013294
+default,17_16,Other non-European,Leuven,0,0.001181684
+default,17_16,Other non-European,London,0.0872093,0.08892171
+default,17_16,Other non-European,Madrid,0,0
+default,17_16,Other non-European,Munich,0,0
+default,17_16,Other non-European,Napels,0.09302326,0.09246677
+default,17_16,Other non-European,New York,0.02325581,0.02983752
+default,17_16,Other non-European,Nijmegen,0,0.000295421
+default,17_16,Other non-European,Paris,0.1162791,0.1090103
+default,17_16,Other non-European,Prague,0,0
+default,17_16,Other non-European,Rome,0,0
+default,17_16,Other non-European,Rotterdam,0,0.000295421
+default,17_16,Other non-European,Spitsbergen,0,0.0007385524
+default,17_16,Other non-European,Stockholm,0,0
+default,17_16,Other non-European,Sydney,0.04069767,0.04446086
+default,17_16,Other non-European,The Hague,0,0.0001477105
+default,17_16,Other non-European,Tilburg,0,0.000295421
+default,17_16,Other non-European,Tokyo,0.03488372,0.03397341
+default,17_16,Other non-European,Utrecht,0,0
+default,17_16,Other non-European,Vienna,0,0
+default,17_16,Other non-European,Warsaw,0,0
+default,17_16,Other non-European,Wezel,0,0
+default,17_16,Other non-European,Zurich,0,0.0007385524
+default,5_14,<NA>,<NA>,0.1,0.1243308
+default,5_14,<NA>,DNA,0.2692308,0.224073
+default,5_14,<NA>,ballistics,0,0
+default,5_14,<NA>,bullets,0,0
+default,5_14,<NA>,confession,0,0.002776125
+default,5_14,<NA>,fingerprints,0.3692308,0.3434464
+default,5_14,<NA>,witnesses,0.2615385,0.3053738
+default,5_14,Blunt object,<NA>,0.09677419,0.1057178
+default,5_14,Blunt object,DNA,0.4032258,0.3693953
+default,5_14,Blunt object,ballistics,0,0
+default,5_14,Blunt object,bullets,0,0
+default,5_14,Blunt object,confession,0.01612903,0.01028383
+default,5_14,Blunt object,fingerprints,0.2580645,0.2414644
+default,5_14,Blunt object,witnesses,0.2258065,0.2731386
+default,5_14,Firearm,<NA>,0.1267218,0.1274272
+default,5_14,Firearm,DNA,0.1928375,0.1965306
+default,5_14,Firearm,ballistics,0.1790634,0.1956739
+default,5_14,Firearm,bullets,0.1349862,0.1298544
+default,5_14,Firearm,confession,0.01101928,0.01013706
+default,5_14,Firearm,fingerprints,0.184573,0.1781125
+default,5_14,Firearm,witnesses,0.1707989,0.1622644
+default,5_14,Hanging/Strangulation/Suffocation,<NA>,0.1231884,0.1138595
+default,5_14,Hanging/Strangulation/Suffocation,DNA,0.2898551,0.3300604
+default,5_14,Hanging/Strangulation/Suffocation,ballistics,0,0
+default,5_14,Hanging/Strangulation/Suffocation,bullets,0,0
+default,5_14,Hanging/Strangulation/Suffocation,confession,0.007246377,0.0103852
+default,5_14,Hanging/Strangulation/Suffocation,fingerprints,0.2536232,0.2516994
+default,5_14,Hanging/Strangulation/Suffocation,witnesses,0.326087,0.2939955
+default,5_14,"Hitting, kicking or other similar physical violence without weapon,",<NA>,0.1340206,0.1580738
+default,5_14,"Hitting, kicking or other similar physical violence without weapon,",DNA,0.3195876,0.274012
+default,5_14,"Hitting, kicking or other similar physical violence without weapon,",ballistics,0,0
+default,5_14,"Hitting, kicking or other similar physical violence without weapon,",bullets,0,0
+default,5_14,"Hitting, kicking or other similar physical violence without weapon,",confession,0,0.006804501
+default,5_14,"Hitting, kicking or other similar physical violence without weapon,",fingerprints,0.2268041,0.2745355
+default,5_14,"Hitting, kicking or other similar physical violence without weapon,",witnesses,0.3195876,0.2865742
+default,5_14,Knife or other sharp object/weapon,<NA>,0.1484185,0.1427677
+default,5_14,Knife or other sharp object/weapon,DNA,0.2919708,0.3072636
+default,5_14,Knife or other sharp object/weapon,ballistics,0,0
+default,5_14,Knife or other sharp object/weapon,bullets,0,0
+default,5_14,Knife or other sharp object/weapon,confession,0.01216545,0.00482154
+default,5_14,Knife or other sharp object/weapon,fingerprints,0.2481752,0.2534126
+default,5_14,Knife or other sharp object/weapon,witnesses,0.2992701,0.2917345
+default,5_14,Motor vehicle,<NA>,0.1219512,0.1607027
+default,5_14,Motor vehicle,DNA,0.2682927,0.2921275
+default,5_14,Motor vehicle,ballistics,0,0
+default,5_14,Motor vehicle,bullets,0,0
+default,5_14,Motor vehicle,confession,0,0.007156799
+default,5_14,Motor vehicle,fingerprints,0.2926829,0.2420299
+default,5_14,Motor vehicle,witnesses,0.3170732,0.2979831
+default,5_14,Other,<NA>,0.08695652,0.1244292
+default,5_14,Other,DNA,0.173913,0.3207763
+default,5_14,Other,ballistics,0,0
+default,5_14,Other,bullets,0,0
+default,5_14,Other,confession,0,0.01141553
+default,5_14,Other,fingerprints,0.3913043,0.2671233
+default,5_14,Other,witnesses,0.3478261,0.2762557
+default,5_14,Smoke or fire,<NA>,0.1923077,0.129666
+default,5_14,Smoke or fire,DNA,0.2307692,0.2740668
+default,5_14,Smoke or fire,ballistics,0,0
+default,5_14,Smoke or fire,bullets,0,0
+default,5_14,Smoke or fire,confession,0.03846154,0.008840864
+default,5_14,Smoke or fire,fingerprints,0.2692308,0.3113949
+default,5_14,Smoke or fire,witnesses,0.2692308,0.2760314
+default,6_7,<NA>,(Step)Child,0,0.00608365
+default,6_7,<NA>,(Step)Parent,0.04166667,0.04136882
+default,6_7,<NA>,<NA>,0.1785714,0.205019
+default,6_7,<NA>,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.1369048,0.1187833
+default,6_7,<NA>,Friend or longtime acquaintance,0.04761905,0.0626616
+default,6_7,<NA>,Other,0.1011905,0.0886692
+default,6_7,<NA>,Other relative,0.01785714,0.03117871
+default,6_7,<NA>,Partner,0.2738095,0.2562738
+default,6_7,<NA>,Perpetrator and victim do not know each other,0.07142857,0.07391635
+default,6_7,<NA>,The perpetrator and victim are slightly known to each other (not friends),0.1309524,0.1160456
+default,6_7,Child killing (family and non-family),(Step)Child,0.3181818,0.3446712
+default,6_7,Child killing (family and non-family),(Step)Parent,0.09090909,0.06802721
+default,6_7,Child killing (family and non-family),<NA>,0.3181818,0.2879819
+default,6_7,Child killing (family and non-family),"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0
+default,6_7,Child killing (family and non-family),Friend or longtime acquaintance,0.09090909,0.07369615
+default,6_7,Child killing (family and non-family),Other,0,0.009070295
+default,6_7,Child killing (family and non-family),Other relative,0,0.007936508
+default,6_7,Child killing (family and non-family),Partner,0,0.06575964
+default,6_7,Child killing (family and non-family),Perpetrator and victim do not know each other,0.1363636,0.09863946
+default,6_7,Child killing (family and non-family),The perpetrator and victim are slightly known to each other (not friends),0.04545455,0.04421769
+default,6_7,Criminal milieu,(Step)Child,0.0976431,0.09319965
+default,6_7,Criminal milieu,(Step)Parent,0.03030303,0.03156059
+default,6_7,Criminal milieu,<NA>,0.4141414,0.4382738
+default,6_7,Criminal milieu,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.03030303,0.02920663
+default,6_7,Criminal milieu,Friend or longtime acquaintance,0.03703704,0.03077594
+default,6_7,Criminal milieu,Other,0.05387205,0.04829991
+default,6_7,Criminal milieu,Other relative,0.06060606,0.05074106
+default,6_7,Criminal milieu,Partner,0.09427609,0.09965126
+default,6_7,Criminal milieu,Perpetrator and victim do not know each other,0.08754209,0.0858762
+default,6_7,Criminal milieu,The perpetrator and victim are slightly known to each other (not friends),0.09427609,0.092415
+default,6_7,Killing by mentally disturbed person (non-family),(Step)Child,0.1142857,0.1141882
+default,6_7,Killing by mentally disturbed person (non-family),(Step)Parent,0.01428571,0.03831563
+default,6_7,Killing by mentally disturbed person (non-family),<NA>,0.4,0.4408194
+default,6_7,Killing by mentally disturbed person (non-family),"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.01428571,0.006828528
+default,6_7,Killing by mentally disturbed person (non-family),Friend or longtime acquaintance,0.04285714,0.0508346
+default,6_7,Killing by mentally disturbed person (non-family),Other,0.04285714,0.04666161
+default,6_7,Killing by mentally disturbed person (non-family),Other relative,0.04285714,0.0569044
+default,6_7,Killing by mentally disturbed person (non-family),Partner,0.1142857,0.07549317
+default,6_7,Killing by mentally disturbed person (non-family),Perpetrator and victim do not know each other,0.1,0.09332322
+default,6_7,Killing by mentally disturbed person (non-family),The perpetrator and victim are slightly known to each other (not friends),0.1142857,0.07663126
+default,6_7,Nightlife violence,(Step)Child,0.05263158,0.056899
+default,6_7,Nightlife violence,(Step)Parent,0.1052632,0.14367
+default,6_7,Nightlife violence,<NA>,0.2631579,0.2702703
+default,6_7,Nightlife violence,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0.02702703
+default,6_7,Nightlife violence,Friend or longtime acquaintance,0,0.007112376
+default,6_7,Nightlife violence,Other,0.1052632,0.09672831
+default,6_7,Nightlife violence,Other relative,0.05263158,0.0341394
+default,6_7,Nightlife violence,Partner,0.05263158,0.056899
+default,6_7,Nightlife violence,Perpetrator and victim do not know each other,0.2631579,0.2532006
+default,6_7,Nightlife violence,The perpetrator and victim are slightly known to each other (not friends),0.1052632,0.05405405
+default,6_7,Other,(Step)Child,0.04411765,0.02985075
+default,6_7,Other,(Step)Parent,0.04411765,0.05166475
+default,6_7,Other,<NA>,0.3529412,0.3214696
+default,6_7,Other,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.07352941,0.05204746
+default,6_7,Other,Friend or longtime acquaintance,0.01470588,0.01492537
+default,6_7,Other,Other,0.01470588,0.04783773
+default,6_7,Other,Other relative,0.02941176,0.04975124
+default,6_7,Other,Partner,0.1911765,0.1722158
+default,6_7,Other,Perpetrator and victim do not know each other,0.1470588,0.1415997
+default,6_7,Other,The perpetrator and victim are slightly known to each other (not friends),0.08823529,0.1186376
+default,6_7,Other familial killing,(Step)Child,0.125,0.1096012
+default,6_7,Other familial killing,(Step)Parent,0.05681818,0.04608567
+default,6_7,Other familial killing,<NA>,0.5,0.4759232
+default,6_7,Other familial killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0.005908419
+default,6_7,Other familial killing,Friend or longtime acquaintance,0.01136364,0.03958641
+default,6_7,Other familial killing,Other,0.02272727,0.03190547
+default,6_7,Other familial killing,Other relative,0.03409091,0.03722304
+default,6_7,Other familial killing,Partner,0.1022727,0.09689808
+default,6_7,Other familial killing,Perpetrator and victim do not know each other,0.07954545,0.09512555
+default,6_7,Other familial killing,The perpetrator and victim are slightly known to each other (not friends),0.06818182,0.06174298
+default,6_7,Other in non-criminal milieu,(Step)Child,0.04265403,0.04438349
+default,6_7,Other in non-criminal milieu,(Step)Parent,0.07109005,0.06370777
+default,6_7,Other in non-criminal milieu,<NA>,0.2890995,0.2974691
+default,6_7,Other in non-criminal milieu,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.03791469,0.04139135
+default,6_7,Other in non-criminal milieu,Friend or longtime acquaintance,0.01895735,0.01770353
+default,6_7,Other in non-criminal milieu,Other,0.08530806,0.07904251
+default,6_7,Other in non-criminal milieu,Other relative,0.06635071,0.0603416
+default,6_7,Other in non-criminal milieu,Partner,0.1611374,0.170677
+default,6_7,Other in non-criminal milieu,Perpetrator and victim do not know each other,0.1090047,0.09973819
+default,6_7,Other in non-criminal milieu,The perpetrator and victim are slightly known to each other (not friends),0.1184834,0.1255454
+default,6_7,Partner killing,(Step)Child,0.01785714,0.01526579
+default,6_7,Partner killing,(Step)Parent,0.03928571,0.03625625
+default,6_7,Partner killing,<NA>,0.2571429,0.2429805
+default,6_7,Partner killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.08928571,0.08859609
+default,6_7,Partner killing,Friend or longtime acquaintance,0.06785714,0.06024534
+default,6_7,Partner killing,Other,0.05,0.0541572
+default,6_7,Partner killing,Other relative,0.01428571,0.01163108
+default,6_7,Partner killing,Partner,0.225,0.2427987
+default,6_7,Partner killing,Perpetrator and victim do not know each other,0.09642857,0.09886415
+default,6_7,Partner killing,The perpetrator and victim are slightly known to each other (not friends),0.1428571,0.1492049
+default,6_7,Robbery killing,(Step)Child,0.01470588,0.005166052
+default,6_7,Robbery killing,(Step)Parent,0.01470588,0.03874539
+default,6_7,Robbery killing,<NA>,0.1470588,0.1498155
+default,6_7,Robbery killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.08823529,0.1188192
+default,6_7,Robbery killing,Friend or longtime acquaintance,0.07352941,0.07343173
+default,6_7,Robbery killing,Other,0.1323529,0.1103321
+default,6_7,Robbery killing,Other relative,0.05882353,0.03394834
+default,6_7,Robbery killing,Partner,0.2941176,0.3110701
+default,6_7,Robbery killing,Perpetrator and victim do not know each other,0.07352941,0.05055351
+default,6_7,Robbery killing,The perpetrator and victim are slightly known to each other (not friends),0.1029412,0.1081181
+default,8_14,Solved,<NA>,0,0
+default,8_14,Solved,DNA,0.3045414,0.3111911
+default,8_14,Solved,ballistics,0.05788068,0.06322078
+default,8_14,Solved,bullets,0.04363313,0.04195498
+default,8_14,Solved,confession,0.01068566,0.008510933
+default,8_14,Solved,fingerprints,0.2831701,0.2806071
+default,8_14,Solved,witnesses,0.300089,0.2945152
+default,8_14,Unsolved,<NA>,1,1
+default,8_14,Unsolved,DNA,0,0
+default,8_14,Unsolved,ballistics,0,0
+default,8_14,Unsolved,bullets,0,0
+default,8_14,Unsolved,confession,0,0
+default,8_14,Unsolved,fingerprints,0,0
+default,8_14,Unsolved,witnesses,0,0
+default,missing,Urban vs rural,Victim-perpetrator relationship,-0.02163879,-0.004660197
+default,missing,Urban vs rural,Years prison sentence main perpetrator,-0.004848234,0.004422061
+default,missing,Time of day,Urban vs rural,0.01635545,0.01767781
+default,missing,Time of day,Type of crimescene,0.02113937,0.01883287
+default,missing,Time of day,Type of weapon used,0.04118792,0.03371467
+default,missing,Time of day,Victim-perpetrator relationship,0.03896457,0.03340123
+default,missing,Time of day,Years prison sentence main perpetrator,0.00890419,-0.01847338
+default,missing,Single vs multiple homicide victims,Urban vs rural,,
+default,missing,Single vs multiple homicide victims,Time of day,,
+default,missing,Single vs multiple homicide victims,Type of crimescene,,
+default,missing,Single vs multiple homicide victims,Type of weapon used,,
+default,missing,Single vs multiple homicide victims,Victim-perpetrator relationship,,
+default,missing,Single vs multiple homicide victims,Solved vs unsolved homicide,,
+default,missing,Single vs multiple homicide victims,Years prison sentence main perpetrator,,
+default,missing,Single vs multiple homicide perpetrators,Urban vs rural,-0.007905958,-0.00610589
+default,missing,Single vs multiple homicide perpetrators,Time of day,-0.01635835,-0.01306424
+default,missing,Single vs multiple homicide perpetrators,Single vs multiple homicide victims,,
+default,missing,Single vs multiple homicide perpetrators,Type of crimescene,0.03377487,0.04340434
+default,missing,Single vs multiple homicide perpetrators,Type of weapon used,-0.001636416,-0.001186189
+default,missing,Single vs multiple homicide perpetrators,Victim-perpetrator relationship,0.04753744,0.0364407
+default,missing,Single vs multiple homicide perpetrators,Solved vs unsolved homicide,,
+default,missing,Single vs multiple homicide perpetrators,Years prison sentence main perpetrator,0.10012,0.1144001
+default,missing,Type of crimescene,Urban vs rural,0.02692942,0.01704177
+default,missing,Type of crimescene,Type of weapon used,-0.003326581,0.005678657
+default,missing,Type of crimescene,Victim-perpetrator relationship,0.02689878,0.02545252
+default,missing,Type of crimescene,Years prison sentence main perpetrator,0.005791112,0.02778
+default,missing,Type of weapon used,Urban vs rural,-0.003680495,0.006835169
+default,missing,Type of weapon used,Victim-perpetrator relationship,-0.0148863,0.004781561
+default,missing,Type of weapon used,Years prison sentence main perpetrator,-0.0189941,-0.03168895
+default,missing,Context of homicide,Urban vs rural,-0.002431664,-0.01867775
+default,missing,Context of homicide,Time of day,-0.0192181,-0.02431254
+default,missing,Context of homicide,Single vs multiple homicide victims,,
+default,missing,Context of homicide,Single vs multiple homicide perpetrators,0.02695173,0.03432984
+default,missing,Context of homicide,Type of crimescene,0.05884402,0.05811521
+default,missing,Context of homicide,Type of weapon used,-0.0299682,-0.03933457
+default,missing,Context of homicide,Victim-perpetrator relationship,-0.1120785,-0.09437096
+default,missing,Context of homicide,Solved vs unsolved homicide,,
+default,missing,Context of homicide,Gender of victim,0.0301681,0.001020236
+default,missing,Context of homicide,Gender of main perpetrator,0.00620108,0.001546473
+default,missing,Context of homicide,Main evidence type,0.01462918,0.0141768
+default,missing,Context of homicide,Date of current crime,,
+default,missing,Context of homicide,Date of previous crime main perpetrator,-0.02084051,-0.02772191
+default,missing,Context of homicide,Date of release from current crime main perpetrator,0.05259678,0.06577647
+default,missing,Context of homicide,Years prison sentence main perpetrator,0.05259678,0.06577647
+default,missing,Victim-perpetrator relationship,Years prison sentence main perpetrator,0.04677699,0.02270985
+default,missing,Solved vs unsolved homicide,Urban vs rural,,
+default,missing,Solved vs unsolved homicide,Time of day,,
+default,missing,Solved vs unsolved homicide,Type of crimescene,,
+default,missing,Solved vs unsolved homicide,Type of weapon used,,
+default,missing,Solved vs unsolved homicide,Victim-perpetrator relationship,,
+default,missing,Solved vs unsolved homicide,Years prison sentence main perpetrator,,
+default,missing,Gender of victim,Urban vs rural,-0.01607935,-0.005584294
+default,missing,Gender of victim,Time of day,0.01241425,0.01212882
+default,missing,Gender of victim,Single vs multiple homicide victims,,
+default,missing,Gender of victim,Single vs multiple homicide perpetrators,0.01443066,-0.01624151
+default,missing,Gender of victim,Type of crimescene,-0.0184948,-0.008631892
+default,missing,Gender of victim,Type of weapon used,-0.007967976,-0.02451173
+default,missing,Gender of victim,Victim-perpetrator relationship,-0.01787206,-0.02552284
+default,missing,Gender of victim,Solved vs unsolved homicide,,
+default,missing,Gender of victim,Main evidence type,-0.03900956,-0.02513335
+default,missing,Gender of victim,Years prison sentence main perpetrator,-0.04825008,-0.03103148
+default,missing,Gender of main perpetrator,Urban vs rural,-0.02822593,0.009769685
+default,missing,Gender of main perpetrator,Time of day,0.004030527,0.01473745
+default,missing,Gender of main perpetrator,Single vs multiple homicide victims,,
+default,missing,Gender of main perpetrator,Single vs multiple homicide perpetrators,0.09077051,0.0892577
+default,missing,Gender of main perpetrator,Type of crimescene,0.05958966,0.02530695
+default,missing,Gender of main perpetrator,Type of weapon used,-0.002586957,0.009362571
+default,missing,Gender of main perpetrator,Victim-perpetrator relationship,0.0376553,0.01502759
+default,missing,Gender of main perpetrator,Solved vs unsolved homicide,,
+default,missing,Gender of main perpetrator,Gender of victim,-0.0007797223,-0.005481233
+default,missing,Gender of main perpetrator,Main evidence type,0.07447906,0.06164576
+default,missing,Gender of main perpetrator,Years prison sentence main perpetrator,0.03713117,0.04040848
+default,missing,Age of victim,Urban vs rural,-0.01001254,0.00196791
+default,missing,Age of victim,Time of day,-0.04527235,-0.05492203
+default,missing,Age of victim,Single vs multiple homicide victims,,
+default,missing,Age of victim,Single vs multiple homicide perpetrators,-0.01481334,-0.005538277
+default,missing,Age of victim,Type of crimescene,0.003094974,0.003446189
+default,missing,Age of victim,Type of weapon used,-0.02179852,-0.02061952
+default,missing,Age of victim,Context of homicide,-0.03829975,-0.0549897
+default,missing,Age of victim,Victim-perpetrator relationship,0.001322732,-0.02532875
+default,missing,Age of victim,Solved vs unsolved homicide,,
+default,missing,Age of victim,Gender of victim,0.05385446,0.07239851
+default,missing,Age of victim,Gender of main perpetrator,-0.007037645,0.01051583
+default,missing,Age of victim,Main evidence type,-0.004678959,0.01109311
+default,missing,Age of victim,Birthcountry of victim,0.0004121075,0.03344105
+default,missing,Age of victim,Birthcity of main perpetrator,-0.04258071,-0.06995868
+default,missing,Age of victim,Birthcountry of main perpetrator,-0.03196687,-0.06435102
+default,missing,Age of victim,Date of current crime,,
+default,missing,Age of victim,Date of previous crime main perpetrator,0.04116679,0.06500083
+default,missing,Age of victim,Date of release from current crime main perpetrator,-0.006794182,0.0158107
+default,missing,Age of victim,Years prison sentence main perpetrator,-0.006794182,0.0158107
+default,missing,Age of main perpetrator,Urban vs rural,0.03355155,0.001923736
+default,missing,Age of main perpetrator,Time of day,0.01865035,-0.01383987
+default,missing,Age of main perpetrator,Single vs multiple homicide victims,,
+default,missing,Age of main perpetrator,Single vs multiple homicide perpetrators,0.07800015,0.08022439
+default,missing,Age of main perpetrator,Type of crimescene,0.02680511,0.03245235
+default,missing,Age of main perpetrator,Type of weapon used,0.02773651,0.0330696
+default,missing,Age of main perpetrator,Context of homicide,0.02102287,0.0188253
+default,missing,Age of main perpetrator,Victim-perpetrator relationship,-0.02675939,-0.06433683
+default,missing,Age of main perpetrator,Solved vs unsolved homicide,,
+default,missing,Age of main perpetrator,Gender of victim,0.03468934,0.03340342
+default,missing,Age of main perpetrator,Gender of main perpetrator,0.1314058,0.08106699
+default,missing,Age of main perpetrator,Age of victim,0.002333803,0.02360212
+default,missing,Age of main perpetrator,Main evidence type,0.08494977,0.1135869
+default,missing,Age of main perpetrator,Birthcountry of victim,-0.05008601,-0.05737157
+default,missing,Age of main perpetrator,Birthcity of main perpetrator,-0.04043699,-0.0492122
+default,missing,Age of main perpetrator,Birthcountry of main perpetrator,-0.005355893,-0.01638094
+default,missing,Age of main perpetrator,Date of current crime,,
+default,missing,Age of main perpetrator,Date of previous crime main perpetrator,0.0171627,0.02876339
+default,missing,Age of main perpetrator,Date of release from current crime main perpetrator,0.03432764,0.05902641
+default,missing,Age of main perpetrator,Years prison sentence main perpetrator,0.03432764,0.05902641
+default,missing,Age difference,Urban vs rural,0.02654501,0.002036264
+default,missing,Age difference,Time of day,-0.01214736,-0.03657534
+default,missing,Age difference,Single vs multiple homicide victims,,
+default,missing,Age difference,Single vs multiple homicide perpetrators,0.06617382,0.06713462
+default,missing,Age difference,Type of crimescene,0.01631838,0.02555507
+default,missing,Age difference,Type of weapon used,0.01734413,0.02310394
+default,missing,Age difference,Context of homicide,0.002860102,-0.008239498
+default,missing,Age difference,Victim-perpetrator relationship,-0.01758122,-0.06287763
+default,missing,Age difference,Solved vs unsolved homicide,,
+default,missing,Age difference,Gender of victim,0.04138593,0.05872333
+default,missing,Age difference,Gender of main perpetrator,0.1092863,0.07798765
+default,missing,Age difference,Age of victim,0.4961118,0.4929737
+default,missing,Age difference,Age of main perpetrator,0.8495321,0.8561758
+default,missing,Age difference,Main evidence type,0.07860146,0.1049244
+default,missing,Age difference,Birthcountry of victim,-0.04828349,-0.03686645
+default,missing,Age difference,Birthcity of main perpetrator,-0.04759913,-0.07423307
+default,missing,Age difference,Birthcountry of main perpetrator,-0.009525214,-0.04186975
+default,missing,Age difference,Date of current crime,,
+default,missing,Age difference,Date of previous crime main perpetrator,0.03423489,0.05346235
+default,missing,Age difference,Date of release from current crime main perpetrator,0.0362959,0.06054144
+default,missing,Age difference,Years prison sentence main perpetrator,0.0362959,0.06054144
+default,missing,Main evidence type,Urban vs rural,-0.0468554,-0.007585682
+default,missing,Main evidence type,Time of day,-0.02412623,-0.03784411
+default,missing,Main evidence type,Single vs multiple homicide victims,,
+default,missing,Main evidence type,Single vs multiple homicide perpetrators,0.1598122,0.1931837
+default,missing,Main evidence type,Type of crimescene,0.03288993,0.04060592
+default,missing,Main evidence type,Type of weapon used,-0.0299682,-0.00843537
+default,missing,Main evidence type,Victim-perpetrator relationship,0.04184003,0.01473661
+default,missing,Main evidence type,Solved vs unsolved homicide,,
+default,missing,Main evidence type,Years prison sentence main perpetrator,0.5977547,0.5745009
+default,missing,Birthcountry of victim,Urban vs rural,0.0300811,0.004568511
+default,missing,Birthcountry of victim,Time of day,-0.015599,-0.0003184454
+default,missing,Birthcountry of victim,Single vs multiple homicide victims,,
+default,missing,Birthcountry of victim,Single vs multiple homicide perpetrators,-0.003544012,0.03318807
+default,missing,Birthcountry of victim,Type of crimescene,-0.003354028,0.004488063
+default,missing,Birthcountry of victim,Type of weapon used,-0.004637944,0.01287026
+default,missing,Birthcountry of victim,Context of homicide,0.03933323,0.01304929
+default,missing,Birthcountry of victim,Victim-perpetrator relationship,-0.01619223,-0.004726209
+default,missing,Birthcountry of victim,Solved vs unsolved homicide,,
+default,missing,Birthcountry of victim,Gender of victim,-0.01078103,0.002435219
+default,missing,Birthcountry of victim,Gender of main perpetrator,0.01944939,-0.0004141079
+default,missing,Birthcountry of victim,Main evidence type,-0.02563742,0.01864852
+default,missing,Birthcountry of victim,Date of current crime,,
+default,missing,Birthcountry of victim,Date of previous crime main perpetrator,0.03225535,0.05831578
+default,missing,Birthcountry of victim,Date of release from current crime main perpetrator,-0.0196597,-0.0006296869
+default,missing,Birthcountry of victim,Years prison sentence main perpetrator,-0.0196597,-0.0006296869
+default,missing,Birthcity of main perpetrator,Urban vs rural,-0.0275412,-0.02504562
+default,missing,Birthcity of main perpetrator,Time of day,0.04968877,0.06759167
+default,missing,Birthcity of main perpetrator,Single vs multiple homicide victims,,
+default,missing,Birthcity of main perpetrator,Single vs multiple homicide perpetrators,0.02398461,-0.01011296
+default,missing,Birthcity of main perpetrator,Type of crimescene,-0.02014847,-0.004601908
+default,missing,Birthcity of main perpetrator,Type of weapon used,-0.01087154,-0.005027279
+default,missing,Birthcity of main perpetrator,Context of homicide,0.06404407,0.06982244
+default,missing,Birthcity of main perpetrator,Victim-perpetrator relationship,-0.01029162,0.01909543
+default,missing,Birthcity of main perpetrator,Solved vs unsolved homicide,,
+default,missing,Birthcity of main perpetrator,Gender of victim,-0.06571613,-0.01383458
+default,missing,Birthcity of main perpetrator,Gender of main perpetrator,-0.02640405,0.02001111
+default,missing,Birthcity of main perpetrator,Main evidence type,0.04088286,-0.01483388
+default,missing,Birthcity of main perpetrator,Birthcountry of victim,0.02402029,0.02900726
+default,missing,Birthcity of main perpetrator,Birthcountry of main perpetrator,0.7980484,0.7898362
+default,missing,Birthcity of main perpetrator,Date of current crime,,
+default,missing,Birthcity of main perpetrator,Date of previous crime main perpetrator,0.04116836,0.02005969
+default,missing,Birthcity of main perpetrator,Date of release from current crime main perpetrator,0.02629098,-0.03607496
+default,missing,Birthcity of main perpetrator,Years prison sentence main perpetrator,0.02629098,-0.03607496
+default,missing,Birthcountry of main perpetrator,Urban vs rural,-0.03163217,-0.02433352
+default,missing,Birthcountry of main perpetrator,Time of day,0.0676694,0.06123423
+default,missing,Birthcountry of main perpetrator,Single vs multiple homicide victims,,
+default,missing,Birthcountry of main perpetrator,Single vs multiple homicide perpetrators,0.008183832,0.0006552796
+default,missing,Birthcountry of main perpetrator,Type of crimescene,-0.005066205,0.005347348
+default,missing,Birthcountry of main perpetrator,Type of weapon used,-0.02331201,-0.01409711
+default,missing,Birthcountry of main perpetrator,Context of homicide,0.09593098,0.07228944
+default,missing,Birthcountry of main perpetrator,Victim-perpetrator relationship,0.007782129,0.03843152
+default,missing,Birthcountry of main perpetrator,Solved vs unsolved homicide,,
+default,missing,Birthcountry of main perpetrator,Gender of victim,-0.05857519,-0.01447392
+default,missing,Birthcountry of main perpetrator,Gender of main perpetrator,0.01090495,0.006861734
+default,missing,Birthcountry of main perpetrator,Main evidence type,0.07738894,0.001205592
+default,missing,Birthcountry of main perpetrator,Birthcountry of victim,0.0191913,0.02330787
+default,missing,Birthcountry of main perpetrator,Date of current crime,,
+default,missing,Birthcountry of main perpetrator,Date of previous crime main perpetrator,0.03351404,0.008344158
+default,missing,Birthcountry of main perpetrator,Date of release from current crime main perpetrator,0.03927755,-0.03141836
+default,missing,Birthcountry of main perpetrator,Years prison sentence main perpetrator,0.03927755,-0.03141836
+default,missing,Date of current crime,Urban vs rural,,
+default,missing,Date of current crime,Time of day,,
+default,missing,Date of current crime,Single vs multiple homicide victims,,
+default,missing,Date of current crime,Single vs multiple homicide perpetrators,,
+default,missing,Date of current crime,Type of crimescene,,
+default,missing,Date of current crime,Type of weapon used,,
+default,missing,Date of current crime,Victim-perpetrator relationship,,
+default,missing,Date of current crime,Solved vs unsolved homicide,,
+default,missing,Date of current crime,Gender of victim,,
+default,missing,Date of current crime,Gender of main perpetrator,,
+default,missing,Date of current crime,Main evidence type,,
+default,missing,Date of current crime,Date of previous crime main perpetrator,,
+default,missing,Date of current crime,Date of release from current crime main perpetrator,,
+default,missing,Date of current crime,Years prison sentence main perpetrator,,
+default,missing,Date of previous crime main perpetrator,Urban vs rural,-0.00811124,-8.190764e-05
+default,missing,Date of previous crime main perpetrator,Time of day,-0.01690833,-0.03043305
+default,missing,Date of previous crime main perpetrator,Single vs multiple homicide victims,,
+default,missing,Date of previous crime main perpetrator,Single vs multiple homicide perpetrators,-0.00418294,-0.004988164
+default,missing,Date of previous crime main perpetrator,Type of crimescene,0.02538114,0.006789591
+default,missing,Date of previous crime main perpetrator,Type of weapon used,-0.005656046,0.009912055
+default,missing,Date of previous crime main perpetrator,Victim-perpetrator relationship,0.01246207,0.02006611
+default,missing,Date of previous crime main perpetrator,Solved vs unsolved homicide,,
+default,missing,Date of previous crime main perpetrator,Gender of victim,-0.02520135,0.004112719
+default,missing,Date of previous crime main perpetrator,Gender of main perpetrator,-4.4909e-05,-0.005706663
+default,missing,Date of previous crime main perpetrator,Main evidence type,0.04888591,0.02591451
+default,missing,Date of previous crime main perpetrator,Date of release from current crime main perpetrator,0.01926455,-0.001334939
+default,missing,Date of previous crime main perpetrator,Years prison sentence main perpetrator,0.01926455,-0.001334939
+default,missing,Date of release from current crime main perpetrator,Urban vs rural,-0.004848234,0.004422061
+default,missing,Date of release from current crime main perpetrator,Time of day,0.00890419,-0.01847338
+default,missing,Date of release from current crime main perpetrator,Single vs multiple homicide victims,,
+default,missing,Date of release from current crime main perpetrator,Single vs multiple homicide perpetrators,0.10012,0.1144001
+default,missing,Date of release from current crime main perpetrator,Type of crimescene,0.005791112,0.02778
+default,missing,Date of release from current crime main perpetrator,Type of weapon used,-0.0189941,-0.03168895
+default,missing,Date of release from current crime main perpetrator,Victim-perpetrator relationship,0.04677699,0.02270985
+default,missing,Date of release from current crime main perpetrator,Solved vs unsolved homicide,,
+default,missing,Date of release from current crime main perpetrator,Gender of victim,-0.04825008,-0.03103148
+default,missing,Date of release from current crime main perpetrator,Gender of main perpetrator,0.03713117,0.04040848
+default,missing,Date of release from current crime main perpetrator,Main evidence type,0.5977547,0.5745009
+default,missing,Date of release from current crime main perpetrator,Years prison sentence main perpetrator,1,1
+default,numeric,Age of victim,Date of current crime,0.0009101364,0.008134608
+default,numeric,Age of victim,Date of previous crime main perpetrator,0.04172968,0.03892718
+default,numeric,Age of victim,Date of release from current crime main perpetrator,-0.02767565,-0.02836901
+default,numeric,Age of victim,Years prison sentence main perpetrator,-0.06372691,-0.04724896
+default,numeric,Age of main perpetrator,Age of victim,0.08292781,0.08618927
+default,numeric,Age of main perpetrator,Date of current crime,0.04485988,0.05907022
+default,numeric,Age of main perpetrator,Date of previous crime main perpetrator,0.01005335,0.04965543
+default,numeric,Age of main perpetrator,Date of release from current crime main perpetrator,0.04030827,0.01191462
+default,numeric,Age of main perpetrator,Years prison sentence main perpetrator,0.08175247,0.06383428
+default,numeric,Age difference,Age of victim,0.3012994,0.2783479
+default,numeric,Age difference,Age of main perpetrator,0.07364358,0.09150355
+default,numeric,Age difference,Date of current crime,0.0009413191,-0.03936044
+default,numeric,Age difference,Date of previous crime main perpetrator,0.02040903,-0.03835115
+default,numeric,Age difference,Date of release from current crime main perpetrator,-0.02369563,-0.07490164
+default,numeric,Age difference,Years prison sentence main perpetrator,-0.09597324,-0.1109558
+default,numeric,Date of current crime,Date of previous crime main perpetrator,0.7116428,0.7049967
+default,numeric,Date of current crime,Date of release from current crime main perpetrator,0.4092353,0.3776586
+default,numeric,Date of current crime,Years prison sentence main perpetrator,-0.05032915,-0.073287
+default,numeric,Date of previous crime main perpetrator,Date of release from current crime main perpetrator,0.3072569,0.2938631
+default,numeric,Date of previous crime main perpetrator,Years prison sentence main perpetrator,-0.009701939,-0.01087951
+default,numeric,Date of release from current crime main perpetrator,Years prison sentence main perpetrator,0.8371224,0.8295785
+original,17_16,<NA>,<NA>,1,1
+original,17_16,<NA>,Almere,0,0
+original,17_16,<NA>,Amsterdam,0,0
+original,17_16,<NA>,Athens,0,0
+original,17_16,<NA>,Bangkok,0,0
+original,17_16,<NA>,Barcelona,0,0
+original,17_16,<NA>,Berlin,0,0
+original,17_16,<NA>,Breda,0,0
+original,17_16,<NA>,Bristol,0,0
+original,17_16,<NA>,Brussels,0,0
+original,17_16,<NA>,Budapest,0,0
+original,17_16,<NA>,Cape Town,0,0
+original,17_16,<NA>,Copenhagen,0,0
+original,17_16,<NA>,Deurne,0,0
+original,17_16,<NA>,Dubai,0,0
+original,17_16,<NA>,Dublin,0,0
+original,17_16,<NA>,Eindhoven,0,0
+original,17_16,<NA>,Geneva,0,0
+original,17_16,<NA>,Groningen,0,0
+original,17_16,<NA>,Hamburg,0,0
+original,17_16,<NA>,Harlingen,0,0
+original,17_16,<NA>,Helsinki,0,0
+original,17_16,<NA>,Hong Kong,0,0
+original,17_16,<NA>,Jakarta,0,0
+original,17_16,<NA>,Kuala Lumpur,0,0
+original,17_16,<NA>,Lagos,0,0
+original,17_16,<NA>,Leuven,0,0
+original,17_16,<NA>,London,0,0
+original,17_16,<NA>,Madrid,0,0
+original,17_16,<NA>,Munich,0,0
+original,17_16,<NA>,Napels,0,0
+original,17_16,<NA>,New York,0,0
+original,17_16,<NA>,Nijmegen,0,0
+original,17_16,<NA>,Paris,0,0
+original,17_16,<NA>,Prague,0,0
+original,17_16,<NA>,Rome,0,0
+original,17_16,<NA>,Rotterdam,0,0
+original,17_16,<NA>,Spitsbergen,0,0
+original,17_16,<NA>,Stockholm,0,0
+original,17_16,<NA>,Sydney,0,0
+original,17_16,<NA>,The Hague,0,0
+original,17_16,<NA>,Tilburg,0,0
+original,17_16,<NA>,Tokyo,0,0
+original,17_16,<NA>,Utrecht,0,0
+original,17_16,<NA>,Vienna,0,0
+original,17_16,<NA>,Warsaw,0,0
+original,17_16,<NA>,Wezel,0,0
+original,17_16,<NA>,Zurich,0,0
+original,17_16,Netherlands,<NA>,0.1843318,0.1791136
+original,17_16,Netherlands,Almere,0.03456221,0.03164055
+original,17_16,Netherlands,Amsterdam,0.03225806,0.03042126
+original,17_16,Netherlands,Athens,0,0
+original,17_16,Netherlands,Bangkok,0,0
+original,17_16,Netherlands,Barcelona,0,0
+original,17_16,Netherlands,Berlin,0,0
+original,17_16,Netherlands,Breda,0.02995392,0.03712735
+original,17_16,Netherlands,Bristol,0,0
+original,17_16,Netherlands,Brussels,0,0
+original,17_16,Netherlands,Budapest,0,0
+original,17_16,Netherlands,Cape Town,0,0
+original,17_16,Netherlands,Copenhagen,0,0
+original,17_16,Netherlands,Deurne,0.02764977,0.02859233
+original,17_16,Netherlands,Dubai,0,0
+original,17_16,Netherlands,Dublin,0,0
+original,17_16,Netherlands,Eindhoven,0.03456221,0.03237213
+original,17_16,Netherlands,Geneva,0,0
+original,17_16,Netherlands,Groningen,0.02995392,0.03078705
+original,17_16,Netherlands,Hamburg,0,0
+original,17_16,Netherlands,Harlingen,0.07142857,0.06803633
+original,17_16,Netherlands,Helsinki,0,0
+original,17_16,Netherlands,Hong Kong,0,0
+original,17_16,Netherlands,Jakarta,0,0
+original,17_16,Netherlands,Kuala Lumpur,0,0
+original,17_16,Netherlands,Lagos,0,0
+original,17_16,Netherlands,Leuven,0.06682028,0.06626837
+original,17_16,Netherlands,London,0,0
+original,17_16,Netherlands,Madrid,0,0
+original,17_16,Netherlands,Munich,0,0
+original,17_16,Netherlands,Napels,0.05760369,0.0506005
+original,17_16,Netherlands,New York,0,0
+original,17_16,Netherlands,Nijmegen,0.03456221,0.03322563
+original,17_16,Netherlands,Paris,0,0
+original,17_16,Netherlands,Prague,0,0
+original,17_16,Netherlands,Rome,0,0
+original,17_16,Netherlands,Rotterdam,0.02764977,0.039444
+original,17_16,Netherlands,Spitsbergen,0.0875576,0.08541121
+original,17_16,Netherlands,Stockholm,0,0
+original,17_16,Netherlands,Sydney,0,0
+original,17_16,Netherlands,The Hague,0.05069124,0.05181979
+original,17_16,Netherlands,Tilburg,0.05529954,0.05517283
+original,17_16,Netherlands,Tokyo,0,0
+original,17_16,Netherlands,Utrecht,0.03917051,0.04810096
+original,17_16,Netherlands,Vienna,0,0
+original,17_16,Netherlands,Warsaw,0,0
+original,17_16,Netherlands,Wezel,0.06451613,0.06322014
+original,17_16,Netherlands,Zurich,0.07142857,0.06864598
+original,17_16,Other Europe,<NA>,0.2280702,0.2376346
+original,17_16,Other Europe,Almere,0,0
+original,17_16,Other Europe,Amsterdam,0,0
+original,17_16,Other Europe,Athens,0.00877193,0.009232798
+original,17_16,Other Europe,Bangkok,0,0
+original,17_16,Other Europe,Barcelona,0.02631579,0.02967685
+original,17_16,Other Europe,Berlin,0.01754386,0.02044405
+original,17_16,Other Europe,Breda,0,0
+original,17_16,Other Europe,Bristol,0.02631579,0.02747857
+original,17_16,Other Europe,Brussels,0.01754386,0.01978457
+original,17_16,Other Europe,Budapest,0.00877193,0.004836228
+original,17_16,Other Europe,Cape Town,0,0
+original,17_16,Other Europe,Copenhagen,0.01754386,0.0138492
+original,17_16,Other Europe,Deurne,0.1842105,0.1657507
+original,17_16,Other Europe,Dubai,0,0
+original,17_16,Other Europe,Dublin,0.01754386,0.01780611
+original,17_16,Other Europe,Eindhoven,0,0
+original,17_16,Other Europe,Geneva,0.00877193,0.01099143
+original,17_16,Other Europe,Groningen,0,0
+original,17_16,Other Europe,Hamburg,0.00877193,0.008133656
+original,17_16,Other Europe,Harlingen,0,0
+original,17_16,Other Europe,Helsinki,0.00877193,0.004616399
+original,17_16,Other Europe,Hong Kong,0,0
+original,17_16,Other Europe,Jakarta,0,0
+original,17_16,Other Europe,Kuala Lumpur,0,0
+original,17_16,Other Europe,Lagos,0,0
+original,17_16,Other Europe,Leuven,0,0
+original,17_16,Other Europe,London,0.00877193,0.008573313
+original,17_16,Other Europe,Madrid,0.01754386,0.01780611
+original,17_16,Other Europe,Munich,0.01754386,0.02220268
+original,17_16,Other Europe,Napels,0.00877193,0.006594856
+original,17_16,Other Europe,New York,0,0
+original,17_16,Other Europe,Nijmegen,0,0
+original,17_16,Other Europe,Paris,0.00877193,0.007693999
+original,17_16,Other Europe,Prague,0.03508772,0.02967685
+original,17_16,Other Europe,Rome,0.01754386,0.01121126
+original,17_16,Other Europe,Rotterdam,0,0
+original,17_16,Other Europe,Spitsbergen,0.02631579,0.02418114
+original,17_16,Other Europe,Stockholm,0.00877193,0.009672455
+original,17_16,Other Europe,Sydney,0,0
+original,17_16,Other Europe,The Hague,0,0
+original,17_16,Other Europe,Tilburg,0,0
+original,17_16,Other Europe,Tokyo,0,0
+original,17_16,Other Europe,Utrecht,0,0
+original,17_16,Other Europe,Vienna,0.04385965,0.03495274
+original,17_16,Other Europe,Warsaw,0.00877193,0.0123104
+original,17_16,Other Europe,Wezel,0.2017544,0.2290613
+original,17_16,Other Europe,Zurich,0.01754386,0.01582765
+original,17_16,Other non-European,<NA>,0.2267442,0.2202222
+original,17_16,Other non-European,Almere,0,0
+original,17_16,Other non-European,Amsterdam,0,0
+original,17_16,Other non-European,Athens,0,0
+original,17_16,Other non-European,Bangkok,0.02325581,0.02643791
+original,17_16,Other non-European,Barcelona,0.09302326,0.08550134
+original,17_16,Other non-European,Berlin,0,0
+original,17_16,Other non-European,Breda,0,0
+original,17_16,Other non-European,Bristol,0.09302326,0.09604838
+original,17_16,Other non-European,Brussels,0,0
+original,17_16,Other non-European,Budapest,0,0
+original,17_16,Other non-European,Cape Town,0.02906977,0.02545352
+original,17_16,Other non-European,Copenhagen,0,0
+original,17_16,Other non-European,Deurne,0,0
+original,17_16,Other non-European,Dubai,0.02906977,0.03909436
+original,17_16,Other non-European,Dublin,0,0
+original,17_16,Other non-European,Eindhoven,0,0
+original,17_16,Other non-European,Geneva,0,0
+original,17_16,Other non-European,Groningen,0,0
+original,17_16,Other non-European,Hamburg,0,0
+original,17_16,Other non-European,Harlingen,0.02325581,0.02179722
+original,17_16,Other non-European,Helsinki,0,0
+original,17_16,Other non-European,Hong Kong,0.01744186,0.01321896
+original,17_16,Other non-European,Jakarta,0.02906977,0.02250035
+original,17_16,Other non-European,Kuala Lumpur,0.005813953,0.004218816
+original,17_16,Other non-European,Lagos,0.03488372,0.03276614
+original,17_16,Other non-European,Leuven,0,0
+original,17_16,Other non-European,London,0.0872093,0.09450148
+original,17_16,Other non-European,Madrid,0,0
+original,17_16,Other non-European,Munich,0,0
+original,17_16,Other non-European,Napels,0.09302326,0.09042329
+original,17_16,Other non-European,New York,0.02325581,0.03853185
+original,17_16,Other non-European,Nijmegen,0,0
+original,17_16,Other non-European,Paris,0.1162791,0.1103923
+original,17_16,Other non-European,Prague,0,0
+original,17_16,Other non-European,Rome,0,0
+original,17_16,Other non-European,Rotterdam,0,0
+original,17_16,Other non-European,Spitsbergen,0,0
+original,17_16,Other non-European,Stockholm,0,0
+original,17_16,Other non-European,Sydney,0.04069767,0.04640698
+original,17_16,Other non-European,The Hague,0,0
+original,17_16,Other non-European,Tilburg,0,0
+original,17_16,Other non-European,Tokyo,0.03488372,0.03248488
+original,17_16,Other non-European,Utrecht,0,0
+original,17_16,Other non-European,Vienna,0,0
+original,17_16,Other non-European,Warsaw,0,0
+original,17_16,Other non-European,Wezel,0,0
+original,17_16,Other non-European,Zurich,0,0
+original,5_14,<NA>,<NA>,0.1,0.1243308
+original,5_14,<NA>,DNA,0.2692308,0.2349792
+original,5_14,<NA>,ballistics,0,0
+original,5_14,<NA>,bullets,0,0
+original,5_14,<NA>,confession,0,0
+original,5_14,<NA>,fingerprints,0.3692308,0.3099346
+original,5_14,<NA>,witnesses,0.2615385,0.3307555
+original,5_14,Blunt object,<NA>,0.09677419,0.1057178
+original,5_14,Blunt object,DNA,0.4032258,0.3171534
+original,5_14,Blunt object,ballistics,0,0
+original,5_14,Blunt object,bullets,0,0
+original,5_14,Blunt object,confession,0.01612903,0.005347594
+original,5_14,Blunt object,fingerprints,0.2580645,0.2690251
+original,5_14,Blunt object,witnesses,0.2258065,0.3027561
+original,5_14,Firearm,<NA>,0.1267218,0.1274272
+original,5_14,Firearm,DNA,0.1928375,0.173972
+original,5_14,Firearm,ballistics,0.1790634,0.2120217
+original,5_14,Firearm,bullets,0.1349862,0.1330668
+original,5_14,Firearm,confession,0.01101928,0.00192747
+original,5_14,Firearm,fingerprints,0.184573,0.1709023
+original,5_14,Firearm,witnesses,0.1707989,0.1806825
+original,5_14,Hanging/Strangulation/Suffocation,<NA>,0.1231884,0.1138595
+original,5_14,Hanging/Strangulation/Suffocation,DNA,0.2898551,0.2607628
+original,5_14,Hanging/Strangulation/Suffocation,ballistics,0,0
+original,5_14,Hanging/Strangulation/Suffocation,bullets,0,0
+original,5_14,Hanging/Strangulation/Suffocation,confession,0.007246377,0.009441088
+original,5_14,Hanging/Strangulation/Suffocation,fingerprints,0.2536232,0.2824773
+original,5_14,Hanging/Strangulation/Suffocation,witnesses,0.326087,0.3334592
+original,5_14,"Hitting, kicking or other similar physical violence without weapon,",<NA>,0.1340206,0.1580738
+original,5_14,"Hitting, kicking or other similar physical violence without weapon,",DNA,0.3195876,0.2742738
+original,5_14,"Hitting, kicking or other similar physical violence without weapon,",ballistics,0,0
+original,5_14,"Hitting, kicking or other similar physical violence without weapon,",bullets,0,0
+original,5_14,"Hitting, kicking or other similar physical violence without weapon,",confession,0,0.004710809
+original,5_14,"Hitting, kicking or other similar physical violence without weapon,",fingerprints,0.2268041,0.2844805
+original,5_14,"Hitting, kicking or other similar physical violence without weapon,",witnesses,0.3195876,0.2784611
+original,5_14,Knife or other sharp object/weapon,<NA>,0.1484185,0.1427677
+original,5_14,Knife or other sharp object/weapon,DNA,0.2919708,0.2927364
+original,5_14,Knife or other sharp object/weapon,ballistics,0,0
+original,5_14,Knife or other sharp object/weapon,bullets,0,0
+original,5_14,Knife or other sharp object/weapon,confession,0.01216545,0.007326237
+original,5_14,Knife or other sharp object/weapon,fingerprints,0.2481752,0.2613651
+original,5_14,Knife or other sharp object/weapon,witnesses,0.2992701,0.2958046
+original,5_14,Motor vehicle,<NA>,0.1219512,0.1607027
+original,5_14,Motor vehicle,DNA,0.2682927,0.2745608
+original,5_14,Motor vehicle,ballistics,0,0
+original,5_14,Motor vehicle,bullets,0,0
+original,5_14,Motor vehicle,confession,0,0.004554327
+original,5_14,Motor vehicle,fingerprints,0.2926829,0.2602472
+original,5_14,Motor vehicle,witnesses,0.3170732,0.2999349
+original,5_14,Other,<NA>,0.08695652,0.1244292
+original,5_14,Other,DNA,0.173913,0.2408676
+original,5_14,Other,ballistics,0,0
+original,5_14,Other,bullets,0,0
+original,5_14,Other,confession,0,0
+original,5_14,Other,fingerprints,0.3913043,0.3082192
+original,5_14,Other,witnesses,0.3478261,0.326484
+original,5_14,Smoke or fire,<NA>,0.1923077,0.129666
+original,5_14,Smoke or fire,DNA,0.2307692,0.2701375
+original,5_14,Smoke or fire,ballistics,0,0
+original,5_14,Smoke or fire,bullets,0,0
+original,5_14,Smoke or fire,confession,0.03846154,0.003929273
+original,5_14,Smoke or fire,fingerprints,0.2692308,0.2721022
+original,5_14,Smoke or fire,witnesses,0.2692308,0.324165
+original,6_7,<NA>,(Step)Child,0,0.00608365
+original,6_7,<NA>,(Step)Parent,0.04166667,0.04136882
+original,6_7,<NA>,<NA>,0.1785714,0.205019
+original,6_7,<NA>,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.1369048,0.1187833
+original,6_7,<NA>,Friend or longtime acquaintance,0.04761905,0.0626616
+original,6_7,<NA>,Other,0.1011905,0.0886692
+original,6_7,<NA>,Other relative,0.01785714,0.03117871
+original,6_7,<NA>,Partner,0.2738095,0.2562738
+original,6_7,<NA>,Perpetrator and victim do not know each other,0.07142857,0.07391635
+original,6_7,<NA>,The perpetrator and victim are slightly known to each other (not friends),0.1309524,0.1160456
+original,6_7,Child killing (family and non-family),(Step)Child,0.3181818,0.3446712
+original,6_7,Child killing (family and non-family),(Step)Parent,0.09090909,0.06802721
+original,6_7,Child killing (family and non-family),<NA>,0.3181818,0.2879819
+original,6_7,Child killing (family and non-family),"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0
+original,6_7,Child killing (family and non-family),Friend or longtime acquaintance,0.09090909,0.07369615
+original,6_7,Child killing (family and non-family),Other,0,0.009070295
+original,6_7,Child killing (family and non-family),Other relative,0,0.007936508
+original,6_7,Child killing (family and non-family),Partner,0,0.06575964
+original,6_7,Child killing (family and non-family),Perpetrator and victim do not know each other,0.1363636,0.09863946
+original,6_7,Child killing (family and non-family),The perpetrator and victim are slightly known to each other (not friends),0.04545455,0.04421769
+original,6_7,Criminal milieu,(Step)Child,0.0976431,0.09319965
+original,6_7,Criminal milieu,(Step)Parent,0.03030303,0.03156059
+original,6_7,Criminal milieu,<NA>,0.4141414,0.4382738
+original,6_7,Criminal milieu,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.03030303,0.02920663
+original,6_7,Criminal milieu,Friend or longtime acquaintance,0.03703704,0.03077594
+original,6_7,Criminal milieu,Other,0.05387205,0.04829991
+original,6_7,Criminal milieu,Other relative,0.06060606,0.05074106
+original,6_7,Criminal milieu,Partner,0.09427609,0.09965126
+original,6_7,Criminal milieu,Perpetrator and victim do not know each other,0.08754209,0.0858762
+original,6_7,Criminal milieu,The perpetrator and victim are slightly known to each other (not friends),0.09427609,0.092415
+original,6_7,Killing by mentally disturbed person (non-family),(Step)Child,0.1142857,0.1141882
+original,6_7,Killing by mentally disturbed person (non-family),(Step)Parent,0.01428571,0.03831563
+original,6_7,Killing by mentally disturbed person (non-family),<NA>,0.4,0.4408194
+original,6_7,Killing by mentally disturbed person (non-family),"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.01428571,0.006828528
+original,6_7,Killing by mentally disturbed person (non-family),Friend or longtime acquaintance,0.04285714,0.0508346
+original,6_7,Killing by mentally disturbed person (non-family),Other,0.04285714,0.04666161
+original,6_7,Killing by mentally disturbed person (non-family),Other relative,0.04285714,0.0569044
+original,6_7,Killing by mentally disturbed person (non-family),Partner,0.1142857,0.07549317
+original,6_7,Killing by mentally disturbed person (non-family),Perpetrator and victim do not know each other,0.1,0.09332322
+original,6_7,Killing by mentally disturbed person (non-family),The perpetrator and victim are slightly known to each other (not friends),0.1142857,0.07663126
+original,6_7,Nightlife violence,(Step)Child,0.05263158,0.056899
+original,6_7,Nightlife violence,(Step)Parent,0.1052632,0.14367
+original,6_7,Nightlife violence,<NA>,0.2631579,0.2702703
+original,6_7,Nightlife violence,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0.02702703
+original,6_7,Nightlife violence,Friend or longtime acquaintance,0,0.007112376
+original,6_7,Nightlife violence,Other,0.1052632,0.09672831
+original,6_7,Nightlife violence,Other relative,0.05263158,0.0341394
+original,6_7,Nightlife violence,Partner,0.05263158,0.056899
+original,6_7,Nightlife violence,Perpetrator and victim do not know each other,0.2631579,0.2532006
+original,6_7,Nightlife violence,The perpetrator and victim are slightly known to each other (not friends),0.1052632,0.05405405
+original,6_7,Other,(Step)Child,0.04411765,0.02985075
+original,6_7,Other,(Step)Parent,0.04411765,0.05166475
+original,6_7,Other,<NA>,0.3529412,0.3214696
+original,6_7,Other,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.07352941,0.05204746
+original,6_7,Other,Friend or longtime acquaintance,0.01470588,0.01492537
+original,6_7,Other,Other,0.01470588,0.04783773
+original,6_7,Other,Other relative,0.02941176,0.04975124
+original,6_7,Other,Partner,0.1911765,0.1722158
+original,6_7,Other,Perpetrator and victim do not know each other,0.1470588,0.1415997
+original,6_7,Other,The perpetrator and victim are slightly known to each other (not friends),0.08823529,0.1186376
+original,6_7,Other familial killing,(Step)Child,0.125,0.1096012
+original,6_7,Other familial killing,(Step)Parent,0.05681818,0.04608567
+original,6_7,Other familial killing,<NA>,0.5,0.4759232
+original,6_7,Other familial killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0.005908419
+original,6_7,Other familial killing,Friend or longtime acquaintance,0.01136364,0.03958641
+original,6_7,Other familial killing,Other,0.02272727,0.03190547
+original,6_7,Other familial killing,Other relative,0.03409091,0.03722304
+original,6_7,Other familial killing,Partner,0.1022727,0.09689808
+original,6_7,Other familial killing,Perpetrator and victim do not know each other,0.07954545,0.09512555
+original,6_7,Other familial killing,The perpetrator and victim are slightly known to each other (not friends),0.06818182,0.06174298
+original,6_7,Other in non-criminal milieu,(Step)Child,0.04265403,0.04438349
+original,6_7,Other in non-criminal milieu,(Step)Parent,0.07109005,0.06370777
+original,6_7,Other in non-criminal milieu,<NA>,0.2890995,0.2974691
+original,6_7,Other in non-criminal milieu,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.03791469,0.04139135
+original,6_7,Other in non-criminal milieu,Friend or longtime acquaintance,0.01895735,0.01770353
+original,6_7,Other in non-criminal milieu,Other,0.08530806,0.07904251
+original,6_7,Other in non-criminal milieu,Other relative,0.06635071,0.0603416
+original,6_7,Other in non-criminal milieu,Partner,0.1611374,0.170677
+original,6_7,Other in non-criminal milieu,Perpetrator and victim do not know each other,0.1090047,0.09973819
+original,6_7,Other in non-criminal milieu,The perpetrator and victim are slightly known to each other (not friends),0.1184834,0.1255454
+original,6_7,Partner killing,(Step)Child,0.01785714,0.01526579
+original,6_7,Partner killing,(Step)Parent,0.03928571,0.03625625
+original,6_7,Partner killing,<NA>,0.2571429,0.2429805
+original,6_7,Partner killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.08928571,0.08859609
+original,6_7,Partner killing,Friend or longtime acquaintance,0.06785714,0.06024534
+original,6_7,Partner killing,Other,0.05,0.0541572
+original,6_7,Partner killing,Other relative,0.01428571,0.01163108
+original,6_7,Partner killing,Partner,0.225,0.2427987
+original,6_7,Partner killing,Perpetrator and victim do not know each other,0.09642857,0.09886415
+original,6_7,Partner killing,The perpetrator and victim are slightly known to each other (not friends),0.1428571,0.1492049
+original,6_7,Robbery killing,(Step)Child,0.01470588,0.005166052
+original,6_7,Robbery killing,(Step)Parent,0.01470588,0.03874539
+original,6_7,Robbery killing,<NA>,0.1470588,0.1498155
+original,6_7,Robbery killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.08823529,0.1188192
+original,6_7,Robbery killing,Friend or longtime acquaintance,0.07352941,0.07343173
+original,6_7,Robbery killing,Other,0.1323529,0.1103321
+original,6_7,Robbery killing,Other relative,0.05882353,0.03394834
+original,6_7,Robbery killing,Partner,0.2941176,0.3110701
+original,6_7,Robbery killing,Perpetrator and victim do not know each other,0.07352941,0.05055351
+original,6_7,Robbery killing,The perpetrator and victim are slightly known to each other (not friends),0.1029412,0.1081181
+original,8_14,Solved,<NA>,0,0
+original,8_14,Solved,DNA,0.3045414,0.2861196
+original,8_14,Solved,ballistics,0.05788068,0.06850263
+original,8_14,Solved,bullets,0.04363313,0.0429929
+original,8_14,Solved,confession,0.01068566,0.005443307
+original,8_14,Solved,fingerprints,0.2831701,0.2840437
+original,8_14,Solved,witnesses,0.300089,0.3128979
+original,8_14,Unsolved,<NA>,1,1
+original,8_14,Unsolved,DNA,0,0
+original,8_14,Unsolved,ballistics,0,0
+original,8_14,Unsolved,bullets,0,0
+original,8_14,Unsolved,confession,0,0
+original,8_14,Unsolved,fingerprints,0,0
+original,8_14,Unsolved,witnesses,0,0
+original,missing,Urban vs rural,Victim-perpetrator relationship,-0.02163879,-0.004660197
+original,missing,Urban vs rural,Years prison sentence main perpetrator,-0.004848234,-0.01200297
+original,missing,Time of day,Urban vs rural,0.01635545,0.01767781
+original,missing,Time of day,Type of crimescene,0.02113937,0.01883287
+original,missing,Time of day,Type of weapon used,0.04118792,0.03371467
+original,missing,Time of day,Victim-perpetrator relationship,0.03896457,0.03340123
+original,missing,Time of day,Years prison sentence main perpetrator,0.00890419,-0.03957406
+original,missing,Single vs multiple homicide victims,Urban vs rural,,
+original,missing,Single vs multiple homicide victims,Time of day,,
+original,missing,Single vs multiple homicide victims,Type of crimescene,,
+original,missing,Single vs multiple homicide victims,Type of weapon used,,
+original,missing,Single vs multiple homicide victims,Victim-perpetrator relationship,,
+original,missing,Single vs multiple homicide victims,Solved vs unsolved homicide,,
+original,missing,Single vs multiple homicide victims,Years prison sentence main perpetrator,,
+original,missing,Single vs multiple homicide perpetrators,Urban vs rural,-0.007905958,-0.00610589
+original,missing,Single vs multiple homicide perpetrators,Time of day,-0.01635835,-0.01306424
+original,missing,Single vs multiple homicide perpetrators,Single vs multiple homicide victims,,
+original,missing,Single vs multiple homicide perpetrators,Type of crimescene,0.03377487,0.04340434
+original,missing,Single vs multiple homicide perpetrators,Type of weapon used,-0.001636416,-0.001186189
+original,missing,Single vs multiple homicide perpetrators,Victim-perpetrator relationship,0.04753744,0.0364407
+original,missing,Single vs multiple homicide perpetrators,Solved vs unsolved homicide,,
+original,missing,Single vs multiple homicide perpetrators,Years prison sentence main perpetrator,0.10012,0.1228308
+original,missing,Type of crimescene,Urban vs rural,0.02692942,0.01704177
+original,missing,Type of crimescene,Type of weapon used,-0.003326581,0.005678657
+original,missing,Type of crimescene,Victim-perpetrator relationship,0.02689878,0.02545252
+original,missing,Type of crimescene,Years prison sentence main perpetrator,0.005791112,0.03229435
+original,missing,Type of weapon used,Urban vs rural,-0.003680495,0.006835169
+original,missing,Type of weapon used,Victim-perpetrator relationship,-0.0148863,0.004781561
+original,missing,Type of weapon used,Years prison sentence main perpetrator,-0.0189941,-0.03161413
+original,missing,Context of homicide,Urban vs rural,-0.002431664,-0.01867775
+original,missing,Context of homicide,Time of day,-0.0192181,-0.02431254
+original,missing,Context of homicide,Single vs multiple homicide victims,,
+original,missing,Context of homicide,Single vs multiple homicide perpetrators,0.02695173,0.03432984
+original,missing,Context of homicide,Type of crimescene,0.05884402,0.05811521
+original,missing,Context of homicide,Type of weapon used,-0.0299682,-0.03933457
+original,missing,Context of homicide,Victim-perpetrator relationship,-0.1120785,-0.09437096
+original,missing,Context of homicide,Solved vs unsolved homicide,,
+original,missing,Context of homicide,Gender of victim,0.0301681,0.001020236
+original,missing,Context of homicide,Gender of main perpetrator,0.00620108,0.001546473
+original,missing,Context of homicide,Main evidence type,0.01462918,0.0141768
+original,missing,Context of homicide,Date of current crime,,
+original,missing,Context of homicide,Date of previous crime main perpetrator,-0.02084051,-0.01692491
+original,missing,Context of homicide,Date of release from current crime main perpetrator,0.05259678,0.06515191
+original,missing,Context of homicide,Years prison sentence main perpetrator,0.05259678,0.06515191
+original,missing,Victim-perpetrator relationship,Years prison sentence main perpetrator,0.04677699,0.02988364
+original,missing,Solved vs unsolved homicide,Urban vs rural,,
+original,missing,Solved vs unsolved homicide,Time of day,,
+original,missing,Solved vs unsolved homicide,Type of crimescene,,
+original,missing,Solved vs unsolved homicide,Type of weapon used,,
+original,missing,Solved vs unsolved homicide,Victim-perpetrator relationship,,
+original,missing,Solved vs unsolved homicide,Years prison sentence main perpetrator,,
+original,missing,Gender of victim,Urban vs rural,-0.01607935,-0.005584294
+original,missing,Gender of victim,Time of day,0.01241425,0.01212882
+original,missing,Gender of victim,Single vs multiple homicide victims,,
+original,missing,Gender of victim,Single vs multiple homicide perpetrators,0.01443066,-0.01624151
+original,missing,Gender of victim,Type of crimescene,-0.0184948,-0.008631892
+original,missing,Gender of victim,Type of weapon used,-0.007967976,-0.02451173
+original,missing,Gender of victim,Victim-perpetrator relationship,-0.01787206,-0.02552284
+original,missing,Gender of victim,Solved vs unsolved homicide,,
+original,missing,Gender of victim,Main evidence type,-0.03900956,-0.02513335
+original,missing,Gender of victim,Years prison sentence main perpetrator,-0.04825008,-0.02266892
+original,missing,Gender of main perpetrator,Urban vs rural,-0.02822593,0.009769685
+original,missing,Gender of main perpetrator,Time of day,0.004030527,0.01473745
+original,missing,Gender of main perpetrator,Single vs multiple homicide victims,,
+original,missing,Gender of main perpetrator,Single vs multiple homicide perpetrators,0.09077051,0.0892577
+original,missing,Gender of main perpetrator,Type of crimescene,0.05958966,0.02530695
+original,missing,Gender of main perpetrator,Type of weapon used,-0.002586957,0.009362571
+original,missing,Gender of main perpetrator,Victim-perpetrator relationship,0.0376553,0.01502759
+original,missing,Gender of main perpetrator,Solved vs unsolved homicide,,
+original,missing,Gender of main perpetrator,Gender of victim,-0.0007797223,-0.005481233
+original,missing,Gender of main perpetrator,Main evidence type,0.07447906,0.06164576
+original,missing,Gender of main perpetrator,Years prison sentence main perpetrator,0.03713117,0.04720893
+original,missing,Age of victim,Urban vs rural,-0.01001254,0.00196791
+original,missing,Age of victim,Time of day,-0.04527235,-0.05492203
+original,missing,Age of victim,Single vs multiple homicide victims,,
+original,missing,Age of victim,Single vs multiple homicide perpetrators,-0.01481334,-0.005538277
+original,missing,Age of victim,Type of crimescene,0.003094974,0.003446189
+original,missing,Age of victim,Type of weapon used,-0.02179852,-0.02061952
+original,missing,Age of victim,Context of homicide,-0.03829975,-0.0549897
+original,missing,Age of victim,Victim-perpetrator relationship,0.001322732,-0.02532875
+original,missing,Age of victim,Solved vs unsolved homicide,,
+original,missing,Age of victim,Gender of victim,0.05385446,0.07239851
+original,missing,Age of victim,Gender of main perpetrator,-0.007037645,0.01051583
+original,missing,Age of victim,Main evidence type,-0.004678959,0.01109311
+original,missing,Age of victim,Birthcountry of victim,0.0004121075,0.01082822
+original,missing,Age of victim,Birthcity of main perpetrator,-0.04258071,-0.06274366
+original,missing,Age of victim,Birthcountry of main perpetrator,-0.03196687,-0.06025769
+original,missing,Age of victim,Date of current crime,,
+original,missing,Age of victim,Date of previous crime main perpetrator,0.04116679,0.06742301
+original,missing,Age of victim,Date of release from current crime main perpetrator,-0.006794182,0.005030689
+original,missing,Age of victim,Years prison sentence main perpetrator,-0.006794182,0.005030689
+original,missing,Age of main perpetrator,Urban vs rural,0.03355155,0.001923736
+original,missing,Age of main perpetrator,Time of day,0.01865035,-0.01383987
+original,missing,Age of main perpetrator,Single vs multiple homicide victims,,
+original,missing,Age of main perpetrator,Single vs multiple homicide perpetrators,0.07800015,0.08022439
+original,missing,Age of main perpetrator,Type of crimescene,0.02680511,0.03245235
+original,missing,Age of main perpetrator,Type of weapon used,0.02773651,0.0330696
+original,missing,Age of main perpetrator,Context of homicide,0.02102287,0.0188253
+original,missing,Age of main perpetrator,Victim-perpetrator relationship,-0.02675939,-0.06433683
+original,missing,Age of main perpetrator,Solved vs unsolved homicide,,
+original,missing,Age of main perpetrator,Gender of victim,0.03468934,0.03340342
+original,missing,Age of main perpetrator,Gender of main perpetrator,0.1314058,0.08106699
+original,missing,Age of main perpetrator,Age of victim,0.002333803,0.02360212
+original,missing,Age of main perpetrator,Main evidence type,0.08494977,0.1135869
+original,missing,Age of main perpetrator,Birthcountry of victim,-0.05008601,-0.05497182
+original,missing,Age of main perpetrator,Birthcity of main perpetrator,-0.04043699,-0.04503943
+original,missing,Age of main perpetrator,Birthcountry of main perpetrator,-0.005355893,0.00623735
+original,missing,Age of main perpetrator,Date of current crime,,
+original,missing,Age of main perpetrator,Date of previous crime main perpetrator,0.0171627,0.03627356
+original,missing,Age of main perpetrator,Date of release from current crime main perpetrator,0.03432764,0.06463626
+original,missing,Age of main perpetrator,Years prison sentence main perpetrator,0.03432764,0.06463626
+original,missing,Age difference,Urban vs rural,0.02654501,0.002036264
+original,missing,Age difference,Time of day,-0.01214736,-0.03657534
+original,missing,Age difference,Single vs multiple homicide victims,,
+original,missing,Age difference,Single vs multiple homicide perpetrators,0.06617382,0.06713462
+original,missing,Age difference,Type of crimescene,0.01631838,0.02555507
+original,missing,Age difference,Type of weapon used,0.01734413,0.02310394
+original,missing,Age difference,Context of homicide,0.002860102,-0.008239498
+original,missing,Age difference,Victim-perpetrator relationship,-0.01758122,-0.06287763
+original,missing,Age difference,Solved vs unsolved homicide,,
+original,missing,Age difference,Gender of victim,0.04138593,0.05872333
+original,missing,Age difference,Gender of main perpetrator,0.1092863,0.07798765
+original,missing,Age difference,Age of victim,0.4961118,0.4929737
+original,missing,Age difference,Age of main perpetrator,0.8495321,0.8561758
+original,missing,Age difference,Main evidence type,0.07860146,0.1049244
+original,missing,Age difference,Birthcountry of victim,-0.04828349,-0.03830595
+original,missing,Age difference,Birthcity of main perpetrator,-0.04759913,-0.06639902
+original,missing,Age difference,Birthcountry of main perpetrator,-0.009525214,-0.02115761
+original,missing,Age difference,Date of current crime,,
+original,missing,Age difference,Date of previous crime main perpetrator,0.03423489,0.06010413
+original,missing,Age difference,Date of release from current crime main perpetrator,0.0362959,0.05971115
+original,missing,Age difference,Years prison sentence main perpetrator,0.0362959,0.05971115
+original,missing,Main evidence type,Urban vs rural,-0.0468554,-0.007585682
+original,missing,Main evidence type,Time of day,-0.02412623,-0.03784411
+original,missing,Main evidence type,Single vs multiple homicide victims,,
+original,missing,Main evidence type,Single vs multiple homicide perpetrators,0.1598122,0.1931837
+original,missing,Main evidence type,Type of crimescene,0.03288993,0.04060592
+original,missing,Main evidence type,Type of weapon used,-0.0299682,-0.00843537
+original,missing,Main evidence type,Victim-perpetrator relationship,0.04184003,0.01473661
+original,missing,Main evidence type,Solved vs unsolved homicide,,
+original,missing,Main evidence type,Years prison sentence main perpetrator,0.5977547,0.5779411
+original,missing,Birthcountry of victim,Urban vs rural,0.0300811,-0.00954893
+original,missing,Birthcountry of victim,Time of day,-0.015599,0.001970975
+original,missing,Birthcountry of victim,Single vs multiple homicide victims,,
+original,missing,Birthcountry of victim,Single vs multiple homicide perpetrators,-0.003544012,0.004140587
+original,missing,Birthcountry of victim,Type of crimescene,-0.003354028,0.003176202
+original,missing,Birthcountry of victim,Type of weapon used,-0.004637944,-0.01308926
+original,missing,Birthcountry of victim,Context of homicide,0.03933323,0.02676999
+original,missing,Birthcountry of victim,Victim-perpetrator relationship,-0.01619223,0.001663642
+original,missing,Birthcountry of victim,Solved vs unsolved homicide,,
+original,missing,Birthcountry of victim,Gender of victim,-0.01078103,-0.01440056
+original,missing,Birthcountry of victim,Gender of main perpetrator,0.01944939,-0.001374243
+original,missing,Birthcountry of victim,Main evidence type,-0.02563742,-0.02335493
+original,missing,Birthcountry of victim,Date of current crime,,
+original,missing,Birthcountry of victim,Date of previous crime main perpetrator,0.03225535,0.05093701
+original,missing,Birthcountry of victim,Date of release from current crime main perpetrator,-0.0196597,-0.03236493
+original,missing,Birthcountry of victim,Years prison sentence main perpetrator,-0.0196597,-0.03236493
+original,missing,Birthcity of main perpetrator,Urban vs rural,-0.0275412,-0.001656746
+original,missing,Birthcity of main perpetrator,Time of day,0.04968877,0.04769577
+original,missing,Birthcity of main perpetrator,Single vs multiple homicide victims,,
+original,missing,Birthcity of main perpetrator,Single vs multiple homicide perpetrators,0.02398461,0.0001521434
+original,missing,Birthcity of main perpetrator,Type of crimescene,-0.02014847,-0.003460743
+original,missing,Birthcity of main perpetrator,Type of weapon used,-0.01087154,-0.004655288
+original,missing,Birthcity of main perpetrator,Context of homicide,0.06404407,0.03008211
+original,missing,Birthcity of main perpetrator,Victim-perpetrator relationship,-0.01029162,0.02150662
+original,missing,Birthcity of main perpetrator,Solved vs unsolved homicide,,
+original,missing,Birthcity of main perpetrator,Gender of victim,-0.06571613,-0.008238489
+original,missing,Birthcity of main perpetrator,Gender of main perpetrator,-0.02640405,0.002532332
+original,missing,Birthcity of main perpetrator,Main evidence type,0.04088286,0.02367412
+original,missing,Birthcity of main perpetrator,Birthcountry of victim,0.02402029,0.04793045
+original,missing,Birthcity of main perpetrator,Birthcountry of main perpetrator,0.7980484,0.7990251
+original,missing,Birthcity of main perpetrator,Date of current crime,,
+original,missing,Birthcity of main perpetrator,Date of previous crime main perpetrator,0.04116836,0.01530231
+original,missing,Birthcity of main perpetrator,Date of release from current crime main perpetrator,0.02629098,-0.01893452
+original,missing,Birthcity of main perpetrator,Years prison sentence main perpetrator,0.02629098,-0.01893452
+original,missing,Birthcountry of main perpetrator,Urban vs rural,-0.03163217,-0.003328788
+original,missing,Birthcountry of main perpetrator,Time of day,0.0676694,0.06024154
+original,missing,Birthcountry of main perpetrator,Single vs multiple homicide victims,,
+original,missing,Birthcountry of main perpetrator,Single vs multiple homicide perpetrators,0.008183832,0.01158933
+original,missing,Birthcountry of main perpetrator,Type of crimescene,-0.005066205,0.01939567
+original,missing,Birthcountry of main perpetrator,Type of weapon used,-0.02331201,-0.0131916
+original,missing,Birthcountry of main perpetrator,Context of homicide,0.09593098,0.05286632
+original,missing,Birthcountry of main perpetrator,Victim-perpetrator relationship,0.007782129,0.03573634
+original,missing,Birthcountry of main perpetrator,Solved vs unsolved homicide,,
+original,missing,Birthcountry of main perpetrator,Gender of victim,-0.05857519,-0.0125093
+original,missing,Birthcountry of main perpetrator,Gender of main perpetrator,0.01090495,0.006281427
+original,missing,Birthcountry of main perpetrator,Main evidence type,0.07738894,0.03894609
+original,missing,Birthcountry of main perpetrator,Birthcountry of victim,0.0191913,0.05193542
+original,missing,Birthcountry of main perpetrator,Date of current crime,,
+original,missing,Birthcountry of main perpetrator,Date of previous crime main perpetrator,0.03351404,0.02109785
+original,missing,Birthcountry of main perpetrator,Date of release from current crime main perpetrator,0.03927755,-0.01885225
+original,missing,Birthcountry of main perpetrator,Years prison sentence main perpetrator,0.03927755,-0.01885225
+original,missing,Date of current crime,Urban vs rural,,
+original,missing,Date of current crime,Time of day,,
+original,missing,Date of current crime,Single vs multiple homicide victims,,
+original,missing,Date of current crime,Single vs multiple homicide perpetrators,,
+original,missing,Date of current crime,Type of crimescene,,
+original,missing,Date of current crime,Type of weapon used,,
+original,missing,Date of current crime,Victim-perpetrator relationship,,
+original,missing,Date of current crime,Solved vs unsolved homicide,,
+original,missing,Date of current crime,Gender of victim,,
+original,missing,Date of current crime,Gender of main perpetrator,,
+original,missing,Date of current crime,Main evidence type,,
+original,missing,Date of current crime,Date of previous crime main perpetrator,,
+original,missing,Date of current crime,Date of release from current crime main perpetrator,,
+original,missing,Date of current crime,Years prison sentence main perpetrator,,
+original,missing,Date of previous crime main perpetrator,Urban vs rural,-0.00811124,-0.00326791
+original,missing,Date of previous crime main perpetrator,Time of day,-0.01690833,-0.03310705
+original,missing,Date of previous crime main perpetrator,Single vs multiple homicide victims,,
+original,missing,Date of previous crime main perpetrator,Single vs multiple homicide perpetrators,-0.00418294,0.009441286
+original,missing,Date of previous crime main perpetrator,Type of crimescene,0.02538114,0.01406873
+original,missing,Date of previous crime main perpetrator,Type of weapon used,-0.005656046,-0.006485609
+original,missing,Date of previous crime main perpetrator,Victim-perpetrator relationship,0.01246207,0.02939521
+original,missing,Date of previous crime main perpetrator,Solved vs unsolved homicide,,
+original,missing,Date of previous crime main perpetrator,Gender of victim,-0.02520135,0.0004830635
+original,missing,Date of previous crime main perpetrator,Gender of main perpetrator,-4.4909e-05,-0.004514756
+original,missing,Date of previous crime main perpetrator,Main evidence type,0.04888591,0.02697222
+original,missing,Date of previous crime main perpetrator,Date of release from current crime main perpetrator,0.01926455,0.02891759
+original,missing,Date of previous crime main perpetrator,Years prison sentence main perpetrator,0.01926455,0.02891759
+original,missing,Date of release from current crime main perpetrator,Urban vs rural,-0.004848234,-0.01200297
+original,missing,Date of release from current crime main perpetrator,Time of day,0.00890419,-0.03957406
+original,missing,Date of release from current crime main perpetrator,Single vs multiple homicide victims,,
+original,missing,Date of release from current crime main perpetrator,Single vs multiple homicide perpetrators,0.10012,0.1228308
+original,missing,Date of release from current crime main perpetrator,Type of crimescene,0.005791112,0.03229435
+original,missing,Date of release from current crime main perpetrator,Type of weapon used,-0.0189941,-0.03161413
+original,missing,Date of release from current crime main perpetrator,Victim-perpetrator relationship,0.04677699,0.02988364
+original,missing,Date of release from current crime main perpetrator,Solved vs unsolved homicide,,
+original,missing,Date of release from current crime main perpetrator,Gender of victim,-0.04825008,-0.02266892
+original,missing,Date of release from current crime main perpetrator,Gender of main perpetrator,0.03713117,0.04720893
+original,missing,Date of release from current crime main perpetrator,Main evidence type,0.5977547,0.5779411
+original,missing,Date of release from current crime main perpetrator,Years prison sentence main perpetrator,1,1
+original,numeric,Age of victim,Date of current crime,0.0009101364,0.02290508
+original,numeric,Age of victim,Date of previous crime main perpetrator,0.04172968,0.05281514
+original,numeric,Age of victim,Date of release from current crime main perpetrator,-0.02767565,-0.01067948
+original,numeric,Age of victim,Years prison sentence main perpetrator,-0.06372691,-0.04011891
+original,numeric,Age of main perpetrator,Age of victim,0.08292781,0.08618927
+original,numeric,Age of main perpetrator,Date of current crime,0.04485988,0.06086707
+original,numeric,Age of main perpetrator,Date of previous crime main perpetrator,0.01005335,0.05804014
+original,numeric,Age of main perpetrator,Date of release from current crime main perpetrator,0.04030827,0.008916028
+original,numeric,Age of main perpetrator,Years prison sentence main perpetrator,0.08175247,0.08142344
+original,numeric,Age difference,Age of victim,0.3012994,0.2649571
+original,numeric,Age difference,Age of main perpetrator,0.07364358,0.07813161
+original,numeric,Age difference,Date of current crime,0.0009413191,-0.032267
+original,numeric,Age difference,Date of previous crime main perpetrator,0.02040903,-0.02828855
+original,numeric,Age difference,Date of release from current crime main perpetrator,-0.02369563,-0.05174024
+original,numeric,Age difference,Years prison sentence main perpetrator,-0.09597324,-0.1076703
+original,numeric,Date of current crime,Date of previous crime main perpetrator,0.7116428,0.7096537
+original,numeric,Date of current crime,Date of release from current crime main perpetrator,0.4092353,0.385423
+original,numeric,Date of current crime,Years prison sentence main perpetrator,-0.05032915,-0.05302738
+original,numeric,Date of previous crime main perpetrator,Date of release from current crime main perpetrator,0.3072569,0.302113
+original,numeric,Date of previous crime main perpetrator,Years prison sentence main perpetrator,-0.009701939,0.007864908
+original,numeric,Date of release from current crime main perpetrator,Years prison sentence main perpetrator,0.8371224,0.8258233
+derived8,17_16,<NA>,<NA>,1,1
+derived8,17_16,<NA>,Almere,0,0
+derived8,17_16,<NA>,Amsterdam,0,0
+derived8,17_16,<NA>,Athens,0,0
+derived8,17_16,<NA>,Bangkok,0,0
+derived8,17_16,<NA>,Barcelona,0,0
+derived8,17_16,<NA>,Berlin,0,0
+derived8,17_16,<NA>,Breda,0,0
+derived8,17_16,<NA>,Bristol,0,0
+derived8,17_16,<NA>,Brussels,0,0
+derived8,17_16,<NA>,Budapest,0,0
+derived8,17_16,<NA>,Cape Town,0,0
+derived8,17_16,<NA>,Copenhagen,0,0
+derived8,17_16,<NA>,Deurne,0,0
+derived8,17_16,<NA>,Dubai,0,0
+derived8,17_16,<NA>,Dublin,0,0
+derived8,17_16,<NA>,Eindhoven,0,0
+derived8,17_16,<NA>,Geneva,0,0
+derived8,17_16,<NA>,Groningen,0,0
+derived8,17_16,<NA>,Hamburg,0,0
+derived8,17_16,<NA>,Harlingen,0,0
+derived8,17_16,<NA>,Helsinki,0,0
+derived8,17_16,<NA>,Hong Kong,0,0
+derived8,17_16,<NA>,Jakarta,0,0
+derived8,17_16,<NA>,Kuala Lumpur,0,0
+derived8,17_16,<NA>,Lagos,0,0
+derived8,17_16,<NA>,Leuven,0,0
+derived8,17_16,<NA>,London,0,0
+derived8,17_16,<NA>,Madrid,0,0
+derived8,17_16,<NA>,Munich,0,0
+derived8,17_16,<NA>,Napels,0,0
+derived8,17_16,<NA>,New York,0,0
+derived8,17_16,<NA>,Nijmegen,0,0
+derived8,17_16,<NA>,Paris,0,0
+derived8,17_16,<NA>,Prague,0,0
+derived8,17_16,<NA>,Rome,0,0
+derived8,17_16,<NA>,Rotterdam,0,0
+derived8,17_16,<NA>,Spitsbergen,0,0
+derived8,17_16,<NA>,Stockholm,0,0
+derived8,17_16,<NA>,Sydney,0,0
+derived8,17_16,<NA>,The Hague,0,0
+derived8,17_16,<NA>,Tilburg,0,0
+derived8,17_16,<NA>,Tokyo,0,0
+derived8,17_16,<NA>,Utrecht,0,0
+derived8,17_16,<NA>,Vienna,0,0
+derived8,17_16,<NA>,Warsaw,0,0
+derived8,17_16,<NA>,Wezel,0,0
+derived8,17_16,<NA>,Zurich,0,0
+derived8,17_16,Netherlands,<NA>,0.1843318,0.214717
+derived8,17_16,Netherlands,Almere,0.03456221,0.03048598
+derived8,17_16,Netherlands,Amsterdam,0.03225806,0.02707873
+derived8,17_16,Netherlands,Athens,0,0
+derived8,17_16,Netherlands,Bangkok,0,0
+derived8,17_16,Netherlands,Barcelona,0,0
+derived8,17_16,Netherlands,Berlin,0,0
+derived8,17_16,Netherlands,Breda,0.02995392,0.02564409
+derived8,17_16,Netherlands,Bristol,0,0
+derived8,17_16,Netherlands,Brussels,0,0
+derived8,17_16,Netherlands,Budapest,0,0
+derived8,17_16,Netherlands,Cape Town,0,0
+derived8,17_16,Netherlands,Copenhagen,0,0
+derived8,17_16,Netherlands,Deurne,0.02764977,0.02982844
+derived8,17_16,Netherlands,Dubai,0,0
+derived8,17_16,Netherlands,Dublin,0,0
+derived8,17_16,Netherlands,Eindhoven,0.03456221,0.03431167
+derived8,17_16,Netherlands,Geneva,0,0
+derived8,17_16,Netherlands,Groningen,0.02995392,0.02450834
+derived8,17_16,Netherlands,Hamburg,0,0
+derived8,17_16,Netherlands,Harlingen,0.07142857,0.07203061
+derived8,17_16,Netherlands,Helsinki,0,0
+derived8,17_16,Netherlands,Hong Kong,0,0
+derived8,17_16,Netherlands,Jakarta,0,0
+derived8,17_16,Netherlands,Kuala Lumpur,0,0
+derived8,17_16,Netherlands,Lagos,0,0
+derived8,17_16,Netherlands,Leuven,0.06682028,0.06880268
+derived8,17_16,Netherlands,London,0,0
+derived8,17_16,Netherlands,Madrid,0,0
+derived8,17_16,Netherlands,Munich,0,0
+derived8,17_16,Netherlands,Napels,0.05760369,0.05523343
+derived8,17_16,Netherlands,New York,0,0
+derived8,17_16,Netherlands,Nijmegen,0.03456221,0.03024688
+derived8,17_16,Netherlands,Paris,0,0
+derived8,17_16,Netherlands,Prague,0,0
+derived8,17_16,Netherlands,Rome,0,0
+derived8,17_16,Netherlands,Rotterdam,0.02764977,0.02492677
+derived8,17_16,Netherlands,Spitsbergen,0.0875576,0.09050152
+derived8,17_16,Netherlands,Stockholm,0,0
+derived8,17_16,Netherlands,Sydney,0,0
+derived8,17_16,Netherlands,The Hague,0.05069124,0.04578875
+derived8,17_16,Netherlands,Tilburg,0.05529954,0.05063064
+derived8,17_16,Netherlands,Tokyo,0,0
+derived8,17_16,Netherlands,Utrecht,0.03917051,0.03747983
+derived8,17_16,Netherlands,Vienna,0,0
+derived8,17_16,Netherlands,Warsaw,0,0
+derived8,17_16,Netherlands,Wezel,0.06451613,0.0687429
+derived8,17_16,Netherlands,Zurich,0.07142857,0.06904178
+derived8,17_16,Other Europe,<NA>,0.2280702,0.3100112
+derived8,17_16,Other Europe,Almere,0,0
+derived8,17_16,Other Europe,Amsterdam,0,0
+derived8,17_16,Other Europe,Athens,0.00877193,0.004274466
+derived8,17_16,Other Europe,Bangkok,0,0
+derived8,17_16,Other Europe,Barcelona,0.02631579,0.02812148
+derived8,17_16,Other Europe,Berlin,0.01754386,0.01079865
+derived8,17_16,Other Europe,Breda,0,0
+derived8,17_16,Other Europe,Bristol,0.02631579,0.02249719
+derived8,17_16,Other Europe,Brussels,0.01754386,0.01169854
+derived8,17_16,Other Europe,Budapest,0.00877193,0.005399325
+derived8,17_16,Other Europe,Cape Town,0,0
+derived8,17_16,Other Europe,Copenhagen,0.01754386,0.01057368
+derived8,17_16,Other Europe,Deurne,0.1842105,0.1847019
+derived8,17_16,Other Europe,Dubai,0,0
+derived8,17_16,Other Europe,Dublin,0.01754386,0.009223847
+derived8,17_16,Other Europe,Eindhoven,0,0
+derived8,17_16,Other Europe,Geneva,0.00877193,0.005849269
+derived8,17_16,Other Europe,Groningen,0,0
+derived8,17_16,Other Europe,Hamburg,0.00877193,0.004049494
+derived8,17_16,Other Europe,Harlingen,0,0
+derived8,17_16,Other Europe,Helsinki,0.00877193,0.005624297
+derived8,17_16,Other Europe,Hong Kong,0,0
+derived8,17_16,Other Europe,Jakarta,0,0
+derived8,17_16,Other Europe,Kuala Lumpur,0,0
+derived8,17_16,Other Europe,Lagos,0,0
+derived8,17_16,Other Europe,Leuven,0,0
+derived8,17_16,Other Europe,London,0.00877193,0.006749156
+derived8,17_16,Other Europe,Madrid,0.01754386,0.01147357
+derived8,17_16,Other Europe,Munich,0.01754386,0.009673791
+derived8,17_16,Other Europe,Napels,0.00877193,0.01552306
+derived8,17_16,Other Europe,New York,0,0
+derived8,17_16,Other Europe,Nijmegen,0,0
+derived8,17_16,Other Europe,Paris,0.00877193,0.005849269
+derived8,17_16,Other Europe,Prague,0.03508772,0.0215973
+derived8,17_16,Other Europe,Rome,0.01754386,0.0128234
+derived8,17_16,Other Europe,Rotterdam,0,0
+derived8,17_16,Other Europe,Spitsbergen,0.02631579,0.02654668
+derived8,17_16,Other Europe,Stockholm,0.00877193,0.006524184
+derived8,17_16,Other Europe,Sydney,0,0
+derived8,17_16,Other Europe,The Hague,0,0
+derived8,17_16,Other Europe,Tilburg,0,0
+derived8,17_16,Other Europe,Tokyo,0,0
+derived8,17_16,Other Europe,Utrecht,0,0
+derived8,17_16,Other Europe,Vienna,0.04385965,0.02767154
+derived8,17_16,Other Europe,Warsaw,0.00877193,0.004049494
+derived8,17_16,Other Europe,Wezel,0.2017544,0.2132733
+derived8,17_16,Other Europe,Zurich,0.01754386,0.02542182
+derived8,17_16,Other non-European,<NA>,0.2267442,0.3059368
+derived8,17_16,Other non-European,Almere,0,0
+derived8,17_16,Other non-European,Amsterdam,0,0
+derived8,17_16,Other non-European,Athens,0,0
+derived8,17_16,Other non-European,Bangkok,0.02325581,0.01789976
+derived8,17_16,Other non-European,Barcelona,0.09302326,0.08651551
+derived8,17_16,Other non-European,Berlin,0,0
+derived8,17_16,Other non-European,Breda,0,0
+derived8,17_16,Other non-European,Bristol,0.09302326,0.09069212
+derived8,17_16,Other non-European,Brussels,0,0
+derived8,17_16,Other non-European,Budapest,0,0
+derived8,17_16,Other non-European,Cape Town,0.02906977,0.02088305
+derived8,17_16,Other non-European,Copenhagen,0,0
+derived8,17_16,Other non-European,Deurne,0,0
+derived8,17_16,Other non-European,Dubai,0.02906977,0.01879475
+derived8,17_16,Other non-European,Dublin,0,0
+derived8,17_16,Other non-European,Eindhoven,0,0
+derived8,17_16,Other non-European,Geneva,0,0
+derived8,17_16,Other non-European,Groningen,0,0
+derived8,17_16,Other non-European,Hamburg,0,0
+derived8,17_16,Other non-European,Harlingen,0.02325581,0.02610382
+derived8,17_16,Other non-European,Helsinki,0,0
+derived8,17_16,Other non-European,Hong Kong,0.01744186,0.0122315
+derived8,17_16,Other non-European,Jakarta,0.02906977,0.02297136
+derived8,17_16,Other non-European,Kuala Lumpur,0.005813953,0.002684964
+derived8,17_16,Other non-European,Lagos,0.03488372,0.02819212
+derived8,17_16,Other non-European,Leuven,0,0
+derived8,17_16,Other non-European,London,0.0872093,0.07532816
+derived8,17_16,Other non-European,Madrid,0,0
+derived8,17_16,Other non-European,Munich,0,0
+derived8,17_16,Other non-European,Napels,0.09302326,0.1039678
+derived8,17_16,Other non-European,New York,0.02325581,0.01998807
+derived8,17_16,Other non-European,Nijmegen,0,0
+derived8,17_16,Other non-European,Paris,0.1162791,0.1033711
+derived8,17_16,Other non-European,Prague,0,0
+derived8,17_16,Other non-European,Rome,0,0
+derived8,17_16,Other non-European,Rotterdam,0,0
+derived8,17_16,Other non-European,Spitsbergen,0,0
+derived8,17_16,Other non-European,Stockholm,0,0
+derived8,17_16,Other non-European,Sydney,0.04069767,0.037142
+derived8,17_16,Other non-European,The Hague,0,0
+derived8,17_16,Other non-European,Tilburg,0,0
+derived8,17_16,Other non-European,Tokyo,0.03488372,0.02729714
+derived8,17_16,Other non-European,Utrecht,0,0
+derived8,17_16,Other non-European,Vienna,0,0
+derived8,17_16,Other non-European,Warsaw,0,0
+derived8,17_16,Other non-European,Wezel,0,0
+derived8,17_16,Other non-European,Zurich,0,0
+derived8,5_14,<NA>,<NA>,0.1,0.09991909
+derived8,5_14,<NA>,DNA,0.2692308,0.276699
+derived8,5_14,<NA>,ballistics,0,0
+derived8,5_14,<NA>,bullets,0,0
+derived8,5_14,<NA>,confession,0,0
+derived8,5_14,<NA>,fingerprints,0.3692308,0.3553803
+derived8,5_14,<NA>,witnesses,0.2615385,0.2680016
+derived8,5_14,Blunt object,<NA>,0.09677419,0.09257749
+derived8,5_14,Blunt object,DNA,0.4032258,0.3862153
+derived8,5_14,Blunt object,ballistics,0,0
+derived8,5_14,Blunt object,bullets,0,0
+derived8,5_14,Blunt object,confession,0.01612903,0.004078303
+derived8,5_14,Blunt object,fingerprints,0.2580645,0.2622349
+derived8,5_14,Blunt object,witnesses,0.2258065,0.254894
+derived8,5_14,Firearm,<NA>,0.1267218,0.1288946
+derived8,5_14,Firearm,DNA,0.1928375,0.1988192
+derived8,5_14,Firearm,ballistics,0.1790634,0.1743491
+derived8,5_14,Firearm,bullets,0.1349862,0.1308152
+derived8,5_14,Firearm,confession,0.01101928,0.003841229
+derived8,5_14,Firearm,fingerprints,0.184573,0.1865842
+derived8,5_14,Firearm,witnesses,0.1707989,0.1766965
+derived8,5_14,Hanging/Strangulation/Suffocation,<NA>,0.1231884,0.1249052
+derived8,5_14,Hanging/Strangulation/Suffocation,DNA,0.2898551,0.2820318
+derived8,5_14,Hanging/Strangulation/Suffocation,ballistics,0,0
+derived8,5_14,Hanging/Strangulation/Suffocation,bullets,0,0
+derived8,5_14,Hanging/Strangulation/Suffocation,confession,0.007246377,0.005117513
+derived8,5_14,Hanging/Strangulation/Suffocation,fingerprints,0.2536232,0.2674375
+derived8,5_14,Hanging/Strangulation/Suffocation,witnesses,0.326087,0.320508
+derived8,5_14,"Hitting, kicking or other similar physical violence without weapon,",<NA>,0.1340206,0.1442459
+derived8,5_14,"Hitting, kicking or other similar physical violence without weapon,",DNA,0.3195876,0.3053074
+derived8,5_14,"Hitting, kicking or other similar physical violence without weapon,",ballistics,0,0
+derived8,5_14,"Hitting, kicking or other similar physical violence without weapon,",bullets,0,0
+derived8,5_14,"Hitting, kicking or other similar physical violence without weapon,",confession,0,0.001839201
+derived8,5_14,"Hitting, kicking or other similar physical violence without weapon,",fingerprints,0.2268041,0.225959
+derived8,5_14,"Hitting, kicking or other similar physical violence without weapon,",witnesses,0.3195876,0.3226484
+derived8,5_14,Knife or other sharp object/weapon,<NA>,0.1484185,0.1478917
+derived8,5_14,Knife or other sharp object/weapon,DNA,0.2919708,0.3002121
+derived8,5_14,Knife or other sharp object/weapon,ballistics,0,0
+derived8,5_14,Knife or other sharp object/weapon,bullets,0,0
+derived8,5_14,Knife or other sharp object/weapon,confession,0.01216545,0.005613772
+derived8,5_14,Knife or other sharp object/weapon,fingerprints,0.2481752,0.2501871
+derived8,5_14,Knife or other sharp object/weapon,witnesses,0.2992701,0.2960953
+derived8,5_14,Motor vehicle,<NA>,0.1219512,0.1184804
+derived8,5_14,Motor vehicle,DNA,0.2682927,0.2691565
+derived8,5_14,Motor vehicle,ballistics,0,0
+derived8,5_14,Motor vehicle,bullets,0,0
+derived8,5_14,Motor vehicle,confession,0,0.000643915
+derived8,5_14,Motor vehicle,fingerprints,0.2926829,0.3026401
+derived8,5_14,Motor vehicle,witnesses,0.3170732,0.3090792
+derived8,5_14,Other,<NA>,0.08695652,0.08267271
+derived8,5_14,Other,DNA,0.173913,0.2106455
+derived8,5_14,Other,ballistics,0,0
+derived8,5_14,Other,bullets,0,0
+derived8,5_14,Other,confession,0,0.003397508
+derived8,5_14,Other,fingerprints,0.3913043,0.3544734
+derived8,5_14,Other,witnesses,0.3478261,0.3488109
+derived8,5_14,Smoke or fire,<NA>,0.1923077,0.1907631
+derived8,5_14,Smoke or fire,DNA,0.2307692,0.2761044
+derived8,5_14,Smoke or fire,ballistics,0,0
+derived8,5_14,Smoke or fire,bullets,0,0
+derived8,5_14,Smoke or fire,confession,0.03846154,0.00502008
+derived8,5_14,Smoke or fire,fingerprints,0.2692308,0.247992
+derived8,5_14,Smoke or fire,witnesses,0.2692308,0.2801205
+derived8,6_7,<NA>,(Step)Child,0,0
+derived8,6_7,<NA>,(Step)Parent,0.04166667,0.04032997
+derived8,6_7,<NA>,<NA>,0.1785714,0.1798045
+derived8,6_7,<NA>,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.1369048,0.1339749
+derived8,6_7,<NA>,Friend or longtime acquaintance,0.04761905,0.04552398
+derived8,6_7,<NA>,Other,0.1011905,0.1009777
+derived8,6_7,<NA>,Other relative,0.01785714,0.01756798
+derived8,6_7,<NA>,Partner,0.2738095,0.2682554
+derived8,6_7,<NA>,Perpetrator and victim do not know each other,0.07142857,0.07745188
+derived8,6_7,<NA>,The perpetrator and victim are slightly known to each other (not friends),0.1309524,0.1361137
+derived8,6_7,Child killing (family and non-family),(Step)Child,0.3181818,0.3337209
+derived8,6_7,Child killing (family and non-family),(Step)Parent,0.09090909,0.08837209
+derived8,6_7,Child killing (family and non-family),<NA>,0.3181818,0.2988372
+derived8,6_7,Child killing (family and non-family),"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0
+derived8,6_7,Child killing (family and non-family),Friend or longtime acquaintance,0.09090909,0.09302326
+derived8,6_7,Child killing (family and non-family),Other,0,0
+derived8,6_7,Child killing (family and non-family),Other relative,0,0
+derived8,6_7,Child killing (family and non-family),Partner,0,0.001162791
+derived8,6_7,Child killing (family and non-family),Perpetrator and victim do not know each other,0.1363636,0.1360465
+derived8,6_7,Child killing (family and non-family),The perpetrator and victim are slightly known to each other (not friends),0.04545455,0.04883721
+derived8,6_7,Criminal milieu,(Step)Child,0.0976431,0.09436285
+derived8,6_7,Criminal milieu,(Step)Parent,0.03030303,0.02981268
+derived8,6_7,Criminal milieu,<NA>,0.4141414,0.4177293
+derived8,6_7,Criminal milieu,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.03030303,0.03051623
+derived8,6_7,Criminal milieu,Friend or longtime acquaintance,0.03703704,0.03412189
+derived8,6_7,Criminal milieu,Other,0.05387205,0.05215021
+derived8,6_7,Criminal milieu,Other relative,0.06060606,0.0629672
+derived8,6_7,Criminal milieu,Partner,0.09427609,0.09603377
+derived8,6_7,Criminal milieu,Perpetrator and victim do not know each other,0.08754209,0.08715153
+derived8,6_7,Criminal milieu,The perpetrator and victim are slightly known to each other (not friends),0.09427609,0.09515434
+derived8,6_7,Killing by mentally disturbed person (non-family),(Step)Child,0.1142857,0.1086073
+derived8,6_7,Killing by mentally disturbed person (non-family),(Step)Parent,0.01428571,0.009235316
+derived8,6_7,Killing by mentally disturbed person (non-family),<NA>,0.4,0.3978574
+derived8,6_7,Killing by mentally disturbed person (non-family),"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.01428571,0.0118212
+derived8,6_7,Killing by mentally disturbed person (non-family),Friend or longtime acquaintance,0.04285714,0.04432952
+derived8,6_7,Killing by mentally disturbed person (non-family),Other,0.04285714,0.04063539
+derived8,6_7,Killing by mentally disturbed person (non-family),Other relative,0.04285714,0.04617658
+derived8,6_7,Killing by mentally disturbed person (non-family),Partner,0.1142857,0.1148873
+derived8,6_7,Killing by mentally disturbed person (non-family),Perpetrator and victim do not know each other,0.1,0.1115626
+derived8,6_7,Killing by mentally disturbed person (non-family),The perpetrator and victim are slightly known to each other (not friends),0.1142857,0.1148873
+derived8,6_7,Nightlife violence,(Step)Child,0.05263158,0.04973118
+derived8,6_7,Nightlife violence,(Step)Parent,0.1052632,0.1008065
+derived8,6_7,Nightlife violence,<NA>,0.2631579,0.2419355
+derived8,6_7,Nightlife violence,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0
+derived8,6_7,Nightlife violence,Friend or longtime acquaintance,0,0.001344086
+derived8,6_7,Nightlife violence,Other,0.1052632,0.1061828
+derived8,6_7,Nightlife violence,Other relative,0.05263158,0.03763441
+derived8,6_7,Nightlife violence,Partner,0.05263158,0.05241935
+derived8,6_7,Nightlife violence,Perpetrator and victim do not know each other,0.2631579,0.297043
+derived8,6_7,Nightlife violence,The perpetrator and victim are slightly known to each other (not friends),0.1052632,0.1129032
+derived8,6_7,Other,(Step)Child,0.04411765,0.04199773
+derived8,6_7,Other,(Step)Parent,0.04411765,0.04691638
+derived8,6_7,Other,<NA>,0.3529412,0.348846
+derived8,6_7,Other,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.07352941,0.07113129
+derived8,6_7,Other,Friend or longtime acquaintance,0.01470588,0.01853954
+derived8,6_7,Other,Other,0.01470588,0.0117291
+derived8,6_7,Other,Other relative,0.02941176,0.02686341
+derived8,6_7,Other,Partner,0.1911765,0.1827469
+derived8,6_7,Other,Perpetrator and victim do not know each other,0.1470588,0.1513432
+derived8,6_7,Other,The perpetrator and victim are slightly known to each other (not friends),0.08823529,0.09988649
+derived8,6_7,Other familial killing,(Step)Child,0.125,0.1248538
+derived8,6_7,Other familial killing,(Step)Parent,0.05681818,0.05760234
+derived8,6_7,Other familial killing,<NA>,0.5,0.4976608
+derived8,6_7,Other familial killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0,0
+derived8,6_7,Other familial killing,Friend or longtime acquaintance,0.01136364,0.0128655
+derived8,6_7,Other familial killing,Other,0.02272727,0.01929825
+derived8,6_7,Other familial killing,Other relative,0.03409091,0.03625731
+derived8,6_7,Other familial killing,Partner,0.1022727,0.1026316
+derived8,6_7,Other familial killing,Perpetrator and victim do not know each other,0.07954545,0.08011696
+derived8,6_7,Other familial killing,The perpetrator and victim are slightly known to each other (not friends),0.06818182,0.06871345
+derived8,6_7,Other in non-criminal milieu,(Step)Child,0.04265403,0.04446055
+derived8,6_7,Other in non-criminal milieu,(Step)Parent,0.07109005,0.06584511
+derived8,6_7,Other in non-criminal milieu,<NA>,0.2890995,0.2899601
+derived8,6_7,Other in non-criminal milieu,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.03791469,0.03866135
+derived8,6_7,Other in non-criminal milieu,Friend or longtime acquaintance,0.01895735,0.02005558
+derived8,6_7,Other in non-criminal milieu,Other,0.08530806,0.08505497
+derived8,6_7,Other in non-criminal milieu,Other relative,0.06635071,0.06910716
+derived8,6_7,Other in non-criminal milieu,Partner,0.1611374,0.1638275
+derived8,6_7,Other in non-criminal milieu,Perpetrator and victim do not know each other,0.1090047,0.1071644
+derived8,6_7,Other in non-criminal milieu,The perpetrator and victim are slightly known to each other (not friends),0.1184834,0.1158632
+derived8,6_7,Partner killing,(Step)Child,0.01785714,0.01711695
+derived8,6_7,Partner killing,(Step)Parent,0.03928571,0.03987787
+derived8,6_7,Partner killing,<NA>,0.2571429,0.2526832
+derived8,6_7,Partner killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.08928571,0.08715766
+derived8,6_7,Partner killing,Friend or longtime acquaintance,0.06785714,0.06717246
+derived8,6_7,Partner killing,Other,0.05,0.05125833
+derived8,6_7,Partner killing,Other relative,0.01428571,0.01526647
+derived8,6_7,Partner killing,Partner,0.225,0.2284419
+derived8,6_7,Partner killing,Perpetrator and victim do not know each other,0.09642857,0.09789045
+derived8,6_7,Partner killing,The perpetrator and victim are slightly known to each other (not friends),0.1428571,0.1431347
+derived8,6_7,Robbery killing,(Step)Child,0.01470588,0.01295732
+derived8,6_7,Robbery killing,(Step)Parent,0.01470588,0.0148628
+derived8,6_7,Robbery killing,<NA>,0.1470588,0.1493902
+derived8,6_7,Robbery killing,"Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)",0.08823529,0.08612805
+derived8,6_7,Robbery killing,Friend or longtime acquaintance,0.07352941,0.07012195
+derived8,6_7,Robbery killing,Other,0.1323529,0.1402439
+derived8,6_7,Robbery killing,Other relative,0.05882353,0.05373476
+derived8,6_7,Robbery killing,Partner,0.2941176,0.2903963
+derived8,6_7,Robbery killing,Perpetrator and victim do not know each other,0.07352941,0.07355183
+derived8,6_7,Robbery killing,The perpetrator and victim are slightly known to each other (not friends),0.1029412,0.1086128
+derived8,8_14,Solved,<NA>,0,0
+derived8,8_14,Solved,DNA,0.3045414,0.3096614
+derived8,8_14,Solved,ballistics,0.05788068,0.05642135
+derived8,8_14,Solved,bullets,0.04363313,0.04233328
+derived8,8_14,Solved,confession,0.01068566,0.004534886
+derived8,8_14,Solved,fingerprints,0.2831701,0.2839483
+derived8,8_14,Solved,witnesses,0.300089,0.3031008
+derived8,8_14,Unsolved,<NA>,1,1
+derived8,8_14,Unsolved,DNA,0,0
+derived8,8_14,Unsolved,ballistics,0,0
+derived8,8_14,Unsolved,bullets,0,0
+derived8,8_14,Unsolved,confession,0,0
+derived8,8_14,Unsolved,fingerprints,0,0
+derived8,8_14,Unsolved,witnesses,0,0
+derived8,missing,Urban vs rural,Victim-perpetrator relationship,-0.02163879,-0.01741369
+derived8,missing,Urban vs rural,Years prison sentence main perpetrator,-0.004848234,-0.008068728
+derived8,missing,Time of day,Urban vs rural,0.01635545,0.01802592
+derived8,missing,Time of day,Type of crimescene,0.02113937,0.02201928
+derived8,missing,Time of day,Type of weapon used,0.04118792,0.03913541
+derived8,missing,Time of day,Victim-perpetrator relationship,0.03896457,0.03741757
+derived8,missing,Time of day,Years prison sentence main perpetrator,0.00890419,-0.01603594
+derived8,missing,Single vs multiple homicide victims,Urban vs rural,,
+derived8,missing,Single vs multiple homicide victims,Time of day,,
+derived8,missing,Single vs multiple homicide victims,Type of crimescene,,
+derived8,missing,Single vs multiple homicide victims,Type of weapon used,,
+derived8,missing,Single vs multiple homicide victims,Victim-perpetrator relationship,,
+derived8,missing,Single vs multiple homicide victims,Solved vs unsolved homicide,,
+derived8,missing,Single vs multiple homicide victims,Years prison sentence main perpetrator,,
+derived8,missing,Single vs multiple homicide perpetrators,Urban vs rural,-0.007905958,-0.0006149134
+derived8,missing,Single vs multiple homicide perpetrators,Time of day,-0.01635835,-0.01917146
+derived8,missing,Single vs multiple homicide perpetrators,Single vs multiple homicide victims,,
+derived8,missing,Single vs multiple homicide perpetrators,Type of crimescene,0.03377487,0.0299787
+derived8,missing,Single vs multiple homicide perpetrators,Type of weapon used,-0.001636416,0.0003203458
+derived8,missing,Single vs multiple homicide perpetrators,Victim-perpetrator relationship,0.04753744,0.04858411
+derived8,missing,Single vs multiple homicide perpetrators,Solved vs unsolved homicide,,
+derived8,missing,Single vs multiple homicide perpetrators,Years prison sentence main perpetrator,0.10012,0.1054448
+derived8,missing,Type of crimescene,Urban vs rural,0.02692942,0.02430049
+derived8,missing,Type of crimescene,Type of weapon used,-0.003326581,0.006542604
+derived8,missing,Type of crimescene,Victim-perpetrator relationship,0.02689878,0.03022721
+derived8,missing,Type of crimescene,Years prison sentence main perpetrator,0.005791112,0.02568125
+derived8,missing,Type of weapon used,Urban vs rural,-0.003680495,-0.007899887
+derived8,missing,Type of weapon used,Victim-perpetrator relationship,-0.0148863,-0.006558426
+derived8,missing,Type of weapon used,Years prison sentence main perpetrator,-0.0189941,-0.04269333
+derived8,missing,Context of homicide,Urban vs rural,-0.002431664,-0.001888732
+derived8,missing,Context of homicide,Time of day,-0.0192181,-0.02257869
+derived8,missing,Context of homicide,Single vs multiple homicide victims,,
+derived8,missing,Context of homicide,Single vs multiple homicide perpetrators,0.02695173,0.03034608
+derived8,missing,Context of homicide,Type of crimescene,0.05884402,0.05989168
+derived8,missing,Context of homicide,Type of weapon used,-0.0299682,-0.02349203
+derived8,missing,Context of homicide,Victim-perpetrator relationship,-0.1120785,-0.1105657
+derived8,missing,Context of homicide,Solved vs unsolved homicide,,
+derived8,missing,Context of homicide,Gender of victim,0.0301681,0.03590798
+derived8,missing,Context of homicide,Gender of main perpetrator,0.00620108,0.003196081
+derived8,missing,Context of homicide,Main evidence type,0.01462918,0.006725873
+derived8,missing,Context of homicide,Date of current crime,,
+derived8,missing,Context of homicide,Date of previous crime main perpetrator,-0.02084051,-0.01573216
+derived8,missing,Context of homicide,Date of release from current crime main perpetrator,0.05259678,0.05625261
+derived8,missing,Context of homicide,Years prison sentence main perpetrator,0.05259678,0.05625261
+derived8,missing,Victim-perpetrator relationship,Years prison sentence main perpetrator,0.04677699,0.03334178
+derived8,missing,Solved vs unsolved homicide,Urban vs rural,,
+derived8,missing,Solved vs unsolved homicide,Time of day,,
+derived8,missing,Solved vs unsolved homicide,Type of crimescene,,
+derived8,missing,Solved vs unsolved homicide,Type of weapon used,,
+derived8,missing,Solved vs unsolved homicide,Victim-perpetrator relationship,,
+derived8,missing,Solved vs unsolved homicide,Years prison sentence main perpetrator,,
+derived8,missing,Gender of victim,Urban vs rural,-0.01607935,-0.01492141
+derived8,missing,Gender of victim,Time of day,0.01241425,0.01407296
+derived8,missing,Gender of victim,Single vs multiple homicide victims,,
+derived8,missing,Gender of victim,Single vs multiple homicide perpetrators,0.01443066,0.009148752
+derived8,missing,Gender of victim,Type of crimescene,-0.0184948,-0.01835587
+derived8,missing,Gender of victim,Type of weapon used,-0.007967976,-0.01039999
+derived8,missing,Gender of victim,Victim-perpetrator relationship,-0.01787206,-0.01699267
+derived8,missing,Gender of victim,Solved vs unsolved homicide,,
+derived8,missing,Gender of victim,Main evidence type,-0.03900956,-0.03952337
+derived8,missing,Gender of victim,Years prison sentence main perpetrator,-0.04825008,-0.03840628
+derived8,missing,Gender of main perpetrator,Urban vs rural,-0.02822593,-0.0295467
+derived8,missing,Gender of main perpetrator,Time of day,0.004030527,0.006555569
+derived8,missing,Gender of main perpetrator,Single vs multiple homicide victims,,
+derived8,missing,Gender of main perpetrator,Single vs multiple homicide perpetrators,0.09077051,0.08552324
+derived8,missing,Gender of main perpetrator,Type of crimescene,0.05958966,0.05513098
+derived8,missing,Gender of main perpetrator,Type of weapon used,-0.002586957,0.001100405
+derived8,missing,Gender of main perpetrator,Victim-perpetrator relationship,0.0376553,0.04563571
+derived8,missing,Gender of main perpetrator,Solved vs unsolved homicide,,
+derived8,missing,Gender of main perpetrator,Gender of victim,-0.0007797223,-0.003347491
+derived8,missing,Gender of main perpetrator,Main evidence type,0.07447906,0.07514171
+derived8,missing,Gender of main perpetrator,Years prison sentence main perpetrator,0.03713117,0.04950936
+derived8,missing,Age of victim,Urban vs rural,-0.01001254,-0.01118913
+derived8,missing,Age of victim,Time of day,-0.04527235,-0.04501757
+derived8,missing,Age of victim,Single vs multiple homicide victims,,
+derived8,missing,Age of victim,Single vs multiple homicide perpetrators,-0.01481334,-0.01167426
+derived8,missing,Age of victim,Type of crimescene,0.003094974,0.005349256
+derived8,missing,Age of victim,Type of weapon used,-0.02179852,-0.01172637
+derived8,missing,Age of victim,Context of homicide,-0.03829975,-0.0451606
+derived8,missing,Age of victim,Victim-perpetrator relationship,0.001322732,0.003849251
+derived8,missing,Age of victim,Solved vs unsolved homicide,,
+derived8,missing,Age of victim,Gender of victim,0.05385446,0.08263164
+derived8,missing,Age of victim,Gender of main perpetrator,-0.007037645,-0.002886521
+derived8,missing,Age of victim,Main evidence type,-0.004678959,-0.0008115344
+derived8,missing,Age of victim,Birthcountry of victim,0.0004121075,0.001292454
+derived8,missing,Age of victim,Birthcity of main perpetrator,-0.04258071,-0.05043003
+derived8,missing,Age of victim,Birthcountry of main perpetrator,-0.03196687,-0.04001809
+derived8,missing,Age of victim,Date of current crime,,
+derived8,missing,Age of victim,Date of previous crime main perpetrator,0.04116679,0.03696099
+derived8,missing,Age of victim,Date of release from current crime main perpetrator,-0.006794182,-0.01677194
+derived8,missing,Age of victim,Years prison sentence main perpetrator,-0.006794182,-0.01677194
+derived8,missing,Age of main perpetrator,Urban vs rural,0.03355155,0.02736245
+derived8,missing,Age of main perpetrator,Time of day,0.01865035,0.003705735
+derived8,missing,Age of main perpetrator,Single vs multiple homicide victims,,
+derived8,missing,Age of main perpetrator,Single vs multiple homicide perpetrators,0.07800015,0.08898229
+derived8,missing,Age of main perpetrator,Type of crimescene,0.02680511,0.04960047
+derived8,missing,Age of main perpetrator,Type of weapon used,0.02773651,0.02352346
+derived8,missing,Age of main perpetrator,Context of homicide,0.02102287,0.02931693
+derived8,missing,Age of main perpetrator,Victim-perpetrator relationship,-0.02675939,-0.03575181
+derived8,missing,Age of main perpetrator,Solved vs unsolved homicide,,
+derived8,missing,Age of main perpetrator,Gender of victim,0.03468934,0.05659255
+derived8,missing,Age of main perpetrator,Gender of main perpetrator,0.1314058,0.1155883
+derived8,missing,Age of main perpetrator,Age of victim,0.002333803,-0.004385238
+derived8,missing,Age of main perpetrator,Main evidence type,0.08494977,0.09535139
+derived8,missing,Age of main perpetrator,Birthcountry of victim,-0.05008601,-0.04691702
+derived8,missing,Age of main perpetrator,Birthcity of main perpetrator,-0.04043699,-0.06509732
+derived8,missing,Age of main perpetrator,Birthcountry of main perpetrator,-0.005355893,0.003950828
+derived8,missing,Age of main perpetrator,Date of current crime,,
+derived8,missing,Age of main perpetrator,Date of previous crime main perpetrator,0.0171627,0.0003243822
+derived8,missing,Age of main perpetrator,Date of release from current crime main perpetrator,0.03432764,0.03917726
+derived8,missing,Age of main perpetrator,Years prison sentence main perpetrator,0.03432764,0.03917726
+derived8,missing,Age difference,Urban vs rural,0.02654501,0.01967929
+derived8,missing,Age difference,Time of day,-0.01214736,-0.01839587
+derived8,missing,Age difference,Single vs multiple homicide victims,,
+derived8,missing,Age difference,Single vs multiple homicide perpetrators,0.06617382,0.07051122
+derived8,missing,Age difference,Type of crimescene,0.01631838,0.04438995
+derived8,missing,Age difference,Type of weapon used,0.01734413,0.01590676
+derived8,missing,Age difference,Context of homicide,0.002860102,0.005918576
+derived8,missing,Age difference,Victim-perpetrator relationship,-0.01758122,-0.02691005
+derived8,missing,Age difference,Solved vs unsolved homicide,,
+derived8,missing,Age difference,Gender of victim,0.04138593,0.08258403
+derived8,missing,Age difference,Gender of main perpetrator,0.1092863,0.1004899
+derived8,missing,Age difference,Age of victim,0.4961118,0.4867863
+derived8,missing,Age difference,Age of main perpetrator,0.8495321,0.8531308
+derived8,missing,Age difference,Main evidence type,0.07860146,0.08170396
+derived8,missing,Age difference,Birthcountry of victim,-0.04828349,-0.03692133
+derived8,missing,Age difference,Birthcity of main perpetrator,-0.04759913,-0.07796456
+derived8,missing,Age difference,Birthcountry of main perpetrator,-0.009525214,-0.01209565
+derived8,missing,Age difference,Date of current crime,,
+derived8,missing,Age difference,Date of previous crime main perpetrator,0.03423489,0.01597149
+derived8,missing,Age difference,Date of release from current crime main perpetrator,0.0362959,0.02568965
+derived8,missing,Age difference,Years prison sentence main perpetrator,0.0362959,0.02568965
+derived8,missing,Main evidence type,Urban vs rural,-0.0468554,-0.04586985
+derived8,missing,Main evidence type,Time of day,-0.02412623,-0.02107775
+derived8,missing,Main evidence type,Single vs multiple homicide victims,,
+derived8,missing,Main evidence type,Single vs multiple homicide perpetrators,0.1598122,0.1577519
+derived8,missing,Main evidence type,Type of crimescene,0.03288993,0.03800827
+derived8,missing,Main evidence type,Type of weapon used,-0.0299682,-0.03067367
+derived8,missing,Main evidence type,Victim-perpetrator relationship,0.04184003,0.03352955
+derived8,missing,Main evidence type,Solved vs unsolved homicide,,
+derived8,missing,Main evidence type,Years prison sentence main perpetrator,0.5977547,0.5714162
+derived8,missing,Birthcountry of victim,Urban vs rural,0.0300811,0.02407428
+derived8,missing,Birthcountry of victim,Time of day,-0.015599,-0.01159188
+derived8,missing,Birthcountry of victim,Single vs multiple homicide victims,,
+derived8,missing,Birthcountry of victim,Single vs multiple homicide perpetrators,-0.003544012,-0.002446013
+derived8,missing,Birthcountry of victim,Type of crimescene,-0.003354028,-0.001502066
+derived8,missing,Birthcountry of victim,Type of weapon used,-0.004637944,-0.009510294
+derived8,missing,Birthcountry of victim,Context of homicide,0.03933323,0.03613447
+derived8,missing,Birthcountry of victim,Victim-perpetrator relationship,-0.01619223,-0.01965571
+derived8,missing,Birthcountry of victim,Solved vs unsolved homicide,,
+derived8,missing,Birthcountry of victim,Gender of victim,-0.01078103,-0.008097217
+derived8,missing,Birthcountry of victim,Gender of main perpetrator,0.01944939,0.02084908
+derived8,missing,Birthcountry of victim,Main evidence type,-0.02563742,-0.02096212
+derived8,missing,Birthcountry of victim,Date of current crime,,
+derived8,missing,Birthcountry of victim,Date of previous crime main perpetrator,0.03225535,0.03303893
+derived8,missing,Birthcountry of victim,Date of release from current crime main perpetrator,-0.0196597,-0.02771498
+derived8,missing,Birthcountry of victim,Years prison sentence main perpetrator,-0.0196597,-0.02771498
+derived8,missing,Birthcity of main perpetrator,Urban vs rural,-0.0275412,-0.01462238
+derived8,missing,Birthcity of main perpetrator,Time of day,0.04968877,0.04274159
+derived8,missing,Birthcity of main perpetrator,Single vs multiple homicide victims,,
+derived8,missing,Birthcity of main perpetrator,Single vs multiple homicide perpetrators,0.02398461,0.01492889
+derived8,missing,Birthcity of main perpetrator,Type of crimescene,-0.02014847,-0.01442838
+derived8,missing,Birthcity of main perpetrator,Type of weapon used,-0.01087154,-0.02115134
+derived8,missing,Birthcity of main perpetrator,Context of homicide,0.06404407,0.07005569
+derived8,missing,Birthcity of main perpetrator,Victim-perpetrator relationship,-0.01029162,0.006425317
+derived8,missing,Birthcity of main perpetrator,Solved vs unsolved homicide,,
+derived8,missing,Birthcity of main perpetrator,Gender of victim,-0.06571613,-0.03522283
+derived8,missing,Birthcity of main perpetrator,Gender of main perpetrator,-0.02640405,-0.004074188
+derived8,missing,Birthcity of main perpetrator,Main evidence type,0.04088286,0.04709967
+derived8,missing,Birthcity of main perpetrator,Birthcountry of victim,0.02402029,0.01716212
+derived8,missing,Birthcity of main perpetrator,Birthcountry of main perpetrator,0.7980484,0.7535988
+derived8,missing,Birthcity of main perpetrator,Date of current crime,,
+derived8,missing,Birthcity of main perpetrator,Date of previous crime main perpetrator,0.04116836,-0.005916552
+derived8,missing,Birthcity of main perpetrator,Date of release from current crime main perpetrator,0.02629098,-0.01439425
+derived8,missing,Birthcity of main perpetrator,Years prison sentence main perpetrator,0.02629098,-0.01439425
+derived8,missing,Birthcountry of main perpetrator,Urban vs rural,-0.03163217,-0.01926086
+derived8,missing,Birthcountry of main perpetrator,Time of day,0.0676694,0.0619389
+derived8,missing,Birthcountry of main perpetrator,Single vs multiple homicide victims,,
+derived8,missing,Birthcountry of main perpetrator,Single vs multiple homicide perpetrators,0.008183832,0.01085269
+derived8,missing,Birthcountry of main perpetrator,Type of crimescene,-0.005066205,-0.001089311
+derived8,missing,Birthcountry of main perpetrator,Type of weapon used,-0.02331201,-0.02299009
+derived8,missing,Birthcountry of main perpetrator,Context of homicide,0.09593098,0.09332822
+derived8,missing,Birthcountry of main perpetrator,Victim-perpetrator relationship,0.007782129,0.01245252
+derived8,missing,Birthcountry of main perpetrator,Solved vs unsolved homicide,,
+derived8,missing,Birthcountry of main perpetrator,Gender of victim,-0.05857519,-0.04500985
+derived8,missing,Birthcountry of main perpetrator,Gender of main perpetrator,0.01090495,0.008042728
+derived8,missing,Birthcountry of main perpetrator,Main evidence type,0.07738894,0.06858882
+derived8,missing,Birthcountry of main perpetrator,Birthcountry of victim,0.0191913,0.02133178
+derived8,missing,Birthcountry of main perpetrator,Date of current crime,,
+derived8,missing,Birthcountry of main perpetrator,Date of previous crime main perpetrator,0.03351404,-0.01027655
+derived8,missing,Birthcountry of main perpetrator,Date of release from current crime main perpetrator,0.03927755,-0.00657946
+derived8,missing,Birthcountry of main perpetrator,Years prison sentence main perpetrator,0.03927755,-0.00657946
+derived8,missing,Date of current crime,Urban vs rural,,
+derived8,missing,Date of current crime,Time of day,,
+derived8,missing,Date of current crime,Single vs multiple homicide victims,,
+derived8,missing,Date of current crime,Single vs multiple homicide perpetrators,,
+derived8,missing,Date of current crime,Type of crimescene,,
+derived8,missing,Date of current crime,Type of weapon used,,
+derived8,missing,Date of current crime,Victim-perpetrator relationship,,
+derived8,missing,Date of current crime,Solved vs unsolved homicide,,
+derived8,missing,Date of current crime,Gender of victim,,
+derived8,missing,Date of current crime,Gender of main perpetrator,,
+derived8,missing,Date of current crime,Main evidence type,,
+derived8,missing,Date of current crime,Date of previous crime main perpetrator,,
+derived8,missing,Date of current crime,Date of release from current crime main perpetrator,,
+derived8,missing,Date of current crime,Years prison sentence main perpetrator,,
+derived8,missing,Date of previous crime main perpetrator,Urban vs rural,-0.00811124,0.009303617
+derived8,missing,Date of previous crime main perpetrator,Time of day,-0.01690833,-0.02683562
+derived8,missing,Date of previous crime main perpetrator,Single vs multiple homicide victims,,
+derived8,missing,Date of previous crime main perpetrator,Single vs multiple homicide perpetrators,-0.00418294,0.0009935176
+derived8,missing,Date of previous crime main perpetrator,Type of crimescene,0.02538114,0.031567
+derived8,missing,Date of previous crime main perpetrator,Type of weapon used,-0.005656046,0.004952312
+derived8,missing,Date of previous crime main perpetrator,Victim-perpetrator relationship,0.01246207,0.01408801
+derived8,missing,Date of previous crime main perpetrator,Solved vs unsolved homicide,,
+derived8,missing,Date of previous crime main perpetrator,Gender of victim,-0.02520135,0.01903269
+derived8,missing,Date of previous crime main perpetrator,Gender of main perpetrator,-4.4909e-05,0.008928686
+derived8,missing,Date of previous crime main perpetrator,Main evidence type,0.04888591,0.03791725
+derived8,missing,Date of previous crime main perpetrator,Date of release from current crime main perpetrator,0.01926455,-0.003023747
+derived8,missing,Date of previous crime main perpetrator,Years prison sentence main perpetrator,0.01926455,-0.003023747
+derived8,missing,Date of release from current crime main perpetrator,Urban vs rural,-0.004848234,-0.008068728
+derived8,missing,Date of release from current crime main perpetrator,Time of day,0.00890419,-0.01603594
+derived8,missing,Date of release from current crime main perpetrator,Single vs multiple homicide victims,,
+derived8,missing,Date of release from current crime main perpetrator,Single vs multiple homicide perpetrators,0.10012,0.1054448
+derived8,missing,Date of release from current crime main perpetrator,Type of crimescene,0.005791112,0.02568125
+derived8,missing,Date of release from current crime main perpetrator,Type of weapon used,-0.0189941,-0.04269333
+derived8,missing,Date of release from current crime main perpetrator,Victim-perpetrator relationship,0.04677699,0.03334178
+derived8,missing,Date of release from current crime main perpetrator,Solved vs unsolved homicide,,
+derived8,missing,Date of release from current crime main perpetrator,Gender of victim,-0.04825008,-0.03840628
+derived8,missing,Date of release from current crime main perpetrator,Gender of main perpetrator,0.03713117,0.04950936
+derived8,missing,Date of release from current crime main perpetrator,Main evidence type,0.5977547,0.5714162
+derived8,missing,Date of release from current crime main perpetrator,Years prison sentence main perpetrator,1,1
+derived8,numeric,Age of victim,Date of current crime,0.0009101364,0.02738672
+derived8,numeric,Age of victim,Date of previous crime main perpetrator,0.04172968,0.05125072
+derived8,numeric,Age of victim,Date of release from current crime main perpetrator,-0.02767565,-0.02605947
+derived8,numeric,Age of victim,Years prison sentence main perpetrator,-0.06372691,-0.05519698
+derived8,numeric,Age of main perpetrator,Age of victim,0.08292781,0.07182001
+derived8,numeric,Age of main perpetrator,Date of current crime,0.04485988,0.05084796
+derived8,numeric,Age of main perpetrator,Date of previous crime main perpetrator,0.01005335,0.04407336
+derived8,numeric,Age of main perpetrator,Date of release from current crime main perpetrator,0.04030827,0.03754027
+derived8,numeric,Age of main perpetrator,Years prison sentence main perpetrator,0.08175247,0.09198163
+derived8,numeric,Age difference,Age of victim,0.3012994,0.2928718
+derived8,numeric,Age difference,Age of main perpetrator,0.07364358,0.08766478
+derived8,numeric,Age difference,Date of current crime,0.0009413191,-0.02703299
+derived8,numeric,Age difference,Date of previous crime main perpetrator,0.02040903,-0.00205968
+derived8,numeric,Age difference,Date of release from current crime main perpetrator,-0.02369563,-0.05676848
+derived8,numeric,Age difference,Years prison sentence main perpetrator,-0.09597324,-0.1053818
+derived8,numeric,Date of current crime,Date of previous crime main perpetrator,0.7116428,0.7202143
+derived8,numeric,Date of current crime,Date of release from current crime main perpetrator,0.4092353,0.4153198
+derived8,numeric,Date of current crime,Years prison sentence main perpetrator,-0.05032915,-0.03207065
+derived8,numeric,Date of previous crime main perpetrator,Date of release from current crime main perpetrator,0.3072569,0.3287702
+derived8,numeric,Date of previous crime main perpetrator,Years prison sentence main perpetrator,-0.009701939,0.02405292
+derived8,numeric,Date of release from current crime main perpetrator,Years prison sentence main perpetrator,0.8371224,0.8374072
