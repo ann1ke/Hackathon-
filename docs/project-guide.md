@@ -58,6 +58,8 @@ These are measured benchmark results, not universal guarantees for arbitrary dat
 
 ## Quick start
 
+Explore the [hosted public demo](https://synthpop.streamlit.app/) with synthetic examples, or run the full tool locally using the instructions below.
+
 ### Installation
 
 Requirements: Python 3.11 or newer and Git.
