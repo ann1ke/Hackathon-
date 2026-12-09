@@ -238,8 +238,8 @@ tuning, so that is where we used it.
 * With label sharing off, the model does not know the labels. If it writes a label that happens to be a
   hidden value of the data and that the user did not write themselves, its own message contains that
   value and the next request is blocked. Name the labels in the requirement text, or turn sharing on.
-* A message that contains a complete column name may contain a hidden label that is part of that name,
-  also when more text follows directly after the name.
+* A hidden label that is a word of a column name may be sent as part of that complete name only. A
+  separate occurrence of the label in the same text is blocked (requests) or redacted (tool results).
 * Small-cell suppression and the outbound guard reduce disclosure risk but are not a formal privacy
   guarantee; the guard matches literal strings (not paraphrases), and numeric values are protected by not
   being disclosed at all. Counts of large groups are disclosed by design.

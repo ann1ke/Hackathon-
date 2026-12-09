@@ -271,7 +271,8 @@ class OutboundGuard:
     * A sensitive token that lies entirely inside an occurrence of a deliberately disclosed text
       (a column name, an alias, a lookup-table entry, a disclosed label) is that text, not the
       value: the column name ``"Region or city"`` may be sent although ``"city"`` is also a hidden
-      label. Outside such an occurrence the token is blocked as before.
+      label. Outside such an occurrence the token is blocked as before, and the occurrence must be the
+      whole text: a name that runs on into more letters or digits shelters nothing.
 
     Everything else is scanned wherever it appears: the dataset card, tool results, validation
     messages, the model's own messages and every later turn. Strings that hold JSON (tool results,
@@ -305,7 +306,10 @@ class OutboundGuard:
         # disclosed texts that contain a sensitive token: an occurrence of one of them shelters that token
         tokens = [t.casefold() for t in self._sensitive]
         shelters = sorted((a for a in self._allowed if any(t in a and t != a for t in tokens)), key=len, reverse=True)
-        self._shelters = re.compile("|".join(re.escape(a) for a in shelters), re.IGNORECASE) if shelters else None
+        # ... as a whole: not when more letters or digits follow or precede it ("Region or city" does not
+        # shelter anything in "Region or citywide")
+        self._shelters = re.compile("|".join(rf"(?<!\w){re.escape(a)}(?!\w)" for a in shelters),
+                                    re.IGNORECASE) if shelters else None
 
     def allow(self, texts: Iterable[str]) -> None:
         """Text the user wrote themselves may be repeated to the model."""
