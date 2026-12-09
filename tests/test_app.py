@@ -60,7 +60,7 @@ def test_mode_list_shows_registered_modes_and_high_fidelity_runs():
     button(at, "Check rules").click().run()
     button(at, "Approve all").click().run()
     mode = next(b for b in at.selectbox if b.label == "Mode")
-    assert list(mode.options) == ["Fast", "Balanced", "High fidelity"]
+    assert list(mode.options) == ["Fast", "Balanced", "High fidelity", "Max fidelity"]
     mode.set_value("high_fidelity").run()
     at.number_input[0].set_value(1000).run()
     button(at, "Generate").click().run()

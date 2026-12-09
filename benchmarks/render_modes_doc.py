@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 ROOT = Path(__file__).resolve().parents[1]
 UNTOUCHED_SPLITS = [99, 2024, 555]   # must match benchmark_modes.py
 
@@ -29,6 +31,11 @@ def tokens(runs: list[dict]) -> dict[str, str]:
                 f"{m}.exact": f"{full['exact_match_rate_train'].mean() * n:.1f}",
                 f"{m}.exact0": f"{full['exact_match_rate_train'].mean() * n:.1f}",
                 f"{m}.p05": f"{full['dcr_train_p05'].mean():.4f}",
+                f"{m}.near": f"{full['near_copy_rate_train'].mean() * n:.1f}",
+                f"{m}.near_removed": ("not removed" if full["near_copies_removed"].isna().all()
+                                      else f"{full['near_copies_removed'].astype(float).mean():.1f}"),
+                f"{m}.removed": ("not removed" if full["exact_copies_removed"].isna().all()
+                                 else f"{full['exact_copies_removed'].astype(float).mean():.1f}"),
                 f"{m}.sec": f"{first['seconds']:.1f}",
                 f"{m}.mem": f"{first['peak_memory_mb']:,.0f}",
             }
@@ -47,6 +54,8 @@ def tokens(runs: list[dict]) -> dict[str, str]:
                 f"{m}.p05_train0": f"{half['dcr_train_p05'].mean():.3f}",
                 f"{m}.med_th": f"{half['dcr_train_median'].mean():.4f} / {half['dcr_holdout_median'].mean():.4f}",
                 f"{m}.closer": f"{100 * half['share_closer_to_train'].mean():.1f}%",
+                f"{m}.near_th": f"{half['near_copy_rate_train'].mean() * n:.1f} / "
+                                f"{half['near_copy_rate_holdout'].mean() * n:.1f}",
             }
 
     def mean(method: str, column: str, full: bool) -> float:
@@ -67,12 +76,51 @@ def tokens(runs: list[dict]) -> dict[str, str]:
         "hf_slow": f"{first['seconds'] / first_fast['seconds']:.0f}",
         "hf_memx": f"{first['peak_memory_mb'] / first_fast['peak_memory_mb']:.1f}",
     }
+    if (d["method"] == "max_fidelity").any():
+        mf = mean("max_fidelity", "spmse_mean", True)
+        first_mf = d[(d["method"] == "max_fidelity") & d["split"].isna()].iloc[0]
+        by_split = d[d["split"].notna()].pivot_table(index="split", columns="method", values="holdout_spmse_mean")
+        modes = d[d["method"].isin(["fast", "balanced", "high_fidelity", "max_fidelity"])]
+        out |= {
+            "mf_vs_hf": f"{100 * (1 - mf / hf):.0f}",
+            "mf_slow": f"{first_mf['seconds'] / first_fast['seconds']:.0f}",
+            "mf_hold_wins_hf": str(int((by_split["max_fidelity"] < by_split["high_fidelity"]).sum())),
+            "mf_hold_wins_base": str(int((by_split["max_fidelity"] < by_split["baseline"]).sum())),
+            "mode_copies_total": str(int(round((modes["exact_match_rate_train"] * modes["n"]).sum()))),
+            "mode_runs": str(len(modes)),
+            "mode_near_total": str(int(round((modes["near_copy_rate_train"] * 20_000).sum()))),
+            "baseline_near_total": str(int(round(
+                (d[d["method"] == "baseline"]["near_copy_rate_train"] * 20_000).sum()))),
+            "baseline_runs": str(int((d["method"] == "baseline").sum())),
+        }
+    return out
+
+
+def extra_tokens() -> dict[str, str]:
+    """Numbers of the development experiments and of the second dataset."""
+    from experiments import summary
+
+    out: dict[str, str] = {}
+    table = summary(json.loads((ROOT / "results" / "modes" / "experiments.json").read_text()))
+    for row in table.itertuples(index=False):
+        out |= {f"exp.{row[0]}.official": f"{row[2]:.2f}", f"exp.{row[0]}.holdout": f"{row[3]:.1f}",
+                f"exp.{row[0]}.splits": str(row[4]), f"exp.{row[0]}.dcr": f"{row[5]:.4f}"}
+    # the benchmark run made just before near-copies were excluded: what prompted that change
+    before = pd.DataFrame(json.loads((ROOT / "results" / "modes" / "runs_before_near_copy_exclusion.json").read_text()))
+    for name in ("fast", "baseline"):
+        g = before[before["method"] == name]
+        out[f"prev.{name}.near"] = str(int(round((g["near_copy_rate_train"] * 20_000).sum())))
+        out[f"prev.{name}.rows"] = f"{len(g) * 20_000:,}"
+    students = json.loads((ROOT / "results" / "modes" / "students.json").read_text())
+    for name, values in students.items():
+        for key, value in values.items():
+            out[f"stu.{name}.{key}"] = f"{value:,}" if isinstance(value, int) else str(value)
     return out
 
 
 def main() -> int:
     runs = json.loads((ROOT / "results" / "modes" / "runs.json").read_text())
-    values = tokens(runs)
+    values = tokens(runs) | extra_tokens()
     template = (ROOT / "docs" / "modes.template.md").read_text(encoding="utf-8")
     missing = sorted({t for t in re.findall(r"@@([\w.]+)@@", template) if t not in values})
     if missing:

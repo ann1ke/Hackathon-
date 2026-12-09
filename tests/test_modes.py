@@ -34,17 +34,18 @@ def rules():
 def test_modes_are_registered_in_the_shared_api():
     modes = available_modes()
     assert list(modes)[0] == "fast"                       # the default stays the first
-    assert {"balanced", "high_fidelity"} <= set(modes) and set(MODES) == {"balanced", "high_fidelity"}
+    assert list(modes)[:4] == ["fast", "balanced", "high_fidelity", "max_fidelity"]
+    assert set(MODES) == set(modes) - {"fast"}
     assert modes["high_fidelity"].label == "High fidelity" and modes["balanced"].description
 
 
-@pytest.mark.parametrize("mode", ["fast", "balanced", "high_fidelity"])
+@pytest.mark.parametrize("mode", ["fast", "balanced", "high_fidelity", "max_fidelity"])
 def test_every_mode_follows_the_rules(data, rules, mode):
     syn, report = synthesise(data, rules, mode=mode, n=1000, seed=1)
     assert syn.shape == (1000, data.shape[1]) and list(syn.columns) == list(data.columns)
     assert report["rows_with_violation"] == 0 and {v["violations"] for v in report["violations"]} == {0}
-    assert not rules.violations(syn).any().any()
-    assert report["mode"] == mode and report["quality"]["mean"] > 0
+    assert not rules.violations(syn).any().any() and not copy_mask(syn, data).any()
+    assert report["privacy"]["exact_copies"] == 0 and report["mode"] == mode and report["quality"]["mean"] > 0
     if mode != "fast":
         assert report["details"]["selection"]["pool_rows"] == 1000 * MODES[mode].oversample
 
@@ -111,6 +112,19 @@ def test_calibrator_never_selects_a_copy_of_a_reference_row():
     picked, info = PairwiseCalibrator(min_count=2).fit(ref).select(pool, 800, np.random.default_rng(0))
     assert len(picked) == 800 and not copy_mask(picked, ref).any()
     assert info["pool_rows_equal_to_a_reference_row"] == copy_mask(pool, ref).sum()
+
+
+def test_rare_near_copies_are_excluded_and_common_ones_only_reported(data, rules):
+    from synthpop_constraints.privacy import disclosive_rows
+
+    wide = data.assign(**{f"noise{i}": np.random.default_rng(i).normal(size=len(data)) for i in range(4)})
+    syn, report = synthesise(wide, rules, mode="fast", n=800, seed=4)        # continuous columns: copies are rare
+    assert report["privacy"]["near_copies_excluded"] and report["privacy"]["near_copies"] == 0
+    exact, near, _ = disclosive_rows(syn, wide, exclude_near=True)
+    assert not exact.any() and not near.any()
+    coarse = data[["kind"]].assign(flag=data["start"] > 50)                 # two coarse columns: copies are the norm
+    exact, near, excluded = disclosive_rows(coarse.sample(200, random_state=1), coarse)
+    assert exact.all() and not excluded and not near.any()
 
 
 def test_near_copies_and_report():

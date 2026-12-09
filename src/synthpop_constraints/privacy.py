@@ -10,7 +10,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-__all__ = ["closest_record_distance", "copy_mask", "exact_matches", "privacy_report", "privacy_summary"]
+__all__ = ["NEAR_COPY_LIMIT", "closest_record_distance", "copy_mask", "disclosive_rows", "exact_matches",
+           "privacy_report", "privacy_summary"]
+
+# Near-copies are excluded from the output when at most this share of the generated rows are (near-)copies.
+# Above it (data with few or coarse columns, where most plausible rows resemble a real row) they are only reported.
+NEAR_COPY_LIMIT = 0.01
 
 
 def exact_matches(synthetic: pd.DataFrame, real: pd.DataFrame) -> int:
@@ -24,6 +29,25 @@ def copy_mask(synthetic: pd.DataFrame, real: pd.DataFrame) -> np.ndarray:
     columns = list(real.columns)
     marked = synthetic[columns].merge(real.drop_duplicates().assign(_copy_=True), how="left", on=columns)
     return marked["_copy_"].notna().to_numpy()
+
+
+def disclosive_rows(synthetic: pd.DataFrame, real: pd.DataFrame, exclude_near: bool | None = None,
+                    limit: float = NEAR_COPY_LIMIT) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Rows that must not be released: exact copies of a real row, and near-copies when those are rare.
+
+    A near-copy differs from a real row in exactly one column. Near-copies are excluded when at most
+    ``limit`` of the rows are copies or near-copies (then each one is an unusual, identifying event);
+    otherwise resembling a real row is a normal property of the data and near-copies are only reported.
+
+    :param exclude_near: force the decision (used to treat replacement rows like the first batch).
+    :return: masks of exact copies and of near-copies to exclude (all False if not excluded), and the decision.
+    """
+    differing = closest_record_distance(synthetic, real, mismatches=True)[0].round()
+    exact = copy_mask(synthetic, real)
+    near = (differing <= 1) & ~exact
+    if exclude_near is None:
+        exclude_near = bool((exact | near).mean() <= limit)
+    return exact, near if exclude_near else np.zeros(len(near), dtype=bool), exclude_near
 
 
 def _encode(frames: list[pd.DataFrame]) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -85,10 +109,13 @@ def privacy_summary(synthetic: pd.DataFrame, train: pd.DataFrame, holdout: pd.Da
     part = synthetic.sample(min(sample, n), random_state=seed)
     reals = [train] if holdout is None else [train, holdout]
     dist = closest_record_distance(part, *reals)
+    differing = closest_record_distance(part, *reals, mismatches=True)
+    out["near_copy_rate_train"] = float((differing[0].round() == 1).mean())   # one column differs
     out["dcr_train_median"] = float(np.median(dist[0]))
     out["dcr_train_p05"] = float(np.quantile(dist[0], 0.05))
     out["dcr_train_share_below_0.05"] = float((dist[0] < 0.05).mean())
     if holdout is not None:
+        out["near_copy_rate_holdout"] = float((differing[1].round() == 1).mean())
         out["exact_match_rate_holdout"] = exact_matches(synthetic, holdout) / n
         out["dcr_holdout_median"] = float(np.median(dist[1]))
         out["dcr_holdout_p05"] = float(np.quantile(dist[1], 0.05))

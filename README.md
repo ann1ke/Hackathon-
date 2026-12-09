@@ -103,32 +103,38 @@ A visual comparison is in [results/chart.html](results/chart.html).
 <!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
 ## Modes: quality against cost
 
-`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity", n=None, seed=None)` returns
-`(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; `balanced` and
-`high_fidelity` are registered there with `register_mode`, so the app lists them next to `fast`.
-`fast` is the engine described below. The other two generate a larger pool of rule-valid rows with the same engine
-and keep the rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a
-guard that keeps the distance to real records where the plain engine has it.
+`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns
+`(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered
+there with `register_mode`, so the app lists them. **No mode returns an exact copy of a real record**: such rows are
+replaced by newly generated ones. Near-copies (one column differs from a real record) are replaced too when they are
+rare, as on DUO's data. The report and the app show the privacy results (copies removed, near-copies, distance to
+the closest real record).
 
-| 50,000 rows, 5 seeds | S_pMSE mean | violating rows | S_pMSE on unseen data (holdout) | exact copies per 50,000 | seconds |
-|---|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults) | 22.08 | 36,092 | 187.7 | 0.6 | 3.5 |
-| `fast` | 24.23 | **0** | 200.4 | 1.6 | 3.9 |
-| `balanced` | 16.75 | **0** | 189.5 | 1.2 | 11.9 |
-| `high_fidelity` | **15.78** | **0** | 184.8 | 1.4 | 24.5 |
+`fast` is the engine described below. The other modes let it generate a larger pool of rule-valid rows and keep the
+rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a guard that
+keeps the distance to real records where the engine has it. `max_fidelity` builds half of its pool with smoother
+trees, which makes it both more accurate and further from the real records.
 
-Read this table with two things in mind:
+| 50,000 rows, 5 seeds | S_pMSE mean | violating rows | exact copies | near-copies per 50,000 | closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| baseline (synthpop-py defaults) | 22.08 | 36,092 | 0.6 | 4.5 | 0.1177 | 187.7 | 3.6 |
+| `fast` | 24.22 | **0** | **0** | 0.0 | 0.1181 | 200.4 | 5.0 |
+| `balanced` | 16.69 | **0** | **0** | 0.0 | 0.1181 | 189.3 | 13.2 |
+| `high_fidelity` | 15.77 | **0** | **0** | 0.0 | 0.1176 | 185.1 | 27.8 |
+| `max_fidelity` | **12.57** | **0** | **0** | 0.0 | 0.1273 | 177.3 | 67.0 |
 
-- **Exact copies:** 1.4 against 0.6 per 50,000 rows is within run-to-run noise (0 to 5 per run for every method).
-  We do not claim fewer copies than synthpop-py's defaults.
+Read this table with three things in mind:
+
 - **The selection step uses the one- and two-way tables of the original data,** the same kind of table S_pMSE
   scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
+- **Near-copies** are removed only where copies and near-copies are rare (at most 1% of the rows); on data with few
+  or coarse columns they are counted and reported instead.
+- **These are signals, not a privacy guarantee.**
 
-A configuration with a lower official score (8.30) exists on this branch and was **rejected**: measured on a
-holdout it copies training records (55.6 exact copies per 50,000 rows, against 0.6 for synthpop-py's defaults)
-and is 56% worse on unseen data. What each mode does, the evidence, everything we tried and rejected, and the
-limitations are in [docs/modes.md](docs/modes.md); all runs are in
-[results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
+A configuration with a lower official score (8.30) exists and stays **rejected**: it makes
+55.6 exact copies per 50,000 rows and is 56% worse than `fast` on unseen data. What each
+mode does, the evidence, what worked and what did not, and the limitations are in [docs/modes.md](docs/modes.md);
+all runs are in [results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
 
 <!-- modes:end -->
 

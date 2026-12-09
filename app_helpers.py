@@ -441,9 +441,10 @@ def comparison_table(report: Mapping[str, Any], before: Mapping[str, Any] | None
     return pd.DataFrame(rows)
 
 
-PRIVACY_NOTE = ("Exact copies are removed in every mode (replaced by newly generated rows). A near-copy differs from "
-                "a real record in exactly one column. Distance to the closest real record: 0 = identical. "
-                "These are signals, not a privacy guarantee.")
+PRIVACY_NOTE = ("Exact copies are removed in every mode (replaced by newly generated rows). A near-copy differs "
+                "from a real record in exactly one column; near-copies are removed too when copies and near-copies "
+                "are rare (at most 1% of the rows), otherwise only counted. Distance to the closest real record: "
+                "0 = identical. These are signals, not a privacy guarantee.")
 
 
 def privacy_table(report: Mapping[str, Any], before: Mapping[str, Any] | None) -> pd.DataFrame:
@@ -456,7 +457,10 @@ def privacy_table(report: Mapping[str, Any], before: Mapping[str, Any] | None) -
         rows.append({
             "data": name,
             "exact copies of a real record": f"{p['exact_copies']:,}",
-            "exact copies removed": f"{p['exact_copies_removed']:,}" if "exact_copies_removed" in p else "not removed",
+            "exact copies removed": (f"{p['exact_copies_removed']:,}" if "exact_copies_removed" in p
+                                     else "not removed"),
+            "near-copies removed": (f"{p['near_copies_removed']:,}" if p.get("near_copies_excluded")
+                                    else "not removed" if "near_copies_excluded" not in p else "no (too common)"),
             "near-copies": f"{p['near_copies']:,} of {p['measured_rows']:,} ({p['near_copy_percentage']}%)",
             "closest-record distance, 5th percentile": p["dcr_p05"],
             "closest-record distance, median": p["dcr_median"],

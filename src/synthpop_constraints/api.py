@@ -41,7 +41,7 @@ import pandas as pd
 
 from .expressions import ExpressionError
 from .ordering import OrderingError
-from .privacy import copy_mask, privacy_report
+from .privacy import disclosive_rows, privacy_report
 from .rules import RuleSet
 from .synthesis import constrained_synthesiser, enforcement_report, synthesis_plan
 
@@ -174,15 +174,21 @@ def remove_exact_copies(data: pd.DataFrame, synthetic: pd.DataFrame, generate: C
                         max_rounds: int = 25) -> tuple[pd.DataFrame, dict[str, int]]:
     """Replace every synthetic row that equals a real record by a freshly generated row that does not.
 
+    Near-copies (one column differs from a real record) are replaced too when they are rare, see
+    :func:`synthpop_constraints.privacy.disclosive_rows`.
+
     :param generate: ``generate(rows, round) -> DataFrame`` gives new rows from the same mode.
     :raises SynthesisInputError: if the mode keeps producing copies (data with very few distinct rows).
     """
     columns = list(data.columns)
     synthetic = synthetic[columns].reset_index(drop=True)
-    mask = copy_mask(synthetic, data)
+    exact, near, exclude_near = disclosive_rows(synthetic, data)
+    mask = exact | near
     removed, rounds = int(mask.sum()), 0
+    info = {"exact_copies_removed": int(exact.sum()), "near_copies_removed": int(near.sum()),
+            "near_copies_excluded": exclude_near, "replacement_rounds": 0}
     if not removed:
-        return synthetic, {"exact_copies_removed": 0, "replacement_rounds": 0}
+        return synthetic, info
     kept, need, rate = synthetic[~mask], removed, removed / len(synthetic)
     fresh: list[pd.DataFrame] = []
     while need > 0:
@@ -190,15 +196,16 @@ def remove_exact_copies(data: pd.DataFrame, synthetic: pd.DataFrame, generate: C
         if rounds > max_rounds:
             raise SynthesisInputError(
                 "could not generate enough rows that are not copies of a real record; the data has too few "
-                "distinct rows for a synthetic dataset without exact copies")
+                "distinct rows for a synthetic dataset without exact copies")   # near-copies never cause this
         extra = generate(int(need / max(1 - rate, 0.05) * 1.5) + 50, rounds)[columns].reset_index(drop=True)
-        extra = extra[~copy_mask(extra, data)].head(need)
+        bad_exact, bad_near, _ = disclosive_rows(extra, data, exclude_near=exclude_near)
+        extra = extra[~(bad_exact | bad_near)].head(need)
         fresh.append(extra)
         need -= len(extra)
     # replacements go where the copies were, so the other rows keep their position
     new = pd.concat(fresh, ignore_index=True).set_axis(synthetic.index[mask])
     out = pd.concat([kept, new]).sort_index()
-    return out, {"exact_copies_removed": removed, "replacement_rounds": rounds}
+    return out, info | {"replacement_rounds": rounds}
 
 
 # --- the entry point --------------------------------------------------------------------------------

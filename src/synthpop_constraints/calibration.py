@@ -23,6 +23,7 @@ toward the real records. The guard adds one more table to the raking: the distan
 row to its closest real record, binned, with the *pool's own* shares as target. The selected rows
 are then no closer to real records than the rows the engine generates by itself, at every
 threshold of the grid. A pool row equal to a real record gets weight 0: it is never selected.
+The same holds for near-copies (one column differs) when they are rare, see ``privacy.disclosive_rows``.
 """
 
 from __future__ import annotations
@@ -73,13 +74,17 @@ class PairwiseCalibrator:
     :param fine_bins: quantile bins per numeric column in the one-way tables.
     :param passes: raking passes over all tables.
     :param min_count: two-way cells with fewer reference rows share one target (see module docstring).
+    :param tiers: split the sparse cells into groups by reference count, each with its own shared
+        target: ``tiers=(3, 10)`` with ``min_count=30`` gives the groups 0-2, 3-9 and 10-29 rows.
+        Default: one group. The first group always contains the cells the reference does not have.
     :param privacy_guard: keep the distribution of the distance to the closest reference record
         equal to the pool's (see module docstring).
     :param max_cells: two-way tables with more cells than this are skipped.
     """
 
     def __init__(self, bins: int = 25, fine_bins: int = 100, passes: int = 10, min_count: int = 3,
-                 max_cells: int = 20_000, privacy_guard: bool = True) -> None:
+                 max_cells: int = 20_000, privacy_guard: bool = True, tiers: tuple[int, ...] = ()) -> None:
+        self.tiers = tuple(tiers)
         self.privacy_guard = privacy_guard
         self.bins = bins
         self.fine_bins = fine_bins
@@ -123,16 +128,17 @@ class PairwiseCalibrator:
         uncovered = 0.0
         guard = guard_target = None
         if self.privacy_guard:
-            from .privacy import closest_record_distance, copy_mask
+            from .privacy import closest_record_distance, disclosive_rows
 
             distance = closest_record_distance(pool, self.reference_)[0]
             edges = np.unique(np.quantile(distance, GUARD_QUANTILES))
-            copies = copy_mask(pool, self.reference_)
+            exact, near, near_excluded = disclosive_rows(pool, self.reference_)
+            copies = exact | near
             guard = np.where(copies, 0, np.searchsorted(edges, distance, side="right") + 1)
             guard_target = np.bincount(guard).astype(float)
-            guard_target[0] = 0.0   # a row equal to a real record is never selected
+            guard_target[0] = 0.0   # copies (and near-copies, when rare) of a real record are never selected
             if guard_target.sum() < n:
-                raise ValueError("the pool holds fewer than n rows that are not copies of a real record")
+                raise ValueError("the pool holds fewer than n rows that are not (near-)copies of a real record")
             guard_target *= n / guard_target.sum()
             w[copies] = 0.0
             w *= n / w.sum()
@@ -142,12 +148,14 @@ class PairwiseCalibrator:
                 current = np.bincount(index, weights=w, minlength=len(counts))
                 if p == 0 and j >= 0:
                     uncovered = max(uncovered, counts[current == 0].sum() / self.n_ref_)
-                if j >= 0 and self.min_count > 1:   # pool sparse cells: one shared target
-                    sparse = counts < self.min_count
+                if j >= 0 and self.min_count > 1:   # pool sparse cells: one shared target per tier
                     target = counts * (n / self.n_ref_)
                     ratio = np.divide(target, current, out=np.zeros_like(target), where=current > 0)
-                    total = current[sparse].sum()
-                    ratio[sparse] = target[sparse].sum() / total if total > 0 else 0.0
+                    edges = [0, *self.tiers, self.min_count]
+                    for low, high in zip(edges[:-1], edges[1:], strict=True):
+                        sparse = (counts >= low) & (counts < high)
+                        total = current[sparse].sum()
+                        ratio[sparse] = target[sparse].sum() / total if total > 0 else 0.0
                 else:
                     target = counts * (n / self.n_ref_)
                     ratio = np.divide(target, current, out=np.zeros_like(target), where=current > 0)
@@ -162,7 +170,9 @@ class PairwiseCalibrator:
                 "effective_pool_rows": float(w.sum() ** 2 / np.square(w).sum()),
                 "privacy_guard": guard is not None}
         if guard is not None:
-            info["pool_rows_equal_to_a_reference_row"] = int((guard == 0).sum())   # never selected
+            info["pool_rows_equal_to_a_reference_row"] = int(exact.sum())   # never selected
+            info["pool_near_copies"] = int(near.sum()) if near_excluded else None   # never selected
+            info["near_copies_excluded"] = near_excluded
         return w, info, guard
 
     @staticmethod
