@@ -1,0 +1,137 @@
+# Business rules of the OneGov #3 challenge (DUO's homicide dataset), as configuration.
+# DUO made these rules up for the hackathon; they do not describe reality.
+# The exact reference definition is rulecheck (onegov3-synthpop-py/src/rulecheck/rules.py);
+# tests/test_homicide_rules.py checks that this file gives the same answer for every row.
+#
+# Missing values follow pandas: a comparison with a missing value is false (!= is true),
+# `x in [...]` is false for a missing x. Use isna()/notna() to say what missing means.
+
+[meta]
+dataset = "data/Synthetic_Homicide.csv"
+
+[aliases]
+urban = "Urban vs rural"
+time_of_day = "Time of day"
+n_victims = "Single vs multiple homicide victims"
+n_perpetrators = "Single vs multiple homicide perpetrators"
+crimescene = "Type of crimescene"
+weapon = "Type of weapon used"
+context = "Context of homicide"
+relationship = "Victim-perpetrator relationship"
+solved = "Solved vs unsolved homicide"
+gender_victim = "Gender of victim"
+gender_perp = "Gender of main perpetrator"
+age_victim = "Age of victim"
+age_perp = "Age of main perpetrator"
+age_diff = "Age difference"
+evidence = "Main evidence type"
+birthcountry_victim = "Birthcountry of victim"
+birthcity_perp = "Birthcity of main perpetrator"
+birthcountry_perp = "Birthcountry of main perpetrator"
+date_crime = "Date of current crime"
+date_previous = "Date of previous crime main perpetrator"
+date_release = "Date of release from current crime main perpetrator"
+sentence = "Years prison sentence main perpetrator"
+
+# Valid birth cities per birth country (DUO's notebook). Some city names exist in several countries.
+[tables.cities_in_country]
+"Netherlands" = ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven", "Groningen", "Tilburg",
+  "Almere", "Breda", "Nijmegen", "Harlingen", "Napels", "Leuven", "Zurich", "Spitsbergen", "Deurne", "Wezel"]
+"Other non-European" = ["New York", "Tokyo", "Dubai", "Sydney", "Cape Town", "Hong Kong", "Bangkok",
+  "Kuala Lumpur", "Jakarta", "Lagos", "Harlingen", "Bristol", "London", "Paris", "Napels", "Barcelona"]
+"Other Europe" = ["Berlin", "Paris", "Madrid", "Rome", "Vienna", "Prague", "Brussels", "Warsaw", "Budapest",
+  "Lisbon", "Athens", "Copenhagen", "Stockholm", "Oslo", "Helsinki", "Dublin", "Zurich", "Geneva", "Munich",
+  "Hamburg", "Napels", "Leuven", "Spitsbergen", "Bristol", "London", "Barcelona", "Deurne", "Wezel"]
+
+# --- Derived columns (passive synthesis) -----------------------------------------------------------
+# Rule 2 allows exactly one value, so the column is computed instead of synthesised.
+# In the original data the age difference is filled in exactly when both ages are known: "propagate".
+[[derive]]
+column = "age_diff"
+expression = "abs(age_perp - age_victim)"
+missing = "propagate"
+description = "Age difference = |age of main perpetrator - age of victim|"
+
+# --- Constraints -------------------------------------------------------------------------------------
+# target: the column that is steered to satisfy the rule; the rule's other columns come before it.
+
+[[rules]]
+id = "1"
+description = "Birth city lies in birth country"
+if = "notna(birthcity_perp)"
+then = "birthcity_perp in cities_in_country[birthcountry_perp]"
+# Steer the city, given the country (the planner moves the city after the country).
+# Measured over 5 seeds: better S_pMSE than steering the country, see results/seeds.md.
+target = "birthcity_perp"
+
+[[rules]]
+id = "2"
+description = "Age difference matches both ages"
+if = "notna(age_diff)"
+then = "age_diff == abs(age_perp - age_victim)"
+target = "age_diff"
+
+[[rules]]
+id = "3.1"
+description = "Previous crime not after current crime"
+if = "notna(date_previous) and notna(date_crime)"
+then = "date_previous <= date_crime"
+target = "date_previous"
+
+[[rules]]
+id = "3.2"
+description = "Release not before current crime"
+if = "notna(date_release) and notna(date_crime)"
+then = "date_release >= date_crime"
+target = "date_release"
+
+[[rules]]
+id = "4a"
+description = "Solved: sentence at most 10 years"
+if = "solved == 'Solved'"
+then = "isna(sentence) or sentence <= 10"
+target = "sentence"
+
+[[rules]]
+id = "4b"
+description = "Unsolved: sentence is empty"
+if = "solved == 'Unsolved'"
+then = "isna(sentence)"
+target = "sentence"
+
+[[rules]]
+id = "5"
+description = "Minors max 5 years, unless older than 12 and (step)parent or other relative"
+if = "age_perp < 18 and not (age_perp > 12 and relationship in ['(Step)Parent', 'Other relative'])"
+then = "isna(sentence) or sentence <= 5"
+target = "sentence"
+
+[[rules]]
+id = "6.1"
+description = "No evidence if unsolved"
+if = "solved == 'Unsolved'"
+then = "isna(evidence)"
+target = "evidence"
+
+[[rules]]
+id = "6.2"
+description = "Bullets/ballistics only with firearm"
+if = "solved != 'Unsolved' and evidence in ['bullets', 'ballistics']"
+then = "weapon == 'Firearm'"
+target = "evidence"
+
+[[rules]]
+id = "6.3"
+description = "No confession if mentally disturbed"
+if = "solved != 'Unsolved' and context == 'Killing by mentally disturbed person (non-family)'"
+then = "evidence != 'confession'"
+target = "evidence"
+
+[[rules]]
+id = "6.4"
+description = "Confession only if record complete"
+if = "solved != 'Unsolved' and evidence == 'confession'"
+then = """all_notna(urban, time_of_day, n_victims, n_perpetrators, crimescene, weapon, context, relationship,
+  solved, gender_victim, gender_perp, age_victim, age_perp, birthcountry_victim, birthcountry_perp,
+  birthcity_perp, age_diff, date_crime)"""
+target = "evidence"

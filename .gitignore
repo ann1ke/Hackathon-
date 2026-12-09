@@ -1,0 +1,5 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# synthetic CSVs are large and reproducible with the scripts in examples/
+results/*.csv

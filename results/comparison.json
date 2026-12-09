@@ -1,0 +1,1256 @@
+{
+  "settings": {
+    "n": 50000,
+    "seed": 2834727,
+    "rules": "rules.toml"
+  },
+  "versions": {
+    "python": "3.12.16",
+    "synthpop-py": "1.0.0",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5"
+  },
+  "results": [
+    {
+      "label": "baseline",
+      "rows": 50000,
+      "rules": [
+        {
+          "rule": "1",
+          "description": "Birth city lies in birth country",
+          "violations": 297,
+          "percentage": 0.59
+        },
+        {
+          "rule": "2",
+          "description": "Age difference matches both ages",
+          "violations": 35499,
+          "percentage": 71.0
+        },
+        {
+          "rule": "3.1",
+          "description": "Previous crime not after current crime",
+          "violations": 302,
+          "percentage": 0.6
+        },
+        {
+          "rule": "3.2",
+          "description": "Release not before current crime",
+          "violations": 348,
+          "percentage": 0.7
+        },
+        {
+          "rule": "4",
+          "description": "Max 10 years; empty if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "5",
+          "description": "Minors max 5 years, with exception",
+          "violations": 124,
+          "percentage": 0.25
+        },
+        {
+          "rule": "6.1",
+          "description": "No evidence if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.2",
+          "description": "Bullets/ballistics only with firearm",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.3",
+          "description": "No confession if mentally disturbed",
+          "violations": 15,
+          "percentage": 0.03
+        },
+        {
+          "rule": "6.4",
+          "description": "Confession only if record complete",
+          "violations": 210,
+          "percentage": 0.42
+        }
+      ],
+      "rows_with_violation": 35862,
+      "percentage_rows_with_violation": 71.72,
+      "spmse": {
+        "pairs": 253,
+        "mean": 21.924,
+        "median": 23.553,
+        "p90": 36.498,
+        "max": 54.861
+      }
+    },
+    {
+      "label": "discard",
+      "rows": 50000,
+      "rules": [
+        {
+          "rule": "1",
+          "description": "Birth city lies in birth country",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "2",
+          "description": "Age difference matches both ages",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.1",
+          "description": "Previous crime not after current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.2",
+          "description": "Release not before current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "4",
+          "description": "Max 10 years; empty if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "5",
+          "description": "Minors max 5 years, with exception",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.1",
+          "description": "No evidence if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.2",
+          "description": "Bullets/ballistics only with firearm",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.3",
+          "description": "No confession if mentally disturbed",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.4",
+          "description": "Confession only if record complete",
+          "violations": 0,
+          "percentage": 0.0
+        }
+      ],
+      "rows_with_violation": 0,
+      "percentage_rows_with_violation": 0.0,
+      "spmse": {
+        "pairs": 253,
+        "mean": 114.892,
+        "median": 51.507,
+        "p90": 265.057,
+        "max": 1775.633
+      }
+    },
+    {
+      "label": "order_only",
+      "rows": 50000,
+      "rules": [
+        {
+          "rule": "1",
+          "description": "Birth city lies in birth country",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "2",
+          "description": "Age difference matches both ages",
+          "violations": 35499,
+          "percentage": 71.0
+        },
+        {
+          "rule": "3.1",
+          "description": "Previous crime not after current crime",
+          "violations": 292,
+          "percentage": 0.58
+        },
+        {
+          "rule": "3.2",
+          "description": "Release not before current crime",
+          "violations": 350,
+          "percentage": 0.7
+        },
+        {
+          "rule": "4",
+          "description": "Max 10 years; empty if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "5",
+          "description": "Minors max 5 years, with exception",
+          "violations": 118,
+          "percentage": 0.24
+        },
+        {
+          "rule": "6.1",
+          "description": "No evidence if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.2",
+          "description": "Bullets/ballistics only with firearm",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.3",
+          "description": "No confession if mentally disturbed",
+          "violations": 17,
+          "percentage": 0.03
+        },
+        {
+          "rule": "6.4",
+          "description": "Confession only if record complete",
+          "violations": 312,
+          "percentage": 0.62
+        }
+      ],
+      "rows_with_violation": 35797,
+      "percentage_rows_with_violation": 71.59,
+      "spmse": {
+        "pairs": 253,
+        "mean": 22.361,
+        "median": 24.643,
+        "p90": 36.349,
+        "max": 50.468
+      }
+    },
+    {
+      "label": "enforce",
+      "rows": 50000,
+      "rules": [
+        {
+          "rule": "1",
+          "description": "Birth city lies in birth country",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "2",
+          "description": "Age difference matches both ages",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.1",
+          "description": "Previous crime not after current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.2",
+          "description": "Release not before current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "4",
+          "description": "Max 10 years; empty if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "5",
+          "description": "Minors max 5 years, with exception",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.1",
+          "description": "No evidence if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.2",
+          "description": "Bullets/ballistics only with firearm",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.3",
+          "description": "No confession if mentally disturbed",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.4",
+          "description": "Confession only if record complete",
+          "violations": 0,
+          "percentage": 0.0
+        }
+      ],
+      "rows_with_violation": 0,
+      "percentage_rows_with_violation": 0.0,
+      "spmse": {
+        "pairs": 253,
+        "mean": 24.32,
+        "median": 26.75,
+        "p90": 39.831,
+        "max": 58.426
+      }
+    },
+    {
+      "label": "enforce_split",
+      "rows": 50000,
+      "rules": [
+        {
+          "rule": "1",
+          "description": "Birth city lies in birth country",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "2",
+          "description": "Age difference matches both ages",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.1",
+          "description": "Previous crime not after current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.2",
+          "description": "Release not before current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "4",
+          "description": "Max 10 years; empty if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "5",
+          "description": "Minors max 5 years, with exception",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.1",
+          "description": "No evidence if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.2",
+          "description": "Bullets/ballistics only with firearm",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.3",
+          "description": "No confession if mentally disturbed",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.4",
+          "description": "Confession only if record complete",
+          "violations": 0,
+          "percentage": 0.0
+        }
+      ],
+      "rows_with_violation": 0,
+      "percentage_rows_with_violation": 0.0,
+      "spmse": {
+        "pairs": 253,
+        "mean": 25.609,
+        "median": 27.002,
+        "p90": 44.288,
+        "max": 103.033
+      }
+    },
+    {
+      "label": "enforce_no_derive",
+      "rows": 50000,
+      "rules": [
+        {
+          "rule": "1",
+          "description": "Birth city lies in birth country",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "2",
+          "description": "Age difference matches both ages",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.1",
+          "description": "Previous crime not after current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.2",
+          "description": "Release not before current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "4",
+          "description": "Max 10 years; empty if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "5",
+          "description": "Minors max 5 years, with exception",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.1",
+          "description": "No evidence if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.2",
+          "description": "Bullets/ballistics only with firearm",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.3",
+          "description": "No confession if mentally disturbed",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.4",
+          "description": "Confession only if record complete",
+          "violations": 0,
+          "percentage": 0.0
+        }
+      ],
+      "rows_with_violation": 0,
+      "percentage_rows_with_violation": 0.0,
+      "spmse": {
+        "pairs": 253,
+        "mean": 25.129,
+        "median": 26.867,
+        "p90": 42.371,
+        "max": 88.475
+      }
+    },
+    {
+      "label": "enforce_no_features",
+      "rows": 50000,
+      "rules": [
+        {
+          "rule": "1",
+          "description": "Birth city lies in birth country",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "2",
+          "description": "Age difference matches both ages",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.1",
+          "description": "Previous crime not after current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "3.2",
+          "description": "Release not before current crime",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "4",
+          "description": "Max 10 years; empty if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "5",
+          "description": "Minors max 5 years, with exception",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.1",
+          "description": "No evidence if unsolved",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.2",
+          "description": "Bullets/ballistics only with firearm",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.3",
+          "description": "No confession if mentally disturbed",
+          "violations": 0,
+          "percentage": 0.0
+        },
+        {
+          "rule": "6.4",
+          "description": "Confession only if record complete",
+          "violations": 0,
+          "percentage": 0.0
+        }
+      ],
+      "rows_with_violation": 0,
+      "percentage_rows_with_violation": 0.0,
+      "spmse": {
+        "pairs": 253,
+        "mean": 31.515,
+        "median": 27.052,
+        "p90": 47.702,
+        "max": 361.446
+      }
+    }
+  ],
+  "details": {
+    "baseline": {
+      "seconds": 4.1,
+      "rule_warnings": []
+    },
+    "discard": {
+      "rows_generated": 200000,
+      "rows_kept": 50000,
+      "share_discarded": 0.7206,
+      "seconds": 15.7,
+      "rule_warnings": []
+    },
+    "order_only": {
+      "column_order": [
+        "Urban vs rural",
+        "Time of day",
+        "Single vs multiple homicide victims",
+        "Single vs multiple homicide perpetrators",
+        "Type of crimescene",
+        "Type of weapon used",
+        "Context of homicide",
+        "Victim-perpetrator relationship",
+        "Solved vs unsolved homicide",
+        "Gender of victim",
+        "Gender of main perpetrator",
+        "Age of victim",
+        "Age of main perpetrator",
+        "Age difference",
+        "Birthcountry of victim",
+        "Birthcountry of main perpetrator",
+        "Birthcity of main perpetrator",
+        "Date of current crime",
+        "Main evidence type",
+        "Date of previous crime main perpetrator",
+        "Date of release from current crime main perpetrator",
+        "Years prison sentence main perpetrator"
+      ],
+      "seconds": 4.1,
+      "rule_warnings": []
+    },
+    "enforce": {
+      "plan": {
+        "column_order": [
+          "Urban vs rural",
+          "Time of day",
+          "Single vs multiple homicide victims",
+          "Single vs multiple homicide perpetrators",
+          "Type of crimescene",
+          "Type of weapon used",
+          "Context of homicide",
+          "Victim-perpetrator relationship",
+          "Solved vs unsolved homicide",
+          "Gender of victim",
+          "Gender of main perpetrator",
+          "Age of victim",
+          "Age of main perpetrator",
+          "Age difference",
+          "Birthcountry of victim",
+          "Birthcountry of main perpetrator",
+          "Birthcity of main perpetrator",
+          "Date of current crime",
+          "Main evidence type",
+          "Date of previous crime main perpetrator",
+          "Date of release from current crime main perpetrator",
+          "Years prison sentence main perpetrator"
+        ],
+        "moved_columns": [
+          "Birthcity of main perpetrator",
+          "Main evidence type"
+        ],
+        "constraints_at": {
+          "Birthcity of main perpetrator": [
+            "1"
+          ],
+          "Age difference": [
+            "2"
+          ],
+          "Date of previous crime main perpetrator": [
+            "3.1"
+          ],
+          "Date of release from current crime main perpetrator": [
+            "3.2"
+          ],
+          "Years prison sentence main perpetrator": [
+            "4a",
+            "4b",
+            "5"
+          ],
+          "Main evidence type": [
+            "6.1",
+            "6.2",
+            "6.3",
+            "6.4"
+          ]
+        },
+        "derived": {
+          "Age difference": "abs(age_perp - age_victim)"
+        }
+      },
+      "enforcement": [
+        {
+          "column": "Age difference",
+          "rules": "2",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Birthcity of main perpetrator",
+          "rules": "1",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Main evidence type",
+          "rules": "6.1, 6.2, 6.3, 6.4",
+          "invalid_first_draw": 206,
+          "fixed_by_resampling": 206,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 4
+        },
+        {
+          "column": "Date of previous crime main perpetrator",
+          "rules": "3.1",
+          "invalid_first_draw": 275,
+          "fixed_by_resampling": 275,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 6
+        },
+        {
+          "column": "Date of release from current crime main perpetrator",
+          "rules": "3.2",
+          "invalid_first_draw": 357,
+          "fixed_by_resampling": 357,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 6
+        },
+        {
+          "column": "Years prison sentence main perpetrator",
+          "rules": "4a, 4b, 5",
+          "invalid_first_draw": 107,
+          "fixed_by_resampling": 15,
+          "fixed_by_fallback": 92,
+          "infeasible": 0,
+          "redraw_rounds": 100
+        }
+      ],
+      "seconds": 4.4,
+      "rule_warnings": []
+    },
+    "enforce_split": {
+      "plan": {
+        "column_order": [
+          "Urban vs rural",
+          "Time of day",
+          "Single vs multiple homicide victims",
+          "Single vs multiple homicide perpetrators",
+          "Type of crimescene",
+          "Type of weapon used",
+          "Context of homicide",
+          "Victim-perpetrator relationship",
+          "Solved vs unsolved homicide",
+          "Gender of victim",
+          "Gender of main perpetrator",
+          "Age of victim",
+          "Age of main perpetrator",
+          "Age difference",
+          "Main evidence type",
+          "Birthcountry of victim",
+          "Birthcity of main perpetrator",
+          "Birthcountry of main perpetrator",
+          "Date of current crime",
+          "Date of previous crime main perpetrator",
+          "Date of release from current crime main perpetrator",
+          "Years prison sentence main perpetrator"
+        ],
+        "moved_columns": [],
+        "constraints_at": {
+          "Birthcountry of main perpetrator": [
+            "1",
+            "6.4c"
+          ],
+          "Age difference": [
+            "2"
+          ],
+          "Date of previous crime main perpetrator": [
+            "3.1"
+          ],
+          "Date of release from current crime main perpetrator": [
+            "3.2"
+          ],
+          "Years prison sentence main perpetrator": [
+            "4a",
+            "4b",
+            "5"
+          ],
+          "Main evidence type": [
+            "6.1",
+            "6.2",
+            "6.3",
+            "6.4a"
+          ],
+          "Birthcountry of victim": [
+            "6.4b"
+          ],
+          "Birthcity of main perpetrator": [
+            "6.4d"
+          ],
+          "Date of current crime": [
+            "6.4e"
+          ]
+        },
+        "derived": {
+          "Age difference": "abs(age_perp - age_victim)"
+        }
+      },
+      "enforcement": [
+        {
+          "column": "Age difference",
+          "rules": "2",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Main evidence type",
+          "rules": "6.1, 6.2, 6.3, 6.4a",
+          "invalid_first_draw": 189,
+          "fixed_by_resampling": 189,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 5
+        },
+        {
+          "column": "Birthcountry of victim",
+          "rules": "6.4b",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Birthcity of main perpetrator",
+          "rules": "6.4d",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Birthcountry of main perpetrator",
+          "rules": "1, 6.4c",
+          "invalid_first_draw": 266,
+          "fixed_by_resampling": 266,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 13
+        },
+        {
+          "column": "Date of current crime",
+          "rules": "6.4e",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Date of previous crime main perpetrator",
+          "rules": "3.1",
+          "invalid_first_draw": 262,
+          "fixed_by_resampling": 262,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 7
+        },
+        {
+          "column": "Date of release from current crime main perpetrator",
+          "rules": "3.2",
+          "invalid_first_draw": 351,
+          "fixed_by_resampling": 351,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 4
+        },
+        {
+          "column": "Years prison sentence main perpetrator",
+          "rules": "4a, 4b, 5",
+          "invalid_first_draw": 101,
+          "fixed_by_resampling": 16,
+          "fixed_by_fallback": 85,
+          "infeasible": 0,
+          "redraw_rounds": 100
+        }
+      ],
+      "seconds": 4.5,
+      "rule_warnings": []
+    },
+    "enforce_no_derive": {
+      "plan": {
+        "column_order": [
+          "Urban vs rural",
+          "Time of day",
+          "Single vs multiple homicide victims",
+          "Single vs multiple homicide perpetrators",
+          "Type of crimescene",
+          "Type of weapon used",
+          "Context of homicide",
+          "Victim-perpetrator relationship",
+          "Solved vs unsolved homicide",
+          "Gender of victim",
+          "Gender of main perpetrator",
+          "Age of victim",
+          "Age of main perpetrator",
+          "Age difference",
+          "Birthcountry of victim",
+          "Birthcountry of main perpetrator",
+          "Birthcity of main perpetrator",
+          "Date of current crime",
+          "Main evidence type",
+          "Date of previous crime main perpetrator",
+          "Date of release from current crime main perpetrator",
+          "Years prison sentence main perpetrator"
+        ],
+        "moved_columns": [
+          "Birthcity of main perpetrator",
+          "Main evidence type"
+        ],
+        "constraints_at": {
+          "Birthcity of main perpetrator": [
+            "1"
+          ],
+          "Age difference": [
+            "2"
+          ],
+          "Date of previous crime main perpetrator": [
+            "3.1"
+          ],
+          "Date of release from current crime main perpetrator": [
+            "3.2"
+          ],
+          "Years prison sentence main perpetrator": [
+            "4a",
+            "4b",
+            "5"
+          ],
+          "Main evidence type": [
+            "6.1",
+            "6.2",
+            "6.3",
+            "6.4"
+          ]
+        },
+        "derived": {}
+      },
+      "enforcement": [
+        {
+          "column": "Age difference",
+          "rules": "2",
+          "invalid_first_draw": 35499,
+          "fixed_by_resampling": 17212,
+          "fixed_by_fallback": 18287,
+          "infeasible": 0,
+          "redraw_rounds": 100
+        },
+        {
+          "column": "Birthcity of main perpetrator",
+          "rules": "1",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Main evidence type",
+          "rules": "6.1, 6.2, 6.3, 6.4",
+          "invalid_first_draw": 168,
+          "fixed_by_resampling": 168,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 4
+        },
+        {
+          "column": "Date of previous crime main perpetrator",
+          "rules": "3.1",
+          "invalid_first_draw": 275,
+          "fixed_by_resampling": 275,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 6
+        },
+        {
+          "column": "Date of release from current crime main perpetrator",
+          "rules": "3.2",
+          "invalid_first_draw": 345,
+          "fixed_by_resampling": 345,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 4
+        },
+        {
+          "column": "Years prison sentence main perpetrator",
+          "rules": "4a, 4b, 5",
+          "invalid_first_draw": 118,
+          "fixed_by_resampling": 13,
+          "fixed_by_fallback": 105,
+          "infeasible": 0,
+          "redraw_rounds": 100
+        }
+      ],
+      "seconds": 14.3,
+      "rule_warnings": []
+    },
+    "enforce_no_features": {
+      "plan": {
+        "column_order": [
+          "Urban vs rural",
+          "Time of day",
+          "Single vs multiple homicide victims",
+          "Single vs multiple homicide perpetrators",
+          "Type of crimescene",
+          "Type of weapon used",
+          "Context of homicide",
+          "Victim-perpetrator relationship",
+          "Solved vs unsolved homicide",
+          "Gender of victim",
+          "Gender of main perpetrator",
+          "Age of victim",
+          "Age of main perpetrator",
+          "Age difference",
+          "Birthcountry of victim",
+          "Birthcountry of main perpetrator",
+          "Birthcity of main perpetrator",
+          "Date of current crime",
+          "Main evidence type",
+          "Date of previous crime main perpetrator",
+          "Date of release from current crime main perpetrator",
+          "Years prison sentence main perpetrator"
+        ],
+        "moved_columns": [
+          "Birthcity of main perpetrator",
+          "Main evidence type"
+        ],
+        "constraints_at": {
+          "Birthcity of main perpetrator": [
+            "1"
+          ],
+          "Age difference": [
+            "2"
+          ],
+          "Date of previous crime main perpetrator": [
+            "3.1"
+          ],
+          "Date of release from current crime main perpetrator": [
+            "3.2"
+          ],
+          "Years prison sentence main perpetrator": [
+            "4a",
+            "4b",
+            "5"
+          ],
+          "Main evidence type": [
+            "6.1",
+            "6.2",
+            "6.3",
+            "6.4"
+          ]
+        },
+        "derived": {
+          "Age difference": "abs(age_perp - age_victim)"
+        }
+      },
+      "enforcement": [
+        {
+          "column": "Age difference",
+          "rules": "2",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Birthcity of main perpetrator",
+          "rules": "1",
+          "invalid_first_draw": 0,
+          "fixed_by_resampling": 0,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 0
+        },
+        {
+          "column": "Main evidence type",
+          "rules": "6.1, 6.2, 6.3, 6.4",
+          "invalid_first_draw": 318,
+          "fixed_by_resampling": 318,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 4
+        },
+        {
+          "column": "Date of previous crime main perpetrator",
+          "rules": "3.1",
+          "invalid_first_draw": 271,
+          "fixed_by_resampling": 271,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 5
+        },
+        {
+          "column": "Date of release from current crime main perpetrator",
+          "rules": "3.2",
+          "invalid_first_draw": 380,
+          "fixed_by_resampling": 380,
+          "fixed_by_fallback": 0,
+          "infeasible": 0,
+          "redraw_rounds": 6
+        },
+        {
+          "column": "Years prison sentence main perpetrator",
+          "rules": "4a, 4b, 5",
+          "invalid_first_draw": 106,
+          "fixed_by_resampling": 16,
+          "fixed_by_fallback": 90,
+          "infeasible": 0,
+          "redraw_rounds": 100
+        }
+      ],
+      "seconds": 4.3,
+      "rule_warnings": []
+    }
+  },
+  "tvd": {
+    "baseline": {
+      "Urban vs rural": 0.0017,
+      "Time of day": 0.0034,
+      "Single vs multiple homicide victims": 0.0016,
+      "Single vs multiple homicide perpetrators": 0.0012,
+      "Type of crimescene": 0.0067,
+      "Type of weapon used": 0.0039,
+      "Context of homicide": 0.0049,
+      "Victim-perpetrator relationship": 0.0096,
+      "Solved vs unsolved homicide": 0.0026,
+      "Gender of victim": 0.0097,
+      "Gender of main perpetrator": 0.0054,
+      "Age of victim": 0.0142,
+      "Age of main perpetrator": 0.0201,
+      "Age difference": 0.0379,
+      "Main evidence type": 0.0119,
+      "Birthcountry of victim": 0.0064,
+      "Birthcity of main perpetrator": 0.015,
+      "Birthcountry of main perpetrator": 0.0048,
+      "Date of current crime": 0.0159,
+      "Date of previous crime main perpetrator": 0.0214,
+      "Date of release from current crime main perpetrator": 0.0312,
+      "Years prison sentence main perpetrator": 0.0322
+    },
+    "discard": {
+      "Urban vs rural": 0.0061,
+      "Time of day": 0.0229,
+      "Single vs multiple homicide victims": 0.0021,
+      "Single vs multiple homicide perpetrators": 0.0241,
+      "Type of crimescene": 0.0135,
+      "Type of weapon used": 0.0289,
+      "Context of homicide": 0.0414,
+      "Victim-perpetrator relationship": 0.0539,
+      "Solved vs unsolved homicide": 0.0367,
+      "Gender of victim": 0.0088,
+      "Gender of main perpetrator": 0.0545,
+      "Age of victim": 0.1176,
+      "Age of main perpetrator": 0.3236,
+      "Age difference": 0.4187,
+      "Main evidence type": 0.0513,
+      "Birthcountry of victim": 0.0156,
+      "Birthcity of main perpetrator": 0.0515,
+      "Birthcountry of main perpetrator": 0.0274,
+      "Date of current crime": 0.0449,
+      "Date of previous crime main perpetrator": 0.0572,
+      "Date of release from current crime main perpetrator": 0.0651,
+      "Years prison sentence main perpetrator": 0.0584
+    },
+    "order_only": {
+      "Urban vs rural": 0.0017,
+      "Time of day": 0.0034,
+      "Single vs multiple homicide victims": 0.0016,
+      "Single vs multiple homicide perpetrators": 0.0012,
+      "Type of crimescene": 0.0067,
+      "Type of weapon used": 0.0039,
+      "Context of homicide": 0.0049,
+      "Victim-perpetrator relationship": 0.0096,
+      "Solved vs unsolved homicide": 0.0026,
+      "Gender of victim": 0.0097,
+      "Gender of main perpetrator": 0.0054,
+      "Age of victim": 0.0142,
+      "Age of main perpetrator": 0.0201,
+      "Age difference": 0.0379,
+      "Main evidence type": 0.0196,
+      "Birthcountry of victim": 0.0119,
+      "Birthcity of main perpetrator": 0.0217,
+      "Birthcountry of main perpetrator": 0.0152,
+      "Date of current crime": 0.0208,
+      "Date of previous crime main perpetrator": 0.0274,
+      "Date of release from current crime main perpetrator": 0.0267,
+      "Years prison sentence main perpetrator": 0.0309
+    },
+    "enforce": {
+      "Urban vs rural": 0.0017,
+      "Time of day": 0.0034,
+      "Single vs multiple homicide victims": 0.0016,
+      "Single vs multiple homicide perpetrators": 0.0012,
+      "Type of crimescene": 0.0067,
+      "Type of weapon used": 0.0039,
+      "Context of homicide": 0.0049,
+      "Victim-perpetrator relationship": 0.0096,
+      "Solved vs unsolved homicide": 0.0026,
+      "Gender of victim": 0.0097,
+      "Gender of main perpetrator": 0.0054,
+      "Age of victim": 0.0142,
+      "Age of main perpetrator": 0.0201,
+      "Age difference": 0.0604,
+      "Main evidence type": 0.0207,
+      "Birthcountry of victim": 0.0156,
+      "Birthcity of main perpetrator": 0.0194,
+      "Birthcountry of main perpetrator": 0.0113,
+      "Date of current crime": 0.0196,
+      "Date of previous crime main perpetrator": 0.0302,
+      "Date of release from current crime main perpetrator": 0.0323,
+      "Years prison sentence main perpetrator": 0.0335
+    },
+    "enforce_split": {
+      "Urban vs rural": 0.0017,
+      "Time of day": 0.0034,
+      "Single vs multiple homicide victims": 0.0016,
+      "Single vs multiple homicide perpetrators": 0.0012,
+      "Type of crimescene": 0.0067,
+      "Type of weapon used": 0.0039,
+      "Context of homicide": 0.0049,
+      "Victim-perpetrator relationship": 0.0096,
+      "Solved vs unsolved homicide": 0.0026,
+      "Gender of victim": 0.0097,
+      "Gender of main perpetrator": 0.0054,
+      "Age of victim": 0.0142,
+      "Age of main perpetrator": 0.0201,
+      "Age difference": 0.0604,
+      "Main evidence type": 0.0172,
+      "Birthcountry of victim": 0.0109,
+      "Birthcity of main perpetrator": 0.0184,
+      "Birthcountry of main perpetrator": 0.0085,
+      "Date of current crime": 0.0176,
+      "Date of previous crime main perpetrator": 0.0249,
+      "Date of release from current crime main perpetrator": 0.0331,
+      "Years prison sentence main perpetrator": 0.0339
+    },
+    "enforce_no_derive": {
+      "Urban vs rural": 0.0017,
+      "Time of day": 0.0034,
+      "Single vs multiple homicide victims": 0.0016,
+      "Single vs multiple homicide perpetrators": 0.0012,
+      "Type of crimescene": 0.0067,
+      "Type of weapon used": 0.0039,
+      "Context of homicide": 0.0049,
+      "Victim-perpetrator relationship": 0.0096,
+      "Solved vs unsolved homicide": 0.0026,
+      "Gender of victim": 0.0097,
+      "Gender of main perpetrator": 0.0054,
+      "Age of victim": 0.0142,
+      "Age of main perpetrator": 0.0201,
+      "Age difference": 0.0665,
+      "Main evidence type": 0.0281,
+      "Birthcountry of victim": 0.0109,
+      "Birthcity of main perpetrator": 0.0206,
+      "Birthcountry of main perpetrator": 0.0141,
+      "Date of current crime": 0.0231,
+      "Date of previous crime main perpetrator": 0.0247,
+      "Date of release from current crime main perpetrator": 0.0298,
+      "Years prison sentence main perpetrator": 0.0327
+    },
+    "enforce_no_features": {
+      "Urban vs rural": 0.0017,
+      "Time of day": 0.0034,
+      "Single vs multiple homicide victims": 0.0016,
+      "Single vs multiple homicide perpetrators": 0.0012,
+      "Type of crimescene": 0.0067,
+      "Type of weapon used": 0.0039,
+      "Context of homicide": 0.0049,
+      "Victim-perpetrator relationship": 0.0096,
+      "Solved vs unsolved homicide": 0.0026,
+      "Gender of victim": 0.0097,
+      "Gender of main perpetrator": 0.0054,
+      "Age of victim": 0.0142,
+      "Age of main perpetrator": 0.0201,
+      "Age difference": 0.0604,
+      "Main evidence type": 0.0252,
+      "Birthcountry of victim": 0.0156,
+      "Birthcity of main perpetrator": 0.0194,
+      "Birthcountry of main perpetrator": 0.0113,
+      "Date of current crime": 0.0196,
+      "Date of previous crime main perpetrator": 0.0303,
+      "Date of release from current crime main perpetrator": 0.0308,
+      "Years prison sentence main perpetrator": 0.0349
+    }
+  }
+}

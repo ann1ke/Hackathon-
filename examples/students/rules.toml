@@ -1,0 +1,74 @@
+# Second example: rules for an artificial 'pupils' dataset (examples/students/make_data.py).
+# Same engine, no code changes: only this file differs from the homicide example.
+
+[tables.max_year]
+vmbo = 4
+havo = 5
+vwo = 6
+
+[tables.profiles]
+vmbo = ["technology", "care", "economics"]
+havo = ["N&T", "N&H", "E&M", "C&M"]
+vwo = ["N&T", "N&H", "E&M", "C&M"]
+
+# The duration is synthesised (CART models it well); the graduation date follows from it.
+# Deriving the duration from two synthesised dates instead gives a worse duration distribution.
+[[derive]]
+column = "graduation_date"
+expression = "enrolment_date + days_to_graduate"
+missing = "propagate"
+description = "Graduation date = enrolment date + duration"
+
+[[rules]]
+id = "year"
+description = "No 'year 5 of vmbo': the school year fits the school type"
+if = "notna(school_type)"
+then = "school_year <= max_year[school_type]"
+target = "school_year"
+
+[[rules]]
+id = "profile"
+description = "The profile exists for the school type"
+if = "notna(profile)"
+then = "profile in profiles[school_type]"
+target = "profile"
+
+[[rules]]
+id = "age"
+description = "A pupil is at least 11 + school year"
+if = "notna(age)"
+then = "age >= 11 + school_year"
+target = "age"
+
+[[rules]]
+id = "registration"
+description = "Registration not before enrolment"
+then = "registration_date >= enrolment_date"
+target = "registration_date"
+
+[[rules]]
+id = "duration"
+description = "Graduation after enrolment"
+if = "notna(days_to_graduate)"
+then = "days_to_graduate > 0"
+target = "days_to_graduate"
+
+[[rules]]
+id = "graduated_in_final_year"
+description = "Only pupils in their final year have graduated"
+if = "notna(days_to_graduate)"
+then = "school_year == max_year[school_type]"
+target = "days_to_graduate"
+
+[[rules]]
+id = "diploma"
+description = "A diploma needs a graduation date and a pass grade (>= 5.5)"
+if = "diploma == 'yes'"
+then = "notna(graduation_date) and final_grade >= 5.5"
+target = "diploma"
+
+[[rules]]
+id = "grade_rounded"
+description = "Grades have one decimal"
+if = "notna(final_grade)"
+then = "final_grade == round(final_grade, 1)"
