@@ -1,3 +1,7 @@
+# Historical baseline — separate early run
+
+This note preserves an earlier baseline measurement (formerly `Table Values`). It is not the final matched benchmark. Compare modes using [official_evaluate.md](modes/official_evaluate.md).
+
 Synthesis: 50000 rows, seed 2834727, 18.9 s
 Versions: python 3.14.6, synthpop-py 1.0.0, pandas 3.1.2, scikit-learn 1.9.1, numpy 2.5.5
 
@@ -19,4 +23,4 @@ Versions: python 3.14.6, synthpop-py 1.0.0, pandas 3.1.2, scikit-learn 1.9.1, nu
 | | S_pMSE median (lower is better) | 24.31 |
 | | S_pMSE maximum (lower is better) | 59.30 |
 
-Written to C:\Users\annik\onegov3-synthpop-py\output: baseline_n50000_seed2834727.csv, baseline_n50000_seed2834727.json, baseline_n50000_seed2834727.md
+

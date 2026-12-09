@@ -1,4 +1,4 @@
-"""The ``balanced`` and ``high_fidelity`` modes of :func:`synthpop_constraints.api.synthesise`.
+"""The ``balanced`` and ``max_fidelity`` modes of :func:`synthpop_constraints.api.synthesise`.
 
 Every mode generates rows with the rule engine (:func:`constrained_synthesiser`), so every
 row satisfies the rules by construction. ``fast`` (registered in :mod:`.api`) returns ``n`` rows of
@@ -57,7 +57,6 @@ class Profile:
 
 MODES: dict[str, Profile] = {
     "balanced": Profile(oversample=2, min_count=30, passes=10),
-    "high_fidelity": Profile(oversample=4, min_count=30, passes=16),
     "max_fidelity": Profile(oversample=8, min_count=10, passes=16, pool_leaves=(5, 20)),
 }
 
@@ -137,14 +136,10 @@ register_mode(
     description="Fast engine generates 2x the rows; keeps those that make the one- and two-way tables follow the "
                 "original data. Better S_pMSE, about 3x the time of Fast.")
 register_mode(
-    "high_fidelity", _mode("high_fidelity"), label="High fidelity",
-    description="As Balanced with a pool of 4x the rows and more calibration passes. Best S_pMSE without copying "
-                "real records (checked on holdout data); about 6x the time and 3x the memory of Fast.")
-register_mode(
     "max_fidelity", _mode("max_fidelity"), label="Max fidelity",
     description="Pool of 8x the rows, half from the usual trees and half from smoother trees (leaf size 20), and a "
-                "finer calibration. Best S_pMSE, and further from the real records than High fidelity on holdout "
-                "checks; about 2x the time of High fidelity.")
+                "finer calibration. Best S_pMSE among supported modes in the measured benchmark; "
+                "about 13x the time of Fast.")
 
 
 def with_settings(mode: str, **changes: Any) -> Profile:

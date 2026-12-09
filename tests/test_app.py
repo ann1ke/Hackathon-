@@ -149,13 +149,13 @@ def test_rule_form_writes_the_toml():
     assert "rule_2" in at.session_state["session"].requirements
 
 
-def test_mode_list_shows_registered_modes_and_high_fidelity_runs():
+def test_mode_list_shows_registered_modes_and_balanced_runs():
     at = check_rules(start())
     button(at, "Accept all valid rules").click().run()
     button(at, "Continue to generate").click().run()
-    assert list(at.selectbox(key="mode").options) == ["Fast", "Balanced", "High fidelity", "Max fidelity"]
+    assert list(at.selectbox(key="mode").options) == ["Fast", "Balanced", "Max fidelity"]
     button(at, "Back").click().run()
-    generate(at, mode="high_fidelity")
+    generate(at, mode="balanced")
     m = metrics(at)
     assert m["Rows with a rule violation"] == "0"
     assert m["Exact copies of a real record"] == "0"          # privacy results are shown, and there are none

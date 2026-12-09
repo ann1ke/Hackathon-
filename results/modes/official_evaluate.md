@@ -1,20 +1,21 @@
-| Rule | Description | baseline | fast | balanced | high_fidelity | max_fidelity | calibrated_cart |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 1 | Birth city lies in birth country | 297 (0.59%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 2 | Age difference matches both ages | 35,499 (71.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 3.1 | Previous crime not after current crime | 302 (0.60%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 3.2 | Release not before current crime | 348 (0.70%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 4 | Max 10 years; empty if unsolved | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 5 | Minors max 5 years, with exception | 124 (0.25%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 6.1 | No evidence if unsolved | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 6.2 | Bullets/ballistics only with firearm | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 6.3 | No confession if mentally disturbed | 15 (0.03%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| 6.4 | Confession only if record complete | 210 (0.42%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| | **Rows with at least 1 violation** | 35,862 (71.72%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
-| | Number of rows | 50,000 | 50,000 | 50,000 | 50,000 | 50,000 | 50,000 |
-| | S_pMSE mean (lower is better) | 21.92 | 24.30 | 16.80 | 15.79 | 12.37 | 8.36 |
-| | S_pMSE median (lower is better) | 23.55 | 26.70 | 15.93 | 13.11 | 9.31 | 5.79 |
-| | S_pMSE maximum (lower is better) | 54.86 | 58.36 | 41.82 | 42.23 | 42.96 | 53.32 |
+<!-- Selected columns from the original matched official evaluation; retained measurements are unchanged. -->
+| Rule | Description | baseline | fast | balanced | max_fidelity | calibrated_cart |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | Birth city lies in birth country | 297 (0.59%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 2 | Age difference matches both ages | 35,499 (71.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 3.1 | Previous crime not after current crime | 302 (0.60%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 3.2 | Release not before current crime | 348 (0.70%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 4 | Max 10 years; empty if unsolved | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 5 | Minors max 5 years, with exception | 124 (0.25%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 6.1 | No evidence if unsolved | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 6.2 | Bullets/ballistics only with firearm | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 6.3 | No confession if mentally disturbed | 15 (0.03%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| 6.4 | Confession only if record complete | 210 (0.42%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| | **Rows with at least 1 violation** | 35,862 (71.72%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| | Number of rows | 50,000 | 50,000 | 50,000 | 50,000 | 50,000 |
+| | S_pMSE mean (lower is better) | 21.92 | 24.30 | 16.80 | 12.37 | 8.36 |
+| | S_pMSE median (lower is better) | 23.55 | 26.70 | 15.93 | 9.31 | 5.79 |
+| | S_pMSE maximum (lower is better) | 54.86 | 58.36 | 41.82 | 42.96 | 53.32 |
 
 
 Column pairs whose S_pMSE increased most from baseline to fast:
@@ -49,24 +50,6 @@ Column pairs whose S_pMSE increased most from baseline to balanced:
 | Age of main perpetrator | Age difference | 30.480 | 33.934 | 3.454 |
 | Type of weapon used | Context of homicide | 7.605 | 10.564 | 2.960 |
 | Age of main perpetrator | Years prison sentence main perpetrator | 36.955 | 39.649 | 2.694 |
-
-
-
-
-Column pairs whose S_pMSE increased most from baseline to high_fidelity:
-
-| column1 | column2 | baseline | high_fidelity | difference |
-|---|---|---|---|---|
-| Age of victim | Age difference | 26.497 | 35.821 | 9.325 |
-| Gender of victim | Date of previous crime main perpetrator | 34.877 | 39.992 | 5.114 |
-| Victim-perpetrator relationship | Birthcity of main perpetrator | 32.397 | 37.458 | 5.061 |
-| Age of main perpetrator | Age difference | 30.480 | 34.912 | 4.432 |
-| Type of crimescene | Gender of main perpetrator | 13.086 | 17.378 | 4.292 |
-| Time of day | Date of previous crime main perpetrator | 24.619 | 28.144 | 3.524 |
-| Single vs multiple homicide victims | Single vs multiple homicide victims | 1.403 | 4.506 | 3.103 |
-| Type of weapon used | Victim-perpetrator relationship | 15.913 | 18.287 | 2.373 |
-| Single vs multiple homicide victims | Context of homicide | 0.781 | 2.873 | 2.093 |
-| Time of day | Age of victim | 14.831 | 16.868 | 2.037 |
 
 
 

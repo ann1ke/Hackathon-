@@ -1,4 +1,4 @@
-"""The balanced and high_fidelity modes (through the shared synthesise()), the calibrator, privacy signals."""
+"""The balanced and max_fidelity modes (through the shared synthesise()), the calibrator, privacy signals."""
 
 import numpy as np
 import pandas as pd
@@ -34,12 +34,12 @@ def rules():
 def test_modes_are_registered_in_the_shared_api():
     modes = available_modes()
     assert list(modes)[0] == "fast"                       # the default stays the first
-    assert list(modes)[:4] == ["fast", "balanced", "high_fidelity", "max_fidelity"]
+    assert list(modes) == ["fast", "balanced", "max_fidelity"]
     assert set(MODES) == set(modes) - {"fast"}
-    assert modes["high_fidelity"].label == "High fidelity" and modes["balanced"].description
+    assert modes["max_fidelity"].label == "Max fidelity" and modes["balanced"].description
 
 
-@pytest.mark.parametrize("mode", ["fast", "balanced", "high_fidelity", "max_fidelity"])
+@pytest.mark.parametrize("mode", ["fast", "balanced", "max_fidelity"])
 def test_every_mode_follows_the_rules(data, rules, mode):
     syn, report = synthesise(data, rules, mode=mode, n=1000, seed=1)
     assert syn.shape == (1000, data.shape[1]) and list(syn.columns) == list(data.columns)
@@ -161,7 +161,7 @@ def test_enforcement_counts_cover_every_engine_and_replacement_batches(data, rul
 
     wide = data.assign(**{f"noise{i}": np.random.default_rng(i).normal(size=len(data)) for i in range(3)})
     _, mixed = synthesise(wide, rules, mode="max_fidelity", n=300, seed=5)
-    _, single = synthesise(wide, rules, mode="high_fidelity", n=300, seed=5)
+    _, single = synthesise(wide, rules, mode="balanced", n=300, seed=5)
     assert mixed["details"]["engines"] == 2 and single["details"]["engines"] == 1
     assert mixed["details"]["pool_rows"] == 300 * MODES["max_fidelity"].oversample
     assert mixed["replacement"] == {"batches": 0, "rows_generated": 0, "enforcement": []}

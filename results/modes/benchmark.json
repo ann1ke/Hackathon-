@@ -52,23 +52,6 @@
    "peak memory MB": "887"
   },
   {
-   "method": "high_fidelity",
-   "S_pMSE mean, seed 2834727": "15.79",
-   "S_pMSE mean, 5 seeds": "15.77 ± 0.12",
-   "median": "12.98 ± 0.56",
-   "max": "44.51 ± 4.38",
-   "rows with a violation (all seeds)": "0",
-   "rulecheck --strict": "pass",
-   "exact copies per run": "0.0 ± 0.0",
-   "copies removed per run": "0.0 ± 0.0",
-   "near-copies per 50,000": "0.0 ± 0.0",
-   "near-copies removed per run": "0.0 ± 0.0",
-   "DCR 5th pct": "0.1176 ± 0.0008",
-   "DCR median": "0.2128 ± 0.0004",
-   "seconds": "30.6",
-   "peak memory MB": "1370"
-  },
-  {
    "method": "max_fidelity",
    "S_pMSE mean, seed 2834727": "12.37",
    "S_pMSE mean, 5 seeds": "12.57 ± 0.14",
@@ -138,17 +121,6 @@
    "closer to train than holdout": "68.1%"
   },
   {
-   "method": "high_fidelity",
-   "S_pMSE vs train half": "36.03 ± 0.61",
-   "S_pMSE vs holdout half": "185.1 ± 12.1",
-   "rows with a violation": "0",
-   "exact copies train / holdout": "0.0 / 0.0",
-   "near-copies train / holdout": "0.0 / 0.0",
-   "DCR 5th pct train / holdout": "0.1260 / 0.1619",
-   "DCR median train / holdout": "0.2244 / 0.2478",
-   "closer to train than holdout": "68.0%"
-  },
-  {
    "method": "max_fidelity",
    "S_pMSE vs train half": "30.05 ± 0.37",
    "S_pMSE vs holdout half": "177.3 ± 11.5",
@@ -215,17 +187,6 @@
    "DCR 5th pct train / holdout": "0.1255 / 0.1621",
    "DCR median train / holdout": "0.2253 / 0.2485",
    "closer to train than holdout": "67.8%"
-  },
-  {
-   "method": "high_fidelity",
-   "S_pMSE vs train half": "36.40 ± 0.41",
-   "S_pMSE vs holdout half": "188.0 ± 8.5",
-   "rows with a violation": "0",
-   "exact copies train / holdout": "0.0 / 0.0",
-   "near-copies train / holdout": "0.0 / 0.0",
-   "DCR 5th pct train / holdout": "0.1264 / 0.1616",
-   "DCR median train / holdout": "0.2253 / 0.2486",
-   "closer to train than holdout": "67.6%"
   },
   {
    "method": "max_fidelity",
