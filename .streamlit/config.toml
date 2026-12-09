@@ -6,3 +6,25 @@ maxUploadSize = 200
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# One fixed light theme with a single warm orange accent (white text on it meets WCAG AA).
+[theme]
+base = "light"
+primaryColor = "#BF5313"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F7F4F1"
+textColor = "#1F2933"
+borderColor = "#E6E0DA"
+linkColor = "#9A4210"
+font = "sans-serif"
+baseFontSize = 16
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+metricValueFontSize = "2.6rem"
+metricValueFontWeight = 600
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+showWidgetBorder = true
+codeBackgroundColor = "#FAF8F6"
