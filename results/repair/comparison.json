@@ -1,0 +1,340 @@
+{
+ "settings": {
+  "n": 50000,
+  "seed": 2834727,
+  "holdout_split": 1901,
+  "rules": "rules.toml"
+ },
+ "versions": {
+  "python": "3.13.18",
+  "synthpop-py": "1.0.0",
+  "pandas": "3.1.1",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.5"
+ },
+ "results": {
+  "baseline": {
+   "rows_with_violation": 35935,
+   "violations": {
+    "1": 294,
+    "2": 35556,
+    "3.1": 260,
+    "3.2": 349,
+    "4": 0,
+    "5": 105,
+    "6.1": 0,
+    "6.2": 0,
+    "6.3": 16,
+    "6.4": 203
+   },
+   "spmse": {
+    "pairs": 253,
+    "mean": 22.41,
+    "median": 23.382,
+    "p90": 37.465,
+    "max": 58.558
+   }
+  },
+  "repair": {
+   "rows_with_violation": 0,
+   "violations": {
+    "1": 0,
+    "2": 0,
+    "3.1": 0,
+    "3.2": 0,
+    "4": 0,
+    "5": 0,
+    "6.1": 0,
+    "6.2": 0,
+    "6.3": 0,
+    "6.4": 0
+   },
+   "spmse": {
+    "pairs": 253,
+    "mean": 25.343,
+    "median": 26.032,
+    "p90": 42.573,
+    "max": 97.281
+   }
+  },
+  "discard": {
+   "rows_with_violation": 0,
+   "violations": {
+    "1": 0,
+    "2": 0,
+    "3.1": 0,
+    "3.2": 0,
+    "4": 0,
+    "5": 0,
+    "6.1": 0,
+    "6.2": 0,
+    "6.3": 0,
+    "6.4": 0
+   },
+   "spmse": {
+    "pairs": 253,
+    "mean": 118.12,
+    "median": 50.945,
+    "p90": 265.767,
+    "max": 1764.829
+   }
+  },
+  "fast": {
+   "rows_with_violation": 0,
+   "violations": {
+    "1": 0,
+    "2": 0,
+    "3.1": 0,
+    "3.2": 0,
+    "4": 0,
+    "5": 0,
+    "6.1": 0,
+    "6.2": 0,
+    "6.3": 0,
+    "6.4": 0
+   },
+   "spmse": {
+    "pairs": 253,
+    "mean": 24.336,
+    "median": 26.907,
+    "p90": 39.151,
+    "max": 60.819
+   }
+  },
+  "max_fidelity": {
+   "rows_with_violation": 0,
+   "violations": {
+    "1": 0,
+    "2": 0,
+    "3.1": 0,
+    "3.2": 0,
+    "4": 0,
+    "5": 0,
+    "6.1": 0,
+    "6.2": 0,
+    "6.3": 0,
+    "6.4": 0
+   },
+   "spmse": {
+    "pairs": 253,
+    "mean": 12.354,
+    "median": 9.231,
+    "p90": 30.908,
+    "max": 36.497
+   }
+  }
+ },
+ "holdout_spmse_mean": {
+  "baseline": 169.19,
+  "repair": 165.84,
+  "discard": 312.48,
+  "fast": 173.12
+ },
+ "details": {
+  "baseline": {
+   "seconds": 7.9
+  },
+  "repair": {
+   "derived": {
+    "Age difference": 35556
+   },
+   "columns": {
+    "Birthcity of main perpetrator": {
+     "rules": [
+      "1"
+     ],
+     "overwritten": 294,
+     "infeasible": 0
+    },
+    "Age of main perpetrator": {
+     "rules": [
+      "2"
+     ],
+     "overwritten": 0,
+     "infeasible": 0
+    },
+    "Date of previous crime main perpetrator": {
+     "rules": [
+      "3.1"
+     ],
+     "overwritten": 260,
+     "infeasible": 0
+    },
+    "Date of release from current crime main perpetrator": {
+     "rules": [
+      "3.2"
+     ],
+     "overwritten": 349,
+     "infeasible": 0
+    },
+    "Years prison sentence main perpetrator": {
+     "rules": [
+      "4a",
+      "4b",
+      "5"
+     ],
+     "overwritten": 105,
+     "infeasible": 0
+    },
+    "Main evidence type": {
+     "rules": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4"
+     ],
+     "overwritten": 208,
+     "infeasible": 0
+    }
+   },
+   "passes": 2,
+   "rows_changed": 35935,
+   "values_changed_per_column": {
+    "Age difference": 35556,
+    "Main evidence type": 208,
+    "Birthcity of main perpetrator": 294,
+    "Date of previous crime main perpetrator": 260,
+    "Date of release from current crime main perpetrator": 349,
+    "Years prison sentence main perpetrator": 105
+   },
+   "seconds": 8.1
+  },
+  "discard": {
+   "rows_generated": 200000,
+   "share_discarded": 0.7194,
+   "seconds": 29.8
+  },
+  "fast": {
+   "fallback_rows": 87,
+   "exact_copies_removed": 1,
+   "seconds": 14.0
+  },
+  "max_fidelity": {
+   "fallback_rows": 663,
+   "exact_copies_removed": 0,
+   "seconds": 144.3
+  }
+ },
+ "tvd": {
+  "baseline": {
+   "Urban vs rural": 0.0017,
+   "Time of day": 0.0034,
+   "Single vs multiple homicide victims": 0.0016,
+   "Single vs multiple homicide perpetrators": 0.0012,
+   "Type of crimescene": 0.0057,
+   "Type of weapon used": 0.0033,
+   "Context of homicide": 0.0067,
+   "Victim-perpetrator relationship": 0.0106,
+   "Solved vs unsolved homicide": 0.0027,
+   "Gender of victim": 0.0121,
+   "Gender of main perpetrator": 0.0063,
+   "Age of victim": 0.0161,
+   "Age of main perpetrator": 0.0176,
+   "Age difference": 0.0373,
+   "Main evidence type": 0.0121,
+   "Birthcountry of victim": 0.0076,
+   "Birthcity of main perpetrator": 0.0177,
+   "Birthcountry of main perpetrator": 0.0027,
+   "Date of current crime": 0.0202,
+   "Date of previous crime main perpetrator": 0.0222,
+   "Date of release from current crime main perpetrator": 0.0315,
+   "Years prison sentence main perpetrator": 0.033
+  },
+  "repair": {
+   "Urban vs rural": 0.0017,
+   "Time of day": 0.0034,
+   "Single vs multiple homicide victims": 0.0016,
+   "Single vs multiple homicide perpetrators": 0.0012,
+   "Type of crimescene": 0.0057,
+   "Type of weapon used": 0.0033,
+   "Context of homicide": 0.0067,
+   "Victim-perpetrator relationship": 0.0106,
+   "Solved vs unsolved homicide": 0.0027,
+   "Gender of victim": 0.0121,
+   "Gender of main perpetrator": 0.0063,
+   "Age of victim": 0.0161,
+   "Age of main perpetrator": 0.0176,
+   "Age difference": 0.0604,
+   "Main evidence type": 0.0136,
+   "Birthcountry of victim": 0.0076,
+   "Birthcity of main perpetrator": 0.0194,
+   "Birthcountry of main perpetrator": 0.0027,
+   "Date of current crime": 0.0202,
+   "Date of previous crime main perpetrator": 0.024,
+   "Date of release from current crime main perpetrator": 0.0333,
+   "Years prison sentence main perpetrator": 0.0333
+  },
+  "discard": {
+   "Urban vs rural": 0.0052,
+   "Time of day": 0.0184,
+   "Single vs multiple homicide victims": 0.0041,
+   "Single vs multiple homicide perpetrators": 0.0244,
+   "Type of crimescene": 0.0162,
+   "Type of weapon used": 0.0303,
+   "Context of homicide": 0.0414,
+   "Victim-perpetrator relationship": 0.0519,
+   "Solved vs unsolved homicide": 0.0386,
+   "Gender of victim": 0.0158,
+   "Gender of main perpetrator": 0.0568,
+   "Age of victim": 0.1159,
+   "Age of main perpetrator": 0.3252,
+   "Age difference": 0.4206,
+   "Main evidence type": 0.0581,
+   "Birthcountry of victim": 0.0142,
+   "Birthcity of main perpetrator": 0.0535,
+   "Birthcountry of main perpetrator": 0.0336,
+   "Date of current crime": 0.0438,
+   "Date of previous crime main perpetrator": 0.0585,
+   "Date of release from current crime main perpetrator": 0.0664,
+   "Years prison sentence main perpetrator": 0.0627
+  },
+  "fast": {
+   "Urban vs rural": 0.0017,
+   "Time of day": 0.0034,
+   "Single vs multiple homicide victims": 0.0016,
+   "Single vs multiple homicide perpetrators": 0.0012,
+   "Type of crimescene": 0.0057,
+   "Type of weapon used": 0.0033,
+   "Context of homicide": 0.0067,
+   "Victim-perpetrator relationship": 0.0105,
+   "Solved vs unsolved homicide": 0.0027,
+   "Gender of victim": 0.0121,
+   "Gender of main perpetrator": 0.0063,
+   "Age of victim": 0.0161,
+   "Age of main perpetrator": 0.0176,
+   "Age difference": 0.0604,
+   "Main evidence type": 0.022,
+   "Birthcountry of victim": 0.0164,
+   "Birthcity of main perpetrator": 0.0219,
+   "Birthcountry of main perpetrator": 0.0117,
+   "Date of current crime": 0.0184,
+   "Date of previous crime main perpetrator": 0.0252,
+   "Date of release from current crime main perpetrator": 0.0287,
+   "Years prison sentence main perpetrator": 0.0314
+  },
+  "max_fidelity": {
+   "Urban vs rural": 0.001,
+   "Time of day": 0.0078,
+   "Single vs multiple homicide victims": 0.0011,
+   "Single vs multiple homicide perpetrators": 0.002,
+   "Type of crimescene": 0.0093,
+   "Type of weapon used": 0.0073,
+   "Context of homicide": 0.0103,
+   "Victim-perpetrator relationship": 0.0114,
+   "Solved vs unsolved homicide": 0.0002,
+   "Gender of victim": 0.0013,
+   "Gender of main perpetrator": 0.0031,
+   "Age of victim": 0.0143,
+   "Age of main perpetrator": 0.0097,
+   "Age difference": 0.0113,
+   "Main evidence type": 0.0053,
+   "Birthcountry of victim": 0.0081,
+   "Birthcity of main perpetrator": 0.0055,
+   "Birthcountry of main perpetrator": 0.0073,
+   "Date of current crime": 0.0123,
+   "Date of previous crime main perpetrator": 0.0085,
+   "Date of release from current crime main perpetrator": 0.0083,
+   "Years prison sentence main perpetrator": 0.0081
+  }
+ }
+}
