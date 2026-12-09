@@ -138,7 +138,7 @@ suggestion; it then goes through approval like any rule.
 | Rows to an external model | Never. The model gets a `DatasetCard`: column names, types, missing share, labels that occur ≥ `min_cell` (10) times. Numeric values and free-text values are not disclosed. |
 | Small counts | Counts from tools pass `suppress()`: 1..9 become `"<10"`. People see exact counts. |
 | Probing for rare values | A label check gives the *same* message whether a value is rare or absent; the exact finding goes to people only. Tool calls per turn are budgeted (`max_tool_calls`). |
-| Defence in depth | `OutboundGuard` scans every outgoing request for values of the data that are not disclosed (rare labels, free text) and blocks it. Text the user wrote and lookup tables are allowed. A test plants a canary value and checks it never leaves. |
+| Defence in depth | `OutboundGuard` scans every outgoing request for values of the data that are not disclosed (rare labels, free text; with label sharing off, every label) and blocks it. Text the user wrote and lookup tables are allowed. Two things are not a disclosure and are scoped to where they occur: text that ships with the app (prompts, tool schemas; marked `Fixed` in the code, by origin and never by content) is not scanned, and a hidden label that is a word of a column name may be sent as part of that name. Tool results and validation messages are produced from the data: an undisclosed value in them is replaced by `[redacted]` before the result is logged or sent, and the number of replacements is recorded in the audit log. Every string of a request is scanned on every turn, also inside JSON. |
 | Code execution | Rules are expressions in a whitelisted language; nothing the model writes is executed as code. |
 | API keys | Read from the environment at call time; never stored, logged, recorded or returned by `/health`. |
 | Auditability | Hash-chained log of every prompt (new messages + hash of the full conversation), response, tool call and result, review, version (with its validation report), question, answer, approval, rejection and export. `verify_chain` detects tampering. |
@@ -235,6 +235,11 @@ tuning, so that is where we used it.
 * Stress data (independent permutations) can only reveal differences between interpretations on values
   that occur in the data. Bounds that no value reaches (e.g. sentences above 10 years) cannot be told
   apart; such rules get a `never_fires` warning for the approver.
+* With label sharing off, the model does not know the labels. If it writes a label that happens to be a
+  hidden value of the data and that the user did not write themselves, its own message contains that
+  value and the next request is blocked. Name the labels in the requirement text, or turn sharing on.
+* A hidden label that is a word of a column name may be sent as part of that complete name only. A
+  separate occurrence of the label in the same text is blocked (requests) or redacted (tool results).
 * Small-cell suppression and the outbound guard reduce disclosure risk but are not a formal privacy
   guarantee; the guard matches literal strings (not paraphrases), and numeric values are protected by not
   being disclosed at all. Counts of large groups are disclosed by design.

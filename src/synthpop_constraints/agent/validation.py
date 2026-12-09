@@ -31,7 +31,7 @@ import pandas as pd
 from ..expressions import Expression, ExpressionError, _resolve_name
 from ..ordering import OrderingError, enforcement_column, plan_column_order
 from ..rules import Constraint, Derivation, RuleSet
-from .privacy import DatasetCard, PrivacyPolicy, suppress
+from .privacy import DatasetCard, Fixed, PrivacyPolicy, fixed_fields, suppress
 from .schemas import DerivationDraft, Issue, Option, RuleDraft, ValidationReport
 
 
@@ -388,9 +388,11 @@ class Validator:
     # --- the model's view ------------------------------------------------------------------------
     def for_model(self, report: ValidationReport) -> dict[str, Any]:
         """The privacy-safe view of a report: no details, small counts suppressed."""
+        # field names, severities and codes are written in this file: fixed text. Subjects and messages can
+        # carry content from the data or the model and are scanned (and redacted) like any other text.
         out: dict[str, Any] = {"subject": report.subject, "ok": report.ok,
-                               "issues": [{"severity": i.severity, "code": i.code, "message": i.message}
-                                          for i in report.issues]}
+                               "issues": [fixed_fields({"severity": Fixed(i.severity), "code": Fixed(i.code),
+                                                        "message": i.message}) for i in report.issues]}
         if report.acts_at:
             out["enforced_at_column"] = report.acts_at
         if report.applies_in_original is not None:
@@ -403,4 +405,4 @@ class Validator:
             out["when_column_is_empty"] = report.empty_handling
         if report.repairable_at_target is not None:
             out["share_repairable_at_enforced_column"] = report.repairable_at_target
-        return out
+        return fixed_fields(out)

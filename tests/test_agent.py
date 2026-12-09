@@ -463,3 +463,170 @@ def test_an_answered_empty_value_question_settles_later_turns(pupils):
     turn = agent.answer(s, [Answer(question_id="qe", text="An empty end date is fine.")], by="owner")
     assert turn.accepted and turn.rejected_submissions == 0
     assert s.requirement_status("R2") == "awaiting_approval"
+
+
+# --- the outbound guard: fixed app text, schema names, and dynamic content on later turns --------------
+
+def _hidden_labels_frame(label: str, column: str = "Kind", n: int = 60) -> pd.DataFrame:
+    """A table with a text column whose labels are hidden (sharing off) and include ``label``."""
+    rng = np.random.default_rng(3)
+    return pd.DataFrame({column: rng.choice([label, "other-label"], n), "Amount": rng.integers(0, 9, n)})
+
+
+def test_fixed_app_text_may_contain_a_word_that_is_also_a_hidden_label():
+    from synthpop_constraints.agent.agent import TOOLS
+    from synthpop_constraints.agent.privacy import dumps, fixed_fields
+    from synthpop_constraints.agent.prompts import SYSTEM, drafting_request
+
+    label = "requirement"                      # a hidden label that is also an ordinary word of the prompts
+    assert label in SYSTEM and label in json.dumps(TOOLS)
+    data = _hidden_labels_frame(label)
+    session = RuleSession(data, policy=PrivacyPolicy(max_categories=0))     # sharing off: labels are hidden
+    assert label not in json.dumps(session.card.as_dict()) and session.guard.n_sensitive == 2
+    request = drafting_request(session.card.as_dict(), [{"id": "r", "text": "Amount is positive"}], {}, {}, [])
+    fixed = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": request}]
+    session.guard.check({"messages": fixed, "tools": TOOLS, "response_format": None})   # fixed text passes
+
+    # the same text is blocked when it comes from anywhere that can carry dataset values ...
+    for leak in (f"the column holds {label}",                                           # a later user turn
+                 dumps(fixed_fields({"error": f"{label!r} is not allowed here"})),      # a tool result
+                 drafting_request({"columns": [{"name": "Kind", "values": [label]}]}, [], {}, {}, [])):   # the card
+        with pytest.raises(PrivacyViolation) as exc:
+            session.guard.check({"messages": [*fixed, {"role": "tool", "content": leak}], "tools": TOOLS})
+        assert label not in str(exc.value) and "messages[2].content" in str(exc.value)
+    # ... and the exemption follows where the text comes from, not what it says
+    with pytest.raises(PrivacyViolation):
+        session.guard.check({"messages": [{"role": "system", "content": SYSTEM + " "}]})
+    with pytest.raises(PrivacyViolation):
+        session.guard.check({"messages": [{"role": "system", "content": json.loads(json.dumps(SYSTEM))}]})
+    cleaned, n = session.guard.redact({"error": f"{label!r} is not a value", "instructions": SYSTEM})
+    assert n == 1 and label not in cleaned["error"] and "[redacted]" in cleaned["error"]
+    assert cleaned["instructions"] == SYSTEM                                           # fixed text is left alone
+
+
+def test_a_hidden_label_inside_a_column_name_is_allowed_only_there():
+    """Column names are permitted schema metadata. A label that is a word of a column name may be sent
+    as part of that name, and nowhere else."""
+    from synthpop_constraints.agent.prompts import drafting_request
+
+    data = _hidden_labels_frame("rural", column="Urban vs rural").assign(Place=lambda d: d["Urban vs rural"])
+    session = RuleSession(data, policy=PrivacyPolicy(max_categories=0))
+    card = session.card.as_dict()
+    assert "rural" not in json.dumps([c for c in card["columns"] if c["name"] == "Place"])
+    session.guard.check({"messages": [{"role": "user", "content": drafting_request(card, [], {}, {}, [])}]})
+    session.guard.check("the rule acts at column 'Urban vs rural'")
+    for leak in ("'rural' is a value of 'Urban vs rural'", "Place is rural", "rural vs Urban", "RURAL"):
+        with pytest.raises(PrivacyViolation):
+            session.guard.check({"messages": [{"role": "tool", "content": leak}]})
+    with pytest.raises(PrivacyViolation):   # a longer value is not sheltered by a name inside it
+        RuleSession(data.assign(Place="Urban vs rural area"), policy=PrivacyPolicy(max_categories=0)).guard.check(
+            "Urban vs rural area")
+
+
+def test_a_value_in_json_cannot_hide_behind_escaping():
+    data = _hidden_labels_frame('say "cheese" now')
+    session = RuleSession(data, policy=PrivacyPolicy(max_categories=0))
+    hidden = json.dumps({"error": 'say "cheese" now'})          # the quotes are escaped inside the JSON string
+    assert 'say "cheese" now' not in hidden
+    with pytest.raises(PrivacyViolation):
+        session.guard.check({"messages": [{"role": "tool", "content": hidden}]})
+
+
+def test_a_secret_in_a_validation_error_on_a_later_turn_never_reaches_the_client_or_the_logs(pupils, monkeypatch):
+    """A validator that (wrongly) echoed a data value: the value is removed at its source."""
+    session = RuleSession(pupils, policy=PrivacyPolicy(max_categories=0))
+    session.add_requirements([("order", "The end is not before the start.")])
+    rule = {"id": "order", "requirement": "order", "description": "end after start",
+            "when": "notna(End)", "then": "End >= Start", "target": "End"}
+    original = session.validator.for_model
+    calls = {"n": 0}
+
+    def leaky(report):
+        out = dict(original(report))
+        calls["n"] += 1
+        if calls["n"] >= 2:                                  # only from the second check on: a later turn
+            out["issues"] = [*out.get("issues", []), {"severity": "warning", "code": "note",
+                                                      "message": f"example value: {CANARY} (row 7)"}]
+        return out
+
+    monkeypatch.setattr(session.validator, "for_model", leaky)
+    step = {"n": 0}
+
+    def model(messages, tools, response_format):
+        step["n"] += 1
+        if step["n"] <= 3:
+            return ChatResponse(None, [ToolCall(id=f"c{step['n']}", name="validate_rule", arguments=json.dumps(
+                {k: rule[k] for k in ("id", "requirement", "description", "when", "then", "target")}))])
+        return ChatResponse(None, [ToolCall(id="done", name="submit_rules", arguments=json.dumps({"rules": [rule]}))])
+
+    client = ScriptedClient(model)
+    turn = RuleAgent(client, review=False, always_ask_empty=False).draft(session)
+    assert turn.accepted and calls["n"] >= 3 and len(client.requests) == 4      # the flow went on after the leak
+    everything = json.dumps([client.requests, session.messages, session.audit.events], default=str)
+    assert CANARY not in everything                                             # client, history and audit log
+    assert "example value: [redacted] (row 7)" in json.dumps(client.requests)
+    redactions = [e for e in session.audit.events if e["payload"].get("values_redacted")]
+    assert redactions                                                           # counted, without the value
+
+    # a value that enters the history some other way is blocked before the next request, and not echoed
+    session.messages.append({"role": "user", "content": f"note from a tool: {CANARY}"})
+    session.add_requirements([("positive", "Year is positive.")])
+    before = len(client.requests)
+    with pytest.raises(PrivacyViolation) as exc:
+        RuleAgent(client, review=False, always_ask_empty=False).draft(session)
+    assert len(client.requests) == before and CANARY not in str(exc.value)
+    assert CANARY not in json.dumps(session.audit.events, default=str)
+
+
+def test_a_column_name_passes_but_a_separate_hidden_value_next_to_it_does_not():
+    """The documented edge case: a permitted column name contains a hidden label. The name may be sent;
+    a hidden value in the surrounding dynamic text is blocked in a request and redacted in a tool result."""
+    from synthpop_constraints.agent.privacy import dumps, fixed_fields
+
+    name = "Urban vs rural"
+    data = _hidden_labels_frame("rural", column=name).assign(Place=lambda d: np.where(d.index % 2, "harbour", "rural"))
+    session = RuleSession(data, policy=PrivacyPolicy(max_categories=0))
+    guard = session.guard
+
+    for fine in (f"enforced at column {name!r}", f"{name}: missing 2%", f'{{"name": "{name}", "kind": "text"}}',
+                 f"{name} and {name.upper()}"):
+        guard.check({"messages": [{"role": "tool", "content": fine}]})
+        assert guard.redact(fine) == (fine, 0)
+
+    leaks = {
+        f"{name!r} holds the value rural": 1,                 # the same label, separately
+        f"rural is a value of {name!r}": 1,
+        f"{name}: harbour": 1,                                # another hidden value next to the name
+        f"{name}ity": 1,                                      # the name running on is not the name
+        f"x{name}": 1,
+        f"{name} / rural / harbour / {name}": 2,
+    }
+    for leak, hidden in leaks.items():
+        for content in (leak, dumps(fixed_fields({"error": leak})), json.dumps({"issues": [{"message": leak}]})):
+            with pytest.raises(PrivacyViolation) as exc:
+                guard.check({"messages": [{"role": "user", "content": "ok"}, {"role": "tool", "content": content}]})
+            assert "rural" not in str(exc.value) and "harbour" not in str(exc.value)
+        cleaned, n = guard.redact({"error": leak})
+        assert n == hidden, leak
+        rest = cleaned["error"].replace(name, "").replace(name.upper(), "").casefold()
+        assert "rural" not in rest and "harbour" not in rest   # only the permitted name is left
+        guard.check({"messages": [{"role": "tool", "content": dumps(fixed_fields(cleaned))}]})   # now it may go
+
+    # in the agent loop: a tool result that names the column and leaks a value is redacted before it is logged or sent
+    session.add_requirements([("r", "Amount is not negative.")])
+    monkey = session.validator.for_model
+    session.validator.for_model = lambda report: {**monkey(report), "note": f"{name!r} is mostly harbour"}
+    rule = {"id": "r", "requirement": "r", "description": "not negative", "when": None, "then": "Amount >= 0",
+            "target": "Amount"}
+    step = {"n": 0}
+
+    def model(messages, tools, response_format):
+        step["n"] += 1
+        tool = "validate_rule" if step["n"] == 1 else "submit_rules"
+        return ChatResponse(None, [ToolCall(id=f"c{step['n']}", name=tool,
+                                            arguments=json.dumps(rule if step["n"] == 1 else {"rules": [rule]}))])
+
+    client = ScriptedClient(model)
+    assert RuleAgent(client, review=False, always_ask_empty=False).draft(session).accepted
+    everything = json.dumps([client.requests, session.audit.events], default=str)
+    assert "harbour" not in everything and f"'{name}' is mostly [redacted]" in everything

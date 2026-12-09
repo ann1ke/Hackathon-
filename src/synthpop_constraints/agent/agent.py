@@ -30,11 +30,14 @@ from pydantic import BaseModel, ValidationError
 from ..suggest import suggest_rules
 from .audit import canonical_hash
 from .llm import ChatClient, ChatResponse
-from .privacy import suppress
+from .privacy import Fixed, dumps, fixed_fields, mark_fixed, suppress
 from .prompts import (
+    NUDGE,
     PROMPT_VERSION,
+    REVIEW_INSTRUCTIONS,
     SUGGEST_SYSTEM,
     SYSTEM,
+    TOOL_BUDGET,
     answers_message,
     drafting_request,
     revision_message,
@@ -76,7 +79,8 @@ def _tool(name: str, description: str, parameters: dict[str, Any]) -> dict[str, 
     return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
 
 
-TOOLS = [
+# The tool schemas ship with the app: fixed text, the same for every dataset (see privacy.Fixed).
+TOOLS = mark_fixed([
     _tool("describe_column", "The privacy-filtered description of one column (type, missing share, labels).",
           {"type": "object", "properties": {"column": {"type": "string"}}, "required": ["column"]}),
     _tool("validate_rule", "Deterministically check one draft rule: syntax, columns, labels, whether the "
@@ -85,7 +89,7 @@ TOOLS = [
           "the column in the original data, and its missing values?", _schema(DerivationDraft)),
     _tool("submit_rules", "Submit the final drafts for the requirements of this turn. They are validated again; "
           "on errors you get them back. Call once at the end.", _schema(Submission)),
-]
+])
 
 
 @dataclass
@@ -194,13 +198,13 @@ class RuleAgent:
                     result.errors.append("the model stopped without submitting")
                     break
                 nudges += 1
-                session.messages.append({"role": "user", "content": "Call submit_rules with your drafts now."})
+                session.messages.append({"role": "user", "content": NUDGE})
                 continue
             accepted = False
             for tc in response.tool_calls:
                 result.tool_calls += 1
                 if result.tool_calls > session.policy.max_tool_calls and tc.name != "submit_rules":
-                    out: dict[str, Any] = {"error": "tool budget exhausted: call submit_rules now"}
+                    out: dict[str, Any] = fixed_fields({"error": TOOL_BUDGET})
                 else:
                     out, submission = self._dispatch(session, tc.name, tc.arguments, expected, call_id, result)
                     if submission is not None:
@@ -209,10 +213,12 @@ class RuleAgent:
                         accepted = True
                     elif tc.name == "submit_rules" and "review" not in out:
                         result.rejected_submissions += 1
+                # A tool result is produced from the data: an undisclosed value is removed here, at its
+                # source, before the result is logged or sent. The guard still checks the whole request.
+                out, redacted = session.guard.redact(out)
                 session.audit.record("tool_call", "system", llm_call=call_id, tool=tc.name,
-                                     arguments=tc.arguments, result=out)
-                session.messages.append({"role": "tool", "tool_call_id": tc.id,
-                                         "content": json.dumps(out, ensure_ascii=False)})
+                                     arguments=tc.arguments, result=out, values_redacted=redacted)
+                session.messages.append({"role": "tool", "tool_call_id": tc.id, "content": dumps(out)})
             if accepted:
                 result.accepted = True
                 break
@@ -243,15 +249,15 @@ class RuleAgent:
         try:
             args = json.loads(arguments or "{}")
         except json.JSONDecodeError as exc:
-            return {"error": f"arguments are not valid JSON: {exc.msg}"}, None
+            return fixed_fields({"error": f"arguments are not valid JSON: {exc.msg}"}), None
         v = session.validator
         try:
             if name == "describe_column":
                 col = session.aliases.get(args.get("column", ""), args.get("column", ""))
                 if col not in session.card.names:
-                    return {"error": f"unknown column {args.get('column')!r}",
-                            "columns": list(session.card.names)}, None
-                return session.card.column(col).as_dict(), None
+                    return fixed_fields({"error": f"unknown column {args.get('column')!r}",
+                                         "columns": list(session.card.names)}), None
+                return fixed_fields(session.card.column(col).as_dict()), None
             if name == "validate_rule":
                 return v.for_model(v.validate_rule(RuleDraft.model_validate(args))), None
             if name == "validate_derivation":
@@ -260,28 +266,22 @@ class RuleAgent:
                 sub = Submission.model_validate(args)
                 errors = self._check_submission(session, sub, expected)
                 if errors:
-                    return {"accepted": False, "errors": errors}, sub
+                    return fixed_fields({"accepted": False, "errors": errors}), sub
                 if result.review:
                     result.review = False
                     items = self._review_items(session, sub)
                     if items:
                         result.review_items = items
                         session.audit.record("review", "system", llm_call=call_id, items=items)
-                        return {"accepted": False, "review": items, "instructions": (
-                            "No errors. Before acceptance, settle these points once. They are facts about your "
-                            "drafts, not mistakes. For each: keep the draft only if the requirement text states "
-                            "the answer explicitly (e.g. it says what an empty value means, or names the cases the "
-                            "rule applies to). Otherwise ask the data owner: an assumption is not a decision, "
-                            "nobody confirms it. Combine the points of one requirement into one question, with "
-                            "your draft as one option. Then call submit_rules again with the complete "
-                            "submission.")}, sub
+                        return fixed_fields({"accepted": False, "review": items,
+                                             "instructions": REVIEW_INSTRUCTIONS}), sub
                 self._apply(session, sub, expected, call_id, result)
-                return {"accepted": True, "rules": [r.id for r in sub.rules],
-                        "questions": [q.id for q in sub.questions]}, sub
+                return fixed_fields({"accepted": True, "rules": [r.id for r in sub.rules],
+                                     "questions": [q.id for q in sub.questions]}), sub
         except ValidationError as exc:
-            return {"error": "arguments do not match the schema",
-                    "details": [f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()][:10]}, None
-        return {"error": f"unknown tool {name!r}"}, None
+            return fixed_fields({"error": Fixed("arguments do not match the schema"), "details": [
+                f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()][:10]}), None
+        return fixed_fields({"error": f"unknown tool {name!r}"}), None
 
     def _check_submission(self, session: RuleSession, sub: Submission, expected: list[str]) -> list[str]:
         v = session.validator
@@ -496,8 +496,8 @@ def suggest(session: RuleSession, agent: RuleAgent | None = None, min_support: i
         existing = [RuleAgent._rule_view(v) for v in session.current_versions()]
         messages = [{"role": "system", "content": SUGGEST_SYSTEM},
                     {"role": "user", "content": suggestion_request(session.card.as_dict(), existing, model_view)}]
-        fmt = {"type": "json_schema", "json_schema": {"name": "suggestion_analysis",
-                                                      "schema": _schema(SuggestionAnalysis)}}
+        fmt = mark_fixed({"type": "json_schema", "json_schema": {"name": "suggestion_analysis",
+                                                                 "schema": _schema(SuggestionAnalysis)}})
         analysis = None
         for _attempt in range(2):
             response, _ = agent._call(session, messages, None, 0, fmt)
