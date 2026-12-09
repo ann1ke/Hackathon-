@@ -1,12 +1,13 @@
-"""The synthesise() entry point, the pairwise calibrator and the privacy signals."""
+"""The balanced and high_fidelity modes (through the shared synthesise()), the calibrator, privacy signals."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from synthpop_constraints import RuleSet, constrained_synthesiser
+from synthpop_constraints.api import available_modes, synthesise
 from synthpop_constraints.calibration import PairwiseCalibrator
-from synthpop_constraints.modes import MODES, Profile, synthesise
+from synthpop_constraints.modes import MODES, Profile, run_profile
 from synthpop_constraints.privacy import closest_record_distance, exact_matches, privacy_summary
 
 
@@ -30,13 +31,22 @@ def rules():
     ]})
 
 
-@pytest.mark.parametrize("mode", list(MODES))
+def test_modes_are_registered_in_the_shared_api():
+    modes = available_modes()
+    assert list(modes)[0] == "fast"                       # the default stays the first
+    assert {"balanced", "high_fidelity"} <= set(modes) and set(MODES) == {"balanced", "high_fidelity"}
+    assert modes["high_fidelity"].label == "High fidelity" and modes["balanced"].description
+
+
+@pytest.mark.parametrize("mode", ["fast", "balanced", "high_fidelity"])
 def test_every_mode_follows_the_rules(data, rules, mode):
     syn, report = synthesise(data, rules, mode=mode, n=1000, seed=1)
     assert syn.shape == (1000, data.shape[1]) and list(syn.columns) == list(data.columns)
-    assert report["rows_with_violation"] == 0 and set(report["violations"].values()) == {0}
+    assert report["rows_with_violation"] == 0 and {v["violations"] for v in report["violations"]} == {0}
     assert not rules.violations(syn).any().any()
-    assert report["mode"] == mode and report["seconds"]["total"] > 0
+    assert report["mode"] == mode and report["quality"]["mean"] > 0
+    if mode != "fast":
+        assert report["details"]["selection"]["pool_rows"] == 1000 * MODES[mode].oversample
 
 
 def test_fast_is_the_plain_engine(data, rules):
@@ -53,19 +63,13 @@ def test_same_seed_same_data_and_default_n(data, rules):
 
 
 def test_selection_only_keeps_generated_rows_once(data, rules):
-    profile = Profile(oversample=3)
-    syn, report = synthesise(data, rules, mode=profile, n=600, seed=2)
+    syn, details = run_profile(data, rules, 600, 2, Profile(oversample=3))
     pool = constrained_synthesiser(rules, data, random_seed=2, on_infeasible="raise").fit(data).generate(1800)
     pool = pool[list(data.columns)]
     merged = syn.merge(pool.drop_duplicates(), how="left", indicator=True)
     assert (merged["_merge"] == "both").all()                       # nothing edited or invented
     assert syn.value_counts(dropna=False).max() <= pool.value_counts(dropna=False).max()
-    assert report["selection"]["pool_rows"] == 1800
-
-
-def test_unknown_mode(data, rules):
-    with pytest.raises(ValueError, match="mode must be one of"):
-        synthesise(data, rules, mode="best")
+    assert details["selection"]["pool_rows"] == 1800
 
 
 def test_calibrator_moves_tables_toward_the_reference():

@@ -55,6 +55,19 @@ def test_manual_rules_review_and_synthesis():
         d.label for d in at.get("download_button")}
 
 
+def test_mode_list_shows_registered_modes_and_high_fidelity_runs():
+    at = start()
+    button(at, "Check rules").click().run()
+    button(at, "Approve all").click().run()
+    mode = next(b for b in at.selectbox if b.label == "Mode")
+    assert list(mode.options) == ["Fast", "Balanced", "High fidelity"]
+    mode.set_value("high_fidelity").run()
+    at.number_input[0].set_value(1000).run()
+    button(at, "Generate").click().run()
+    assert not at.exception and not at.error
+    assert metrics(at)["Rows with a rule violation"] == "0"
+
+
 def test_invalid_rule_shows_status_and_reason():
     at = start()
     at.text_area[0].set_value('[[rules]]\nid = "x"\nthen = "no_such_column > 1"\n').run()

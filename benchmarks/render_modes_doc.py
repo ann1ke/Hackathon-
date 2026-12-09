@@ -1,4 +1,4 @@
-"""Fill docs/modes.template.md with the numbers of results/modes/runs.json -> docs/modes.md."""
+"""Fill docs/modes.template.md (-> docs/modes.md) and the README block with the numbers of runs.json."""
 
 from __future__ import annotations
 
@@ -80,7 +80,13 @@ def main() -> int:
     text = re.sub(r"@@([\w.]+)@@", lambda t: values[t.group(1)], template)
     header = "<!-- Rendered by benchmarks/render_modes_doc.py from docs/modes.template.md; edit the template. -->\n"
     (ROOT / "docs" / "modes.md").write_text(header + text, encoding="utf-8")
-    print(f"docs/modes.md written with {len(values)} values")
+    block = re.sub(r"@@([\w.]+)@@", lambda t: values[t.group(1)],
+                   (ROOT / "docs" / "readme_modes.template.md").read_text(encoding="utf-8"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    start, end = readme.index("<!-- modes:start"), readme.index("<!-- modes:end -->")
+    start = readme.index("\n", start) + 1
+    (ROOT / "README.md").write_text(readme[:start] + block + readme[end:], encoding="utf-8")
+    print(f"docs/modes.md and the README block written with {len(values)} values")
     return 0
 
 

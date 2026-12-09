@@ -5,14 +5,15 @@ regular synthpop-py ``Synthesiser`` whose rule-aware columns use
 :class:`ConstrainedMethod` and :class:`DerivedMethod`.
 """
 
+from .api import available_modes, register_mode, synthesise
 from .expressions import Expression, ExpressionError
 from .methods import ConstrainedMethod, DerivedMethod, InfeasibleRowsError, RuleWarning
-from .modes import synthesise
 from .ordering import OrderingError, plan_column_order
 from .rules import Constraint, Derivation, RuleSet
 from .synthesis import constrained_synthesiser, enforcement_report, synthesis_plan
 
 __all__ = [
+    "available_modes",
     "Constraint",
     "ConstrainedMethod",
     "Derivation",
@@ -26,6 +27,7 @@ __all__ = [
     "constrained_synthesiser",
     "enforcement_report",
     "plan_column_order",
+    "register_mode",
     "synthesise",
     "synthesis_plan",
 ]

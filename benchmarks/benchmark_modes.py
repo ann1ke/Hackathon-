@@ -49,7 +49,8 @@ def one(args) -> dict:
     from synthpop import Synthesiser
 
     from synthpop_constraints import RuleSet
-    from synthpop_constraints.modes import MODES, Profile, synthesise
+    from synthpop_constraints.api import synthesise
+    from synthpop_constraints.modes import Profile, run_profile
     from synthpop_constraints.privacy import privacy_summary
 
     warnings.simplefilter("ignore")
@@ -70,14 +71,14 @@ def one(args) -> dict:
         syn = Synthesiser(random_seed=args.seed).fit(train).generate(args.n)[list(orig.columns)]
     elif args.one == "copy":
         syn = train.sample(args.n, replace=True, random_state=args.seed).reset_index(drop=True)
-    else:
-        if custom is not None:
-            mode = Profile(**custom)
-        elif args.one == "calibrated_cart":   # the earlier 8.38 configuration (CART proposal calibration)
-            mode = Profile(oversample=1, proposals=8, proposal_passes=7)
-        else:
-            mode = MODES[args.one]
-        syn, report = synthesise(train, rules, mode=mode, n=args.n, seed=args.seed)
+    elif custom is not None or args.one == "calibrated_cart":
+        # experiments, and the earlier 8.38 configuration (CART proposal calibration): not registered modes
+        profile = Profile(**custom) if custom else Profile(oversample=1, proposals=8, proposal_passes=7)
+        syn, report = run_profile(train, rules, args.n, args.seed, profile)
+    else:   # a registered mode, through the one entry point the app uses
+        syn, full_report = synthesise(train, rules, mode=args.one, n=args.n, seed=args.seed)
+        report = full_report["details"]
+        t0 = time.perf_counter() - full_report["seconds"]   # the mode itself, without synthesise()'s evaluation
     seconds = time.perf_counter() - t0
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     peak_mb = peak / (1024 * 1024 if sys.platform == "darwin" else 1024)
@@ -94,8 +95,8 @@ def one(args) -> dict:
         out["holdout_spmse_mean"] = evaluate(holdout, syn, label="h")["spmse"]["mean"]
     out.update(privacy_summary(syn, train, holdout, sample=20_000))
     if report is not None:
-        out["engine_seconds"] = {k: round(v, 2) for k, v in report["seconds"].items()}
-        out["selection"] = report["selection"]
+        out["engine_seconds"] = report.get("seconds")
+        out["selection"] = report.get("selection")
         out["fallback_rows"] = sum(r["fixed_by_fallback"] for r in report["enforcement"])
     if args.split is None:   # the official command-line check on the written CSV
         with tempfile.TemporaryDirectory() as tmp:

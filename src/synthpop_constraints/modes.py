@@ -1,31 +1,30 @@
-"""One entry point with three quality/cost trade-offs: :func:`synthesise`.
+"""The ``balanced`` and ``high_fidelity`` modes of :func:`synthpop_constraints.api.synthesise`.
 
 Every mode generates rows with the rule engine (:func:`constrained_synthesiser`), so every
-row satisfies the rules by construction. The modes differ in what happens around it:
+row satisfies the rules by construction. ``fast`` (registered in :mod:`.api`) returns ``n`` rows of
+the engine. The modes here let the same engine generate a larger pool of valid rows, and
+:class:`~synthpop_constraints.calibration.PairwiseCalibrator` keeps ``n`` of them so that the
+one- and two-way tables follow the original data more closely. Rows are never edited.
 
-* ``fast``: the engine as it is; ``n`` rows from sequential CART with rules enforced.
-* ``balanced`` / ``high_fidelity``: the same engine generates a larger pool of valid rows and
-  :class:`~synthpop_constraints.calibration.PairwiseCalibrator` keeps ``n`` of them so that the
-  one- and two-way tables follow the original data more closely. Rows are never edited.
-
-See docs/modes.md for measurements, rejected alternatives and limitations.
+The modes are registered with :func:`synthpop_constraints.api.register_mode`; there is one entry
+point, ``synthesise``. See docs/modes.md for measurements, rejected alternatives and limitations.
 """
 
 from __future__ import annotations
 
 import time
 from dataclasses import asdict, dataclass, replace
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from .api import register_mode
 from .calibration import PairwiseCalibrator
 from .rules import RuleSet
 from .synthesis import constrained_synthesiser, enforcement_report, synthesis_plan
 
-__all__ = ["MODES", "Profile", "synthesise"]
+__all__ = ["MODES", "Profile", "run_profile"]
 
 
 @dataclass(frozen=True)
@@ -51,7 +50,6 @@ class Profile:
 
 
 MODES: dict[str, Profile] = {
-    "fast": Profile(oversample=1),
     "balanced": Profile(oversample=2, min_count=30, passes=10),
     "high_fidelity": Profile(oversample=4, min_count=30, passes=16),
 }
@@ -72,32 +70,16 @@ def _engine(data: pd.DataFrame, rules: RuleSet, seed: int | None, profile: Profi
                                    default_syn_method=CalibratedCart(**settings), special_syn_method=special)
 
 
-def synthesise(data: pd.DataFrame, rules: RuleSet | str | Path, mode: str | Profile = "fast",
-               n: int | None = None, seed: int | None = None) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Synthesise ``n`` rows that follow ``rules``.
+def run_profile(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None,
+                profile: Profile) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Generate ``n * oversample`` rule-valid rows and keep ``n`` (all of them if ``oversample`` is 1).
 
-    :param data: the original data.
-    :param rules: a :class:`RuleSet` or the path of a rule file (TOML/JSON).
-    :param mode: ``"fast"``, ``"balanced"`` or ``"high_fidelity"`` (or a :class:`Profile`).
-    :param n: number of synthetic rows; default: as many as ``data``.
-    :param seed: for reproducibility.
-    :return: the synthetic data (columns in the order of ``data``) and a report: timings,
-        violations per rule (always checked on the returned rows), what the engine did per
-        column, and what the selection step did.
+    :return: the synthetic rows (columns in the order of ``data``) and JSON-serialisable details:
+        the settings, timings, what the engine did per column and what the selection did.
     """
-    if isinstance(mode, Profile):
-        profile, name = mode, "custom"
-    elif mode in MODES:
-        profile, name = MODES[mode], mode
-    else:
-        raise ValueError(f"mode must be one of {sorted(MODES)}, got {mode!r}")
-    if not isinstance(rules, RuleSet):
-        rules = RuleSet.from_file(rules)
-    n = len(data) if n is None else int(n)
-    if n < 1 or profile.oversample < 1:
-        raise ValueError("n and oversample must be at least 1")
+    if profile.oversample < 1:
+        raise ValueError("oversample must be at least 1")
     columns = list(data.columns)
-
     t0 = time.perf_counter()
     engine = _engine(data, rules, seed, profile).fit(data)
     t1 = time.perf_counter()
@@ -105,28 +87,39 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | str | Path, mode: str | Prof
     t2 = time.perf_counter()
     selection: dict[str, Any] | None = None
     if profile.oversample > 1:
-        calibrator = PairwiseCalibrator(bins=profile.bins, passes=profile.passes,
-                                        min_count=profile.min_count,
+        calibrator = PairwiseCalibrator(bins=profile.bins, passes=profile.passes, min_count=profile.min_count,
                                         privacy_guard=profile.privacy_guard).fit(data)
         synthetic, selection = calibrator.select(pool, n, np.random.default_rng(seed))
     else:
         synthetic = pool.reset_index(drop=True)
     t3 = time.perf_counter()
-
-    check = rules.check(synthetic)
-    report = {
-        "mode": name,
+    plan = synthesis_plan(rules, columns)
+    return synthetic, {
         "profile": asdict(profile),
-        "n": n,
-        "seed": seed,
-        "seconds": {"fit": t1 - t0, "generate": t2 - t1, "select": t3 - t2, "total": t3 - t0},
-        "violations": {str(k): int(v) for k, v in zip(check["rule"], check["violations"], strict=True)},
-        "rows_with_violation": int(rules.violations(synthetic).any(axis=1).sum()),
+        "seconds": {"fit": round(t1 - t0, 2), "generate": round(t2 - t1, 2), "select": round(t3 - t2, 2)},
         "column_order": list(engine.column_order_),
+        "moved_columns": plan["moved_columns"],
+        "constraints_at": plan["constraints_at"],
         "enforcement": enforcement_report(engine).to_dict("records"),
         "selection": selection,
     }
-    return synthetic, report
+
+
+def _mode(name: str):
+    def run(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None) -> tuple[pd.DataFrame, dict[str, Any]]:
+        return run_profile(data, rules, n, seed, MODES[name])
+
+    return run
+
+
+register_mode(
+    "balanced", _mode("balanced"), label="Balanced",
+    description="Fast engine generates 2x the rows; keeps those that make the one- and two-way tables follow the "
+                "original data. Better S_pMSE, about 3x the time of Fast.")
+register_mode(
+    "high_fidelity", _mode("high_fidelity"), label="High fidelity",
+    description="As Balanced with a pool of 4x the rows and more calibration passes. Best S_pMSE without copying "
+                "real records (checked on holdout data); about 6x the time and 3x the memory of Fast.")
 
 
 def with_settings(mode: str, **changes: Any) -> Profile:

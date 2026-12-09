@@ -9,11 +9,25 @@ from synthpop_constraints import synthesise
 
 data = pd.read_csv("data/Synthetic_Homicide.csv")
 synthetic, report = synthesise(data, "examples/homicide/rules.toml", mode="high_fidelity", n=50_000, seed=2834727)
-report["rows_with_violation"]   # 0; also: violations per rule, timings, what the engine and the selection did
+report["rows_with_violation"]   # 0; also: violations per rule, S_pMSE, timings, and in report["details"]
+                                # what the engine and the selection did
 ```
 
 `synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity", n=None, seed=None) -> (synthetic_df, report_dict)`.
-`rules` is a `RuleSet` or the path of a rule file; `n` defaults to the number of rows in `data`.
+There is one entry point: `synthpop_constraints.api.synthesise`, the same one the Streamlit app uses. `fast` is
+registered there; `balanced` and `high_fidelity` are registered through its `register_mode` in
+[modes.py](../src/synthpop_constraints/modes.py), so the app's mode list shows all three without app changes.
+
+**Two things to keep in mind when reading the numbers below.**
+
+1. **Exact copies: we do not claim fewer copies than synthpop-py's defaults.** `high_fidelity` produced
+   1.4 exact copies of a real record per 50,000 rows against 0.6 for the defaults
+   (means over 5 seeds). Single runs range from 0 to 5 for every method, so 1.4 against 0.6 is within run-to-run
+   noise. The claim is "no measurable difference", not "fewer" and not "none".
+2. **What the selection step fits, and what checks it.** The selection step of `balanced` and `high_fidelity` uses
+   the one- and two-way tables of the original data. Fitting tables of the sample can overfit the sample; the
+   check against that is the holdout result (fit on half of the rows, score on the other half), reported next to
+   every official score.
 
 ## Result in short
 
@@ -25,11 +39,11 @@ The whole benchmark was run twice; all 55 runs gave identical numbers.
 
 | | S_pMSE mean, seed 2834727 | S_pMSE mean, 5 seeds | violating rows | `rulecheck --strict` | S_pMSE on holdout (5 splits) | exact copies per 50,000 | seconds | peak memory |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
-| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 36,092 per run | fails | 187.7 | 0.6 | 3.6 | 344 MB |
-| `fast` (the engine as it was) | 24.32 | 24.23 ± 0.26 | 0 | passes | 200.4 | 1.6 | 4.0 | 383 MB |
-| `balanced` | 16.82 | 16.75 ± 0.07 | 0 | passes | 189.5 | 1.2 | 12.1 | 626 MB |
-| **`high_fidelity`** | **15.80** | **15.78 ± 0.11** | **0** | passes | 184.8 | 1.4 | 24.7 | 1,079 MB |
-| rejected: CART proposal calibration (the "8.38" run) | 8.36 | 8.30 ± 0.11 | 0 | passes | 313.4 | 55.6 | 31.3 | 1,604 MB |
+| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 36,092 per run | fails | 187.7 | 0.6 | 3.5 | 345 MB |
+| `fast` (the engine as it was) | 24.32 | 24.23 ± 0.26 | 0 | passes | 200.4 | 1.6 | 3.9 | 417 MB |
+| `balanced` | 16.82 | 16.75 ± 0.07 | 0 | passes | 189.5 | 1.2 | 11.9 | 641 MB |
+| **`high_fidelity`** | **15.80** | **15.78 ± 0.11** | **0** | passes | 184.8 | 1.4 | 24.5 | 1,092 MB |
+| rejected: CART proposal calibration (the "8.38" run) | 8.36 | 8.30 ± 0.11 | 0 | passes | 313.4 | 55.6 | 30.5 | 1,530 MB |
 
 - `high_fidelity` lowers the official mean S_pMSE from 24.23 (`fast`) to 15.78
   (35% lower), and it is 29% below the synthpop-py baseline, which breaks a rule in 72% of its rows.
@@ -37,9 +51,9 @@ The whole benchmark was run twice; all 55 runs gave identical numbers.
 - It does not buy this with overfitting or copying: on data the generator never saw it scores
   184.8 against 200.4 for `fast` and 187.7 for the baseline (lower is better;
   it is at or below `fast` on each of the 5 splits and below the baseline on 4 of them),
-  and its exact copies (1.4 per 50,000 rows; `fast` 1.6, defaults 0.6: all within
-  seed noise) and its distance to the closest real record are at the level of the plain engine and of
-  synthpop-py's defaults.
+  and its distance to the closest real record is at the level of the plain engine and of synthpop-py's defaults.
+  Exact copies: 1.4 per 50,000 rows against 0.6 for the defaults and 1.6 for `fast`. That is within
+  run-to-run noise (0 to 5 per run); we do not claim fewer copies.
 - **We did not keep the 8.38.** That configuration reaches its score partly by moving toward the training
   records: see [Why the 8.38 configuration is rejected](#why-the-838-configuration-is-rejected).
   15.78 is the best score we could reach without that. A lower official score is available,
@@ -67,7 +81,8 @@ holdout scores with each other.)
 
 ## What each mode does
 
-**`fast`**: the existing engine, unchanged (`constrained_synthesiser(rules, data).fit(data).generate(n)`):
+**`fast`**: the existing engine, unchanged (`constrained_synthesiser(rules, data).fit(data).generate(n)`),
+as registered in `api.py`:
 synthpop-py's sequential CART, with rules enforced inside each column's synthesis method (redraw from the same
 CART leaf, derived columns computed, rule features). Same seed, same rows as before.
 
@@ -107,7 +122,8 @@ What this construction guarantees, independent of the data:
   14.1–14.5% (that dataset has few, coarse columns). This was a single check, not a benchmark: on its one holdout
   split `high_fidelity` scored 60.4 and `balanced` 64.5 against 61.0 for `fast`.
 
-The settings live in `synthpop_constraints.modes.MODES`; `synthesise` also accepts a `Profile` for experiments.
+The settings live in `synthpop_constraints.modes.MODES`. For experiments, `modes.run_profile(data, rules, n, seed,
+Profile(...))` runs any other setting without registering a mode.
 
 ## Evidence
 
@@ -152,17 +168,17 @@ CART proposal calibration 55.6. DCR 5th percentile: baseline 0.1177,
 `fast` 0.1180, `balanced` 0.1181, `high_fidelity` 0.1175,
 CART proposal calibration 0.1051.
 
-The exact-match counts of `balanced` and `high_fidelity` are what the guard promises: the rate of the engine's own
-pool. With counts this small (0 to 5 rows in 50,000) the difference between the modes and the baseline is within
-seed-to-seed noise; it is not zero for any method, the baseline included. We cannot show a difference from
-synthpop-py's defaults at this sample size, and we cannot prove there is none either: over the 10 runs per method
-in this benchmark the totals are close (see the table of every run in results/modes/benchmark.md).
+**Stated plainly:** 1.4 exact copies per 50,000 rows (`high_fidelity`) against 0.6 (synthpop-py's defaults) is within
+run-to-run noise: single runs give 0 to 5 for every method, the baseline included. We do not claim fewer copies than
+the defaults, and we do not claim zero. What the guard promises is the rate of the engine's own pool, and that is what
+the counts of `balanced` and `high_fidelity` show. At this sample size we cannot show a difference from the defaults
+and cannot prove there is none (every run is listed in results/modes/benchmark.md).
 
 ### Cost
 
 Seed 2834727, all rows, each run alone in its own process (a 10-core Mac with 24 GB, one BLAS thread):
-`fast` 4.0 s / 383 MB, `balanced` 12.1 s / 626 MB,
-`high_fidelity` 24.7 s / 1,079 MB (baseline 3.6 s / 344 MB).
+`fast` 3.9 s / 417 MB, `balanced` 11.9 s / 641 MB,
+`high_fidelity` 24.5 s / 1,092 MB (baseline 3.5 s / 345 MB).
 For `high_fidelity`: 14 s generating the 200,000-row pool, 10 s selecting. Time and memory grow
 linearly with n × oversample.
 
@@ -186,7 +202,8 @@ The reason is in the mechanism: it calibrates every cell of every two-way table,
 original rows, so it learns the sample's noise. Its own README already flagged a weaker holdout result and more
 reference matches from a single split at 5,000 rows; at 50,000 rows and 5 splits the effect is clear.
 Our brief says: if a low S_pMSE comes from copying, say so and reject it. So it is not one of the modes. The class is
-still in the repository (`calibrated.py`) and reachable as `Profile(proposals=8)`, so the comparison can be repeated.
+still in the repository (`calibrated.py`) and reachable through `run_profile` with `Profile(proposals=8)`, so the
+comparison can be repeated. It is not registered as a mode, so it does not appear in the app.
 
 ## What we tried and rejected
 
@@ -213,6 +230,10 @@ alternative column orders did not beat the standard settings.
 
 ## Limitations
 
+- **The selection step uses one- and two-way tables of the original data, the same kind of table the official
+  metric scores.** A better official score is therefore expected and proves little by itself. The holdout result is
+  the check against overfitting, and the reason the sparse-cell threshold is 30 and not lower.
+
 - **The official score of `high_fidelity` is not the lowest achievable.** 8.4 is achievable (and about 1.0 by
   copying). We stop at 15.78 because the holdout and privacy measurements stop supporting further
   gains. If DUO judges only the official number, a configuration we reject will look better.
@@ -228,13 +249,14 @@ alternative column orders did not beat the standard settings.
   The guard controls the distance to the closest record and exact matches; it does not control other attacks
   (for example attribute inference from rare combinations).
 - **The privacy guard needs the original data at selection time** (it does anyway for the tables) and its distance
-  is a simple Gower distance over all columns. The exact-match rate equals the engine's rate; it is not zero.
+  is a simple Gower distance over all columns. The exact-match rate equals the engine's rate; it is not zero, and
+  we do not claim it is lower than that of synthpop-py's defaults (1.4 against 0.6 per 50,000 rows, within noise).
 - **Only one- and two-way tables are calibrated.** Higher-order structure is whatever CART produced; the raking
   changes it as little as possible but does not improve it. Pairwise S_pMSE cannot see it either way.
 - **Selection is a step after `generate`,** not inside synthpop-py's column loop. Rules are still enforced during
   synthesis; the selection never repairs anything. But the distribution of the output is no longer exactly "CART
   restricted to valid values".
-- **Cost:** `high_fidelity` takes about 6 times as long as `fast` and about 2.8 times the memory,
+- **Cost:** `high_fidelity` takes about 6 times as long as `fast` and about 2.6 times the memory,
   because it generates 4 × n rows and computes distances to all original rows. For very large originals the distance
   step (pool rows × original rows) would need an index or a sample.
 - **Small n:** with few synthetic rows the official score is dominated by sampling noise and the modes differ little
@@ -254,7 +276,7 @@ export ONEGOV3_REPO=/path/to/onegov3-synthpop-py
 python benchmarks/benchmark_modes.py --challenge "$ONEGOV3_REPO" --workers 5   # 55 runs, about 6 minutes here
 python benchmarks/report_modes.py results/modes                                # rebuild the tables from runs.json
 python benchmarks/render_modes_doc.py                                          # fill this document's numbers
-pytest tests/test_modes.py
+pytest                                                                         # includes the app's mode list
 ```
 
 The benchmark writes `results/modes/runs.json` (every run), `benchmark.md`, `benchmark.json` and

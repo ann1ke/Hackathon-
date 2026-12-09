@@ -12,11 +12,11 @@ after synthesis are from the first seed's run, executed alone.
 
 | method | S_pMSE mean, seed 2834727 | S_pMSE mean, 5 seeds | median | max | rows with a violation (all seeds) | rulecheck --strict | exact matches per run | DCR 5th pct | DCR median | seconds | peak memory MB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 23.01 ± 0.71 | 56.92 ± 2.92 | 180,461 | FAIL | 0.6 ± 0.9 | 0.1177 ± 0.0010 | 0.2131 ± 0.0003 | 3.6 | 344 |
-| fast | 24.32 | 24.23 ± 0.26 | 26.34 ± 0.28 | 59.34 ± 4.59 | 0 | pass | 1.6 ± 2.1 | 0.1180 ± 0.0007 | 0.2128 ± 0.0001 | 4.0 | 383 |
-| balanced | 16.82 | 16.75 ± 0.07 | 15.17 ± 0.65 | 44.30 ± 3.65 | 0 | pass | 1.2 ± 1.3 | 0.1181 ± 0.0006 | 0.2130 ± 0.0005 | 12.1 | 626 |
-| high_fidelity | 15.80 | 15.78 ± 0.11 | 13.31 ± 0.39 | 46.48 ± 5.20 | 0 | pass | 1.4 ± 0.9 | 0.1175 ± 0.0008 | 0.2128 ± 0.0005 | 24.7 | 1079 |
-| rejected: CART proposal calibration (the 8.38 run) | 8.36 | 8.30 ± 0.11 | 5.77 ± 0.18 | 52.40 ± 4.97 | 0 | pass | 55.6 ± 12.7 | 0.1051 ± 0.0010 | 0.2071 ± 0.0006 | 31.3 | 1604 |
+| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 23.01 ± 0.71 | 56.92 ± 2.92 | 180,461 | FAIL | 0.6 ± 0.9 | 0.1177 ± 0.0010 | 0.2131 ± 0.0003 | 3.5 | 345 |
+| fast | 24.32 | 24.23 ± 0.26 | 26.34 ± 0.28 | 59.34 ± 4.59 | 0 | pass | 1.6 ± 2.1 | 0.1180 ± 0.0007 | 0.2128 ± 0.0001 | 3.9 | 417 |
+| balanced | 16.82 | 16.75 ± 0.07 | 15.17 ± 0.65 | 44.30 ± 3.65 | 0 | pass | 1.2 ± 1.3 | 0.1181 ± 0.0006 | 0.2130 ± 0.0005 | 11.9 | 641 |
+| high_fidelity | 15.80 | 15.78 ± 0.11 | 13.31 ± 0.39 | 46.48 ± 5.20 | 0 | pass | 1.4 ± 0.9 | 0.1175 ± 0.0008 | 0.2128 ± 0.0005 | 24.5 | 1092 |
+| rejected: CART proposal calibration (the 8.38 run) | 8.36 | 8.30 ± 0.11 | 5.77 ± 0.18 | 52.40 ± 4.97 | 0 | pass | 55.6 ± 12.7 | 0.1051 ± 0.0010 | 0.2071 ± 0.0006 | 30.5 | 1530 |
 
 ## Holdout: fit on half of the original rows
 
@@ -51,58 +51,58 @@ Split seeds 99, 2024, 555.
 
 | method | fit on | seed | S_pMSE mean | S_pMSE vs holdout | rows with a violation | exact matches | DCR 5th pct | seconds (parallel unless first seed, all rows) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline | all rows | 2834727 | 21.924 |  | 35862 | 0 | 0.1164 | 3.58 |
-| fast | all rows | 2834727 | 24.32 |  | 0 | 0 | 0.1178 | 3.97 |
-| balanced | all rows | 2834727 | 16.821 |  | 0 | 3 | 0.118 | 12.06 |
-| high_fidelity | all rows | 2834727 | 15.796 |  | 0 | 2 | 0.1188 | 24.7 |
-| calibrated_cart | all rows | 2834727 | 8.358 |  | 0 | 39 | 0.1063 | 31.33 |
-| baseline | all rows | 42 | 21.92 |  | 36205 | 1 | 0.118 | 4.36 |
-| fast | all rows | 42 | 24.106 |  | 0 | 1 | 0.1186 | 4.94 |
-| balanced | all rows | 42 | 16.655 |  | 0 | 0 | 0.118 | 15.14 |
-| high_fidelity | all rows | 42 | 15.794 |  | 0 | 0 | 0.1171 | 32.29 |
-| calibrated_cart | all rows | 42 | 8.129 |  | 0 | 65 | 0.1042 | 42.11 |
-| baseline | all rows | 123 | 22.294 |  | 36177 | 2 | 0.119 | 4.55 |
-| fast | all rows | 123 | 24.619 |  | 0 | 5 | 0.1184 | 5.02 |
-| balanced | all rows | 123 | 16.73 |  | 0 | 1 | 0.1171 | 16.35 |
-| high_fidelity | all rows | 123 | 15.713 |  | 0 | 1 | 0.1171 | 34.63 |
-| calibrated_cart | all rows | 123 | 8.402 |  | 0 | 47 | 0.1038 | 43.74 |
-| baseline | all rows | 2026 | 22.669 |  | 36073 | 0 | 0.1173 | 4.79 |
-| fast | all rows | 2026 | 24.198 |  | 0 | 0 | 0.1181 | 5.44 |
-| balanced | all rows | 2026 | 16.734 |  | 0 | 0 | 0.1183 | 16.41 |
-| high_fidelity | all rows | 2026 | 15.644 |  | 0 | 2 | 0.1166 | 33.46 |
-| calibrated_cart | all rows | 2026 | 8.269 |  | 0 | 57 | 0.1054 | 42.92 |
-| baseline | all rows | 3407 | 21.572 |  | 36144 | 0 | 0.1179 | 4.75 |
-| fast | all rows | 3407 | 23.906 |  | 0 | 2 | 0.1168 | 5.34 |
-| balanced | all rows | 3407 | 16.834 |  | 0 | 2 | 0.1188 | 16.78 |
-| high_fidelity | all rows | 3407 | 15.94 |  | 0 | 2 | 0.1179 | 33.57 |
-| calibrated_cart | all rows | 3407 | 8.36 |  | 0 | 70 | 0.1058 | 42.36 |
-| baseline | half, split 1901 | 2834727 | 42.818 | 169.6 | 38423 | 0 | 0.1243 | 4.48 |
+| baseline | all rows | 2834727 | 21.924 |  | 35862 | 0 | 0.1164 | 3.55 |
+| fast | all rows | 2834727 | 24.32 |  | 0 | 0 | 0.1178 | 3.88 |
+| balanced | all rows | 2834727 | 16.821 |  | 0 | 3 | 0.118 | 11.88 |
+| high_fidelity | all rows | 2834727 | 15.796 |  | 0 | 2 | 0.1188 | 24.5 |
+| calibrated_cart | all rows | 2834727 | 8.358 |  | 0 | 39 | 0.1063 | 30.51 |
+| baseline | all rows | 42 | 21.92 |  | 36205 | 1 | 0.118 | 4.35 |
+| fast | all rows | 42 | 24.106 |  | 0 | 1 | 0.1186 | 4.81 |
+| balanced | all rows | 42 | 16.655 |  | 0 | 0 | 0.118 | 15.08 |
+| high_fidelity | all rows | 42 | 15.794 |  | 0 | 0 | 0.1171 | 31.93 |
+| calibrated_cart | all rows | 42 | 8.129 |  | 0 | 65 | 0.1042 | 41.84 |
+| baseline | all rows | 123 | 22.294 |  | 36177 | 2 | 0.119 | 4.47 |
+| fast | all rows | 123 | 24.619 |  | 0 | 5 | 0.1184 | 4.89 |
+| balanced | all rows | 123 | 16.73 |  | 0 | 1 | 0.1171 | 16.11 |
+| high_fidelity | all rows | 123 | 15.713 |  | 0 | 1 | 0.1171 | 33.6 |
+| calibrated_cart | all rows | 123 | 8.402 |  | 0 | 47 | 0.1038 | 43.45 |
+| baseline | all rows | 2026 | 22.669 |  | 36073 | 0 | 0.1173 | 4.98 |
+| fast | all rows | 2026 | 24.198 |  | 0 | 0 | 0.1181 | 5.47 |
+| balanced | all rows | 2026 | 16.734 |  | 0 | 0 | 0.1183 | 16.15 |
+| high_fidelity | all rows | 2026 | 15.644 |  | 0 | 2 | 0.1166 | 32.79 |
+| calibrated_cart | all rows | 2026 | 8.269 |  | 0 | 57 | 0.1054 | 42.61 |
+| baseline | all rows | 3407 | 21.572 |  | 36144 | 0 | 0.1179 | 4.7 |
+| fast | all rows | 3407 | 23.906 |  | 0 | 2 | 0.1168 | 5.2 |
+| balanced | all rows | 3407 | 16.834 |  | 0 | 2 | 0.1188 | 16.5 |
+| high_fidelity | all rows | 3407 | 15.94 |  | 0 | 2 | 0.1179 | 33.01 |
+| calibrated_cart | all rows | 3407 | 8.36 |  | 0 | 70 | 0.1058 | 42.38 |
+| baseline | half, split 1901 | 2834727 | 42.818 | 169.6 | 38423 | 0 | 0.1243 | 4.62 |
 | fast | half, split 1901 | 2834727 | 47.047 | 171.2 | 0 | 2 | 0.1227 | 5.04 |
-| balanced | half, split 1901 | 2834727 | 36.346 | 168.3 | 0 | 1 | 0.1233 | 15.03 |
-| high_fidelity | half, split 1901 | 2834727 | 35.625 | 169.2 | 0 | 1 | 0.1253 | 30.38 |
-| calibrated_cart | half, split 1901 | 2834727 | 19.124 | 294.4 | 0 | 137 | 0.0909 | 41.95 |
+| balanced | half, split 1901 | 2834727 | 36.346 | 168.3 | 0 | 1 | 0.1233 | 14.97 |
+| high_fidelity | half, split 1901 | 2834727 | 35.625 | 169.2 | 0 | 1 | 0.1253 | 31.09 |
+| calibrated_cart | half, split 1901 | 2834727 | 19.124 | 294.4 | 0 | 137 | 0.0909 | 41.06 |
 | copy | half, split 1901 | 2834727 | 0.896 | 1034.7 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 7 | 2834727 | 43.49 | 189.2 | 38249 | 1 | 0.1254 | 4.44 |
-| fast | half, split 7 | 2834727 | 48.215 | 196.4 | 0 | 0 | 0.1245 | 5.04 |
-| balanced | half, split 7 | 2834727 | 36.575 | 192.3 | 0 | 1 | 0.1248 | 15.4 |
-| high_fidelity | half, split 7 | 2834727 | 35.642 | 193.3 | 0 | 1 | 0.1257 | 31.59 |
-| calibrated_cart | half, split 7 | 2834727 | 21.115 | 316.8 | 0 | 163 | 0.0909 | 41.93 |
+| baseline | half, split 7 | 2834727 | 43.49 | 189.2 | 38249 | 1 | 0.1254 | 4.37 |
+| fast | half, split 7 | 2834727 | 48.215 | 196.4 | 0 | 0 | 0.1245 | 5.06 |
+| balanced | half, split 7 | 2834727 | 36.575 | 192.3 | 0 | 1 | 0.1248 | 14.9 |
+| high_fidelity | half, split 7 | 2834727 | 35.642 | 193.3 | 0 | 1 | 0.1257 | 31.39 |
+| calibrated_cart | half, split 7 | 2834727 | 21.115 | 316.8 | 0 | 163 | 0.0909 | 41.17 |
 | copy | half, split 7 | 2834727 | 0.986 | 1035.0 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 99 | 2834727 | 42.941 | 192.4 | 37233 | 1 | 0.1269 | 4.59 |
-| fast | half, split 99 | 2834727 | 53.947 | 232.6 | 0 | 0 | 0.1255 | 5.15 |
-| balanced | half, split 99 | 2834727 | 42.546 | 214.1 | 0 | 2 | 0.1249 | 15.25 |
-| high_fidelity | half, split 99 | 2834727 | 36.349 | 192.2 | 0 | 1 | 0.1263 | 31.95 |
-| calibrated_cart | half, split 99 | 2834727 | 24.703 | 339.1 | 0 | 145 | 0.0928 | 41.31 |
+| baseline | half, split 99 | 2834727 | 42.941 | 192.4 | 37233 | 1 | 0.1269 | 4.4 |
+| fast | half, split 99 | 2834727 | 53.947 | 232.6 | 0 | 0 | 0.1255 | 4.98 |
+| balanced | half, split 99 | 2834727 | 42.546 | 214.1 | 0 | 2 | 0.1249 | 15.16 |
+| high_fidelity | half, split 99 | 2834727 | 36.349 | 192.2 | 0 | 1 | 0.1263 | 31.65 |
+| calibrated_cart | half, split 99 | 2834727 | 24.703 | 339.1 | 0 | 145 | 0.0928 | 41.1 |
 | copy | half, split 99 | 2834727 | 0.88 | 1009.4 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 2024 | 2834727 | 45.203 | 207.6 | 38146 | 0 | 0.1253 | 4.38 |
-| fast | half, split 2024 | 2834727 | 48.884 | 202.7 | 0 | 1 | 0.128 | 5.33 |
-| balanced | half, split 2024 | 2834727 | 38.462 | 194.6 | 0 | 0 | 0.128 | 15.25 |
-| high_fidelity | half, split 2024 | 2834727 | 36.498 | 194.3 | 0 | 1 | 0.1296 | 31.26 |
-| calibrated_cart | half, split 2024 | 2834727 | 23.651 | 292.6 | 0 | 177 | 0.0925 | 40.64 |
+| baseline | half, split 2024 | 2834727 | 45.203 | 207.6 | 38146 | 0 | 0.1253 | 4.61 |
+| fast | half, split 2024 | 2834727 | 48.884 | 202.7 | 0 | 1 | 0.128 | 5.09 |
+| balanced | half, split 2024 | 2834727 | 38.462 | 194.6 | 0 | 0 | 0.128 | 15.03 |
+| high_fidelity | half, split 2024 | 2834727 | 36.498 | 194.3 | 0 | 1 | 0.1296 | 29.81 |
+| calibrated_cart | half, split 2024 | 2834727 | 23.651 | 292.6 | 0 | 177 | 0.0925 | 39.83 |
 | copy | half, split 2024 | 2834727 | 1.005 | 996.8 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 555 | 2834727 | 43.18 | 179.7 | 38190 | 3 | 0.1202 | 4.48 |
-| fast | half, split 555 | 2834727 | 63.91 | 199.2 | 0 | 1 | 0.1237 | 5.02 |
-| balanced | half, split 555 | 2834727 | 42.065 | 178.0 | 0 | 0 | 0.124 | 14.97 |
-| high_fidelity | half, split 555 | 2834727 | 37.051 | 174.9 | 0 | 2 | 0.1235 | 28.06 |
-| calibrated_cart | half, split 555 | 2834727 | 25.259 | 324.2 | 0 | 112 | 0.0924 | 35.49 |
+| baseline | half, split 555 | 2834727 | 43.18 | 179.7 | 38190 | 3 | 0.1202 | 4.38 |
+| fast | half, split 555 | 2834727 | 63.91 | 199.2 | 0 | 1 | 0.1237 | 4.96 |
+| balanced | half, split 555 | 2834727 | 42.065 | 178.0 | 0 | 0 | 0.124 | 14.58 |
+| high_fidelity | half, split 555 | 2834727 | 37.051 | 174.9 | 0 | 2 | 0.1235 | 27.82 |
+| calibrated_cart | half, split 555 | 2834727 | 25.259 | 324.2 | 0 | 112 | 0.0924 | 34.75 |
 | copy | half, split 555 | 2834727 | 0.922 | 1065.5 | 0 | 50000 | 0.0 | 0.0 |

@@ -21,7 +21,8 @@ for every mode (rule violations, quality, timing), so the app shows any new mode
 
     register_mode("balanced", _balanced, label="Balanced", description="...")
 
-Only ``"fast"`` exists now (rules enforced during synthesis with CART, see :mod:`.synthesis`).
+``"fast"`` is defined here (rules enforced during synthesis with CART, see :mod:`.synthesis`);
+``"balanced"`` and ``"high_fidelity"`` are registered by :mod:`.modes` (see docs/modes.md).
 """
 
 from __future__ import annotations
@@ -223,3 +224,5 @@ def _fast(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None) -> tuple
 
 register_mode("fast", _fast, label="Fast",
               description="Rules enforced during synthesis (CART + redraw of rule-breaking values). Seconds.")
+
+from . import modes as _modes  # noqa: E402, F401  (registers "balanced" and "high_fidelity")
