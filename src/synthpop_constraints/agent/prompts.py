@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+
+from .privacy import Composed, Fixed, compose
+
 PROMPT_VERSION = "2026-12-09.4"
 
 SYSTEM = """\
@@ -75,36 +79,50 @@ them and call it again. The first error-free submission comes back once with rev
 """
 
 
-def drafting_request(card: dict, requirements: list[dict], tables: dict, aliases: dict,
-                     existing: list[dict]) -> str:
-    import json
+SYSTEM = Fixed(SYSTEM)   # ships with the app: the same text for every dataset
 
-    parts = ["## Dataset card", json.dumps(card, ensure_ascii=False, indent=1)]
+
+def drafting_request(card: dict, requirements: list[dict], tables: dict, aliases: dict,
+                     existing: list[dict]) -> Composed:
+    """The headings are fixed application text; the card, tables, aliases, rules and requirements are
+    dynamic content and are scanned by the privacy guard."""
+    parts = [Fixed("## Dataset card"), json.dumps(card, ensure_ascii=False, indent=1)]
     if tables:
-        parts += ["## Lookup tables provided by the user (usable in expressions as TABLE[key])",
+        parts += [Fixed("## Lookup tables provided by the user (usable in expressions as TABLE[key])"),
                   json.dumps(tables, ensure_ascii=False)]
     if aliases:
-        parts += ["## Column aliases (usable as names in expressions)", json.dumps(aliases, ensure_ascii=False)]
+        parts += [Fixed("## Column aliases (usable as names in expressions)"), json.dumps(aliases, ensure_ascii=False)]
     if existing:
-        parts += ["## Rules already in the rule set (do not repeat them)", json.dumps(existing, ensure_ascii=False)]
-    parts += ["## Requirements to implement now", json.dumps(requirements, ensure_ascii=False, indent=1)]
-    return "\n\n".join(parts)
+        parts += [Fixed("## Rules already in the rule set (do not repeat them)"),
+                  json.dumps(existing, ensure_ascii=False)]
+    parts += [Fixed("## Requirements to implement now"), json.dumps(requirements, ensure_ascii=False, indent=1)]
+    return compose(*parts)
 
 
-def answers_message(answered: list[dict]) -> str:
-    import json
+ANSWERS = Fixed("The data owner answered your questions. Revise the affected rules accordingly, validate them, "
+                "and call submit_rules with the revised rules for these requirements only (you may also ask "
+                "a follow-up question if an answer is unclear).")
+REVISION = Fixed("The data owner reviewed your drafts and rejected the rules of these requirements, with feedback. "
+                 "Revise them accordingly, validate them, and call submit_rules with the revised rules for these "
+                 "requirements only.")
+NUDGE = Fixed("Call submit_rules with your drafts now.")
+TOOL_BUDGET = Fixed("tool budget exhausted: call submit_rules now")
+REVIEW_INSTRUCTIONS = Fixed(
+    "No errors. Before acceptance, settle these points once. They are facts about your "
+    "drafts, not mistakes. For each: keep the draft only if the requirement text states "
+    "the answer explicitly (e.g. it says what an empty value means, or names the cases the "
+    "rule applies to). Otherwise ask the data owner: an assumption is not a decision, "
+    "nobody confirms it. Combine the points of one requirement into one question, with "
+    "your draft as one option. Then call submit_rules again with the complete "
+    "submission.")
 
-    return ("The data owner answered your questions. Revise the affected rules accordingly, validate them, "
-            "and call submit_rules with the revised rules for these requirements only (you may also ask "
-            "a follow-up question if an answer is unclear).\n\n" + json.dumps(answered, ensure_ascii=False, indent=1))
+
+def answers_message(answered: list[dict]) -> Composed:
+    return compose(ANSWERS, json.dumps(answered, ensure_ascii=False, indent=1))
 
 
-def revision_message(items: list[dict]) -> str:
-    import json
-
-    return ("The data owner reviewed your drafts and rejected the rules of these requirements, with feedback. "
-            "Revise them accordingly, validate them, and call submit_rules with the revised rules for these "
-            "requirements only.\n\n" + json.dumps(items, ensure_ascii=False, indent=1))
+def revision_message(items: list[dict]) -> Composed:
+    return compose(REVISION, json.dumps(items, ensure_ascii=False, indent=1))
 
 
 SUGGEST_SYSTEM = """\
@@ -127,11 +145,12 @@ and dropped unless the data supports them. Use exact column names and labels fro
 """
 
 
-def suggestion_request(card: dict, existing: list[dict], candidates: list[dict]) -> str:
-    import json
+SUGGEST_SYSTEM = Fixed(SUGGEST_SYSTEM)
 
-    return "\n\n".join([
-        "## Dataset card", json.dumps(card, ensure_ascii=False, indent=1),
-        "## Existing rules", json.dumps(existing, ensure_ascii=False),
-        "## Candidates (with deterministic evidence)", json.dumps(candidates, ensure_ascii=False, indent=1),
-    ])
+
+def suggestion_request(card: dict, existing: list[dict], candidates: list[dict]) -> Composed:
+    return compose(
+        Fixed("## Dataset card"), json.dumps(card, ensure_ascii=False, indent=1),
+        Fixed("## Existing rules"), json.dumps(existing, ensure_ascii=False),
+        Fixed("## Candidates (with deterministic evidence)"), json.dumps(candidates, ensure_ascii=False, indent=1),
+    )

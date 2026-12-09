@@ -6,6 +6,7 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 pytest.importorskip("streamlit")
@@ -353,3 +354,45 @@ def test_a_misspelt_key_in_the_editor_is_an_error_not_an_unconditional_rule():
     at = check_rules(start(), '[[rules]]\nid = "r"\nwhen = "school_year > 3"\nthen = "age >= 14"\n')
     assert not at.exception and "unknown keys ['when']" in at.error[0].value
     assert "session" not in at.session_state and headers(at)[0].startswith(f"{NAME}, which rules")
+
+
+def test_duo_example_with_label_sharing_off_drafts_with_ai():
+    """The built-in DUO example, default requirements, sharing off: the request must reach the model.
+
+    Column names of that dataset contain words that are also (hidden) labels; that used to trip the
+    privacy guard before anything was sent."""
+    if h.find_duo_csv() is None:
+        pytest.skip("DUO's dataset is not available (set ONEGOV3_REPO)")
+    sent: list[dict] = []
+
+    def model(messages, tools, response_format):
+        sent.append({"messages": json.loads(json.dumps(messages)), "tools": tools})
+        ids = [r["id"] for r in json.loads(messages[1]["content"].split("## Requirements to implement now")[1])]
+        rule = {"id": "age", "requirement": ids[0], "description": "the age of the victim is not negative",
+                "when": "notna(age_victim)", "then": "age_victim >= 0", "target": "age_victim"}
+        rest = [{"requirement": i, "reason": "left for a later turn in this test"} for i in ids[1:]]
+        return ChatResponse(None, [ToolCall(id=f"c{len(sent)}", name="submit_rules",
+                                            arguments=json.dumps({"rules": [rule], "not_enforceable": rest}))])
+
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    at.text_input(key="name_input").input(NAME)
+    button(at, "Get started").click().run()
+    at.button(key="ex_duo").click().run()
+    button(at, "Continue").click().run()
+    at.radio(key="method").set_value("ai").run()
+    assert at.session_state["share_labels"] is False and at.session_state["reqs"].strip()   # the defaults
+    at.session_state["agent"] = RuleAgent(ScriptedClient(model))
+    button(at, "Draft rules with AI").click().run()
+    assert not at.exception and not at.error, [e.value for e in at.error]
+    assert sent, "the scripted client was not reached"
+    session = at.session_state["session"]
+    assert session.current("age").status != "approved" and metrics(at)["Awaiting approval"] == "1"   # for review
+
+    # what left the process: names and types only. No label list, and no label that the user did not
+    # write themselves (requirements, lookup tables) or that is not part of a column name.
+    data, text = at.session_state["data"], json.dumps(sent, ensure_ascii=False).casefold()
+    assert '"values": [' not in text
+    permitted = (at.session_state["reqs"] + at.session_state["tables"] + " ".join(map(str, data.columns))).casefold()
+    labels = {str(v) for c in data.columns if not pd.api.types.is_numeric_dtype(data[c]) for v in data[c].dropna()}
+    hidden = {v for v in labels if len(v) >= 4 and v.casefold() not in permitted}
+    assert len(hidden) > 5 and not [v for v in hidden if v.casefold() in text]
