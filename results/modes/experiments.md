@@ -25,8 +25,8 @@ Settings are `Profile` values for `modes.run_profile`; sorted by official score.
 | m20 | threshold 20 | 14.62 | 191.3 | 5 | 0.1264 | 67.6% | 1.8 | 0 |
 | o8_L10_m20 | engine with leaf 10, threshold 20, pool 8x | 14.69 | 181.1 | 5 | 0.1424 | 62.8% | 0.0 | 0 |
 | leaf3 | engine with leaf 3 | 15.59 | 202.3 | 5 | 0.0959 | 73.0% | 0.0 | 0 |
-| m30 | threshold 30 (as hf; run before exact copies were excluded, like m5, m10 and m20) | 15.8 | 187.5 | 5 | 0.1263 | 67.7% | 1.8 | 0 |
-| hf | high_fidelity: leaf 5, pool 4x, threshold 30 | 15.88 | 186.2 | 5 | 0.1264 | 67.6% | 0.0 | 0 |
+| m30 | threshold 30 (as the 4x reference; run before exact copies were excluded, like m5, m10 and m20) | 15.8 | 187.5 | 5 | 0.1263 | 67.7% | 1.8 | 0 |
+| pool4_reference | development reference: leaf 5, pool 4x, threshold 30 | 15.88 | 186.2 | 5 | 0.1264 | 67.6% | 0.0 | 0 |
 | L10_m20 | engine with leaf 10, threshold 20 | 15.97 | 181.3 | 5 | 0.1428 | 63.1% | 0.0 | 0 |
 | L10_m10 | engine with leaf 10, threshold 10 | 16.08 | 183.0 | 5 | 0.1426 | 63.2% | 0.0 | 0 |
 | L15_m10 | engine with leaf 15, threshold 10 | 16.37 | 175.6 | 5 | 0.1488 | 61.3% | 0.0 | 0 |

@@ -1,6 +1,6 @@
 ## Result at the official settings (50,000 rows, seed 2834727)
 
-One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
+Selected supported modes from one matched historical comparison: every column below comes from the same benchmark run, on the same machine, with the same
 input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
 `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
 `python -m rulecheck <file> --strict` exits with 0 for every mode.
@@ -24,7 +24,7 @@ with a baseline from another machine.
 
 ## Modes: quality against cost
 
-`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns
+`synthesise(data, rules, mode="fast" | "balanced" | "max_fidelity", n=None, seed=None)` returns
 `(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered
 there with `register_mode`, so the app lists them. **No mode returns an exact copy of a real record**: such rows are
 replaced by newly generated ones. Near-copies (one column differs from a real record) are replaced too when they are
@@ -41,7 +41,6 @@ trees, which makes it both more accurate and further from the real records.
 | baseline (synthpop-py defaults) | @@baseline.mean0@@ | @@baseline.viol@@ | @@baseline.exact@@ | @@baseline.near@@ | @@baseline.p05@@ | @@baseline.hold0@@ | @@baseline.sec@@ |
 | `fast` | @@fast.mean0@@ | **0** | **0** | @@fast.near@@ | @@fast.p05@@ | @@fast.hold0@@ | @@fast.sec@@ |
 | `balanced` | @@balanced.mean0@@ | **0** | **0** | @@balanced.near@@ | @@balanced.p05@@ | @@balanced.hold0@@ | @@balanced.sec@@ |
-| `high_fidelity` | @@high_fidelity.mean0@@ | **0** | **0** | @@high_fidelity.near@@ | @@high_fidelity.p05@@ | @@high_fidelity.hold0@@ | @@high_fidelity.sec@@ |
 | `max_fidelity` | **@@max_fidelity.mean0@@** | **0** | **0** | @@max_fidelity.near@@ | @@max_fidelity.p05@@ | @@max_fidelity.hold0@@ | @@max_fidelity.sec@@ |
 
 Read this table with three things in mind:

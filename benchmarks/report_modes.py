@@ -14,7 +14,6 @@ LABELS = {
     "baseline": "baseline (synthpop-py defaults, no rules)",
     "fast": "fast",
     "balanced": "balanced",
-    "high_fidelity": "high_fidelity",
     "max_fidelity": "max_fidelity",
     "calibrated_cart": "rejected: CART proposal calibration (the 8.38 run)",
     "copy": "control: resampled training rows (pure copying)",

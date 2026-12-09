@@ -48,7 +48,7 @@ In our matched benchmark using DUO's challenge dataset, 50,000 generated rows an
 
 **Zero business rule violations, with improved statistical fidelity in the measured benchmark.**
 
-All four supported synthesis modes achieved zero violations of DUO's ten checkable business rules. Results were evaluated using the official challenge tooling.
+All three supported synthesis modes achieved zero violations of DUO's ten checkable business rules. Results were evaluated using the official challenge tooling.
 
 These are measured benchmark results, not universal guarantees for arbitrary datasets or rule configurations.
 

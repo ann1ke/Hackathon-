@@ -32,7 +32,7 @@ def _p(**settings):
 
 # label -> (what it is, Profile settings)
 GRID: dict[str, tuple[str, dict]] = {
-    "hf": ("high_fidelity: leaf 5, pool 4x, threshold 30", _p()),
+    "pool4_reference": ("development reference: leaf 5, pool 4x, threshold 30", _p()),
     "m20": ("threshold 20", _p(min_count=20)),
     "m10": ("threshold 10", _p(min_count=10)),
     "m5": ("threshold 5", _p(min_count=5)),
@@ -71,7 +71,7 @@ GRID: dict[str, tuple[str, dict]] = {
 DESCRIPTIONS = {k: v[0] for k, v in GRID.items()} | {
     "baseline": "synthpop-py defaults, no rules", "fast": "fast: the engine alone",
     "calibrated_cart": "CART proposal calibration (the 8.38 run)",
-    "m30": "threshold 30 (as hf; run before exact copies were excluded, like m5, m10 and m20)"}
+    "m30": "threshold 30 (as the 4x reference; run before exact copies were excluded, like m5, m10 and m20)"}
 
 
 def run_grid(challenge: str, workers: int) -> list[dict]:

@@ -1,6 +1,6 @@
 # Results and reproducibility
 
-Start with the matched current-mode benchmark, not the historical experiments. The reports are committed evidence; generated datasets are reproducible and not required for reading these summaries.
+Start with the matched current-mode benchmark, not the historical experiments. The current-mode reports are filtered from a historical matched run to show only the supported modes and experimental controls; the unfiltered records remain in Git history. Metrics and provenance of retained runs are unchanged. The reports are committed evidence; generated datasets are reproducible and not required for reading these summaries.
 
 | Evidence | File |
 |---|---|

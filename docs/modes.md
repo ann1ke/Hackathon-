@@ -1,7 +1,7 @@
 <!-- Rendered by benchmarks/render_modes_doc.py from docs/templates/modes.template.md; edit the template. -->
-# Synthesis modes: fast, balanced, high_fidelity, max_fidelity
+# Synthesis modes: fast, balanced, max_fidelity
 
-One function, four trade-offs between quality and cost. Every mode returns rows that satisfy every rule, and no
+One function, three trade-offs between quality and cost. Every mode returns rows that satisfy every rule, and no
 mode returns an exact copy of a real record (nor, on data like DUO's, a near-copy).
 
 ```python
@@ -15,8 +15,8 @@ report["privacy"]                    # exact copies (0), copies removed, near-co
 ```
 
 There is one entry point, `synthpop_constraints.api.synthesise`, the same one the Streamlit app uses. `fast` is
-registered there; `balanced`, `high_fidelity` and `max_fidelity` are registered through its `register_mode` in
-[modes.py](../src/synthpop_constraints/modes.py), so the app lists all four.
+registered there; `balanced` and `max_fidelity` are registered through its `register_mode` in
+[modes.py](../src/synthpop_constraints/modes.py), so the app lists all three.
 
 Every number in this document is filled in from generated result files
 (`results/modes/runs.json`, `experiments.json`, `students.json`) by `benchmarks/render_modes_doc.py`.
@@ -32,7 +32,6 @@ Full tables with every run: [results/modes/benchmark.md](../results/modes/benchm
 | baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 36,092 per run | fails | 0.6 | 4.5 | 0.1177 | 187.7 | 4.0 | 405 MB |
 | `fast` | 24.30 | 24.22 ± 0.27 | 0 | passes | 0.0 | 0.0 | 0.1181 | 200.4 | 5.4 | 611 MB |
 | `balanced` | 16.80 | 16.69 ± 0.09 | 0 | passes | 0.0 | 0.0 | 0.1181 | 189.3 | 14.0 | 887 MB |
-| `high_fidelity` | 15.79 | 15.77 ± 0.12 | 0 | passes | 0.0 | 0.0 | 0.1176 | 185.1 | 30.6 | 1,370 MB |
 | **`max_fidelity`** | **12.37** | **12.57 ± 0.14** | **0** | passes | **0.0** | 0.0 | 0.1273 | 177.3 | 71.7 | 1,759 MB |
 | rejected: CART proposal calibration (the "8.38" run) | 8.36 | 8.30 ± 0.11 | 0 | passes | 55.6 | 134.5 | 0.1051 | 313.4 | 32.4 | 1,739 MB |
 
@@ -43,12 +42,8 @@ half of the rows, score against the other half (lower is better; only compare ho
 - **No exact copies, and here no near-copies.** `synthesise()` replaces every row that equals a real record, in
   every mode, and also every row that differs from a real record in only one column when such rows are rare
   (see [No exact copies](#no-exact-copies)). The baseline and the rejected configuration are shown as they come.
-- **`max_fidelity` is the best mode we found:** mean S_pMSE 12.57 against 15.77 for
-  `high_fidelity` (20% lower), 24.22 for `fast` and 22.08 for the baseline, with 0 violations.
-- **It is not bought with copying or memorising.** Compared with `high_fidelity` and with plain synthpop-py it has a
-  better holdout score (177.3 against 185.1 and 187.7), a larger distance to the
-  closest real record, and no near-copies. Details, including the one split where it is not ahead, are in
-  [Evidence](#evidence).
+- **`max_fidelity` has the best measured mean S_pMSE among supported modes:** 12.57 against 24.22 for `fast` and 22.08 for the baseline, with 0 violations.
+- It also improves mean holdout S_pMSE (177.3 against 187.7 for the baseline) and has no near-copies on this benchmark. See [Evidence](#evidence).
 - **Still rejected:** the configuration behind the earlier 8.38. It has the lowest official score in the table and
   the worst holdout score, the most copies and the smallest distance to real records.
 
@@ -68,7 +63,7 @@ against the other half, and is not closer to the records it saw. Every candidate
 **`fast`**: the engine: synthpop-py's sequential CART with the rules enforced inside each column's synthesis method
 (redraw from the same leaf, derived columns computed, rule features).
 
-**`balanced`, `high_fidelity`, `max_fidelity`** add *calibration by selection*
+**`balanced`, `max_fidelity`** add *calibration by selection*
 ([calibration.py](../src/synthpop_constraints/calibration.py)) after the engine:
 
 1. The engine generates a pool of rule-valid rows: 2 × n, 4 × n or 8 × n.
@@ -86,7 +81,6 @@ against the other half, and is not closer to the records it saw. Every candidate
 | | pool | engines for the pool | sparse-cell threshold | raking passes |
 |---|---|---|---:|---:|
 | `balanced` | 2 × n | CART, leaf size 5 (synthpop-py's default) | 30 | 10 |
-| `high_fidelity` | 4 × n | CART, leaf size 5 | 30 | 16 |
 | `max_fidelity` | 8 × n | half CART leaf size 5, half CART leaf size 20 | 10 | 16 |
 
 **Why `max_fidelity` works.** Trees with larger leaves average over more original rows: their rows are further from
@@ -116,8 +110,8 @@ The report says how many rows were replaced (`report["privacy"]["exact_copies_re
 privacy results next to those of plain synthpop-py.
 
 In the benchmark (5 seeds, 50,000 rows): copies removed per run: `fast` 1.6, `balanced` 0.0,
-`high_fidelity` 0.0, `max_fidelity` 0.0. Exact copies left: 0 in every run of
-every mode (0 in total over all 40 mode runs). Plain synthpop-py: 0.6 per run;
+`max_fidelity` 0.0. Exact copies left: 0 in every run of
+every mode (0 in total over all 30 mode runs). Plain synthpop-py: 0.6 per run;
 the rejected configuration: 55.6.
 
 **Near-copies.** A near-copy differs from a real record in exactly one column
@@ -132,7 +126,7 @@ they are replaced, in every mode, **when copies and near-copies together are at 
 columns) and near-copies are only counted and reported.
 
 In the benchmark: near-copies removed per run: `fast` 9.4, `balanced` 0.0,
-`high_fidelity` 0.0, `max_fidelity` 0.0 (for the selection modes this
+`max_fidelity` 0.0 (for the selection modes this
 is 0 because such pool rows already have weight 0). Near-copies left, counted on 20,000 rows of each of the
 40 mode runs: 0. Plain synthpop-py: 18 in its 10 runs.
 
@@ -148,15 +142,14 @@ is 0 because such pool rows already have weight 0). Near-copies left, counted on
 | baseline (synthpop-py defaults) | 43.5 | 187.7 |
 | `fast` | 52.4 | 200.4 |
 | `balanced` | 39.3 | 189.3 |
-| `high_fidelity` | 36.0 | 185.1 |
 | `max_fidelity` | 30.0 | 177.3 |
 | rejected: CART proposal calibration | 22.8 | 313.4 |
 | control: resampled training rows (pure copying) | 0.9 | 1028.3 |
 
-`max_fidelity` is below `high_fidelity` on holdout in 4 of 5 splits and below the baseline in
+`max_fidelity` is below the baseline on holdout in
 5 of 5. The settings of `max_fidelity` were chosen on five development splits (1901, 7, 11, 22, 33),
 two of which are in this benchmark. On the three splits that were never used for any choice (99, 2024, 555):
-`max_fidelity` 183.4, `high_fidelity` 188.0, `balanced` 195.8,
+`max_fidelity` 183.4, `balanced` 195.8,
 `fast` 211.5, baseline 193.2, CART proposal calibration 318.6.
 
 ### Privacy signals on the same holdout runs
@@ -170,7 +163,6 @@ leaks nothing gives 50%.
 | baseline (synthpop-py defaults) | 1.0 / 0.0 | 4.5 / 0.0 | 0.1244 / 0.1632 | 0.2242 / 0.2488 | 68.8% |
 | `fast` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1250 / 0.1621 | 0.2239 / 0.2481 | 68.6% |
 | `balanced` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1249 / 0.1626 | 0.2244 / 0.2480 | 68.1% |
-| `high_fidelity` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1260 / 0.1619 | 0.2244 / 0.2478 | 68.0% |
 | `max_fidelity` | 0.0 / 0.0 | 0.0 / 0.0 | 0.1372 / 0.1624 | 0.2315 / 0.2473 | 63.4% |
 | rejected: CART proposal calibration | 146.8 / 0.0 | 339.0 / 0.0 | 0.0919 / 0.1615 | 0.2123 / 0.2463 | 73.4% |
 | control: pure copying | 50,000.0 / 0.0 | 0.0 / 0.0 | 0.0000 / 0.1611 | 0.0000 / 0.2481 | 100.0% |
@@ -182,7 +174,7 @@ the baseline and the rejected configuration are shown as they come.
 
 Seed 2834727, all rows, each run alone in its own process (a 10-core Mac with 24 GB, one BLAS thread):
 `fast` 5.4 s / 611 MB, `balanced` 14.0 s / 887 MB,
-`high_fidelity` 30.6 s / 1,370 MB, `max_fidelity` 71.7 s /
+`max_fidelity` 71.7 s /
 1,759 MB (baseline 4.0 s / 405 MB). `max_fidelity` takes about 13 times as
 long as `fast`. Time and memory grow linearly with n × pool size.
 
@@ -197,7 +189,6 @@ check and not a benchmark):
 | baseline (synthpop-py defaults) | 4.365 | 680 | 2,786 | not removed | 61.89 | not removed |
 | `fast` | 8.625 | 0 | 0 | 2,808 | 72.01 | 0 |
 | `balanced` | 4.191 | 0 | 0 | 0 | 73.39 | 0 |
-| `high_fidelity` | 4.196 | 0 | 0 | 0 | 73.8 | 0 |
 | `max_fidelity` | 3.859 | 0 | 0 | 0 | 61.335 | 0 |
 
 This dataset has few, coarse columns, so many legitimate combinations coincide with a real row and plain synthpop-py
@@ -229,7 +220,7 @@ sample's noise. It is not registered as a mode and does not appear in the app; `
 
 All development experiments are in [results/modes/experiments.md](../results/modes/experiments.md) (generated by
 `benchmarks/experiments.py`; 50,000 rows, seed 2834727, official score on all rows and holdout as the mean over the
-development splits). `high_fidelity` on the same splits: official 15.88, holdout 186.2,
+development splits). the 4x development reference on the same splits: official 15.88, holdout 186.2,
 closest-record distance (5th pct, train half) 0.1264.
 
 | Tried | Official S_pMSE | Holdout | Closest-record distance | Verdict |
@@ -243,10 +234,10 @@ closest-record distance (5th pct, train half) 0.1264.
 | Engine with larger leaves (10), threshold 30 | 17.13 | 178.3 | 0.1430 | Safer and better on holdout, but a worse official score. |
 | Larger leaves (20), threshold 20 | 16.49 | 170.3 | 0.1521 | Same: the safest pool, no gain on the official score. |
 | Larger leaves (10), threshold 10, pool 8 × n | 13.54 | 185.7 | 0.1424 | Works, but the mixed pool is better on both scores. |
-| Mixed pool, leaves 5 + 20, threshold 10, pool 4 × n | 13.89 | 172.5 | 0.1385 | Works: beats `high_fidelity` on all three at the same pool size. |
+| Mixed pool, leaves 5 + 20, threshold 10, pool 4 × n | 13.89 | 172.5 | 0.1385 | Works: beats the 4x development reference on all three at the same pool size. |
 | **Mixed pool, leaves 5 + 20, threshold 10, pool 8 × n (`max_fidelity`)** | **12.32** | 177.5 | 0.1379 | Chosen: the best official score among the settings that pass every check on all five splits. |
 | Mixed pool, threshold 5, pool 8 × n | 12.48 | 195.1 | 0.1379 | Rejected: no better official score and worse on holdout (4 of 5 splits finished). |
-| Mixed pool, leaves 3 + 20 | 12.39 | 173.1 | 0.1171 | Rejected: closer to the real records than `high_fidelity` (3 of 5 splits finished). |
+| Mixed pool, leaves 3 + 20 | 12.39 | 173.1 | 0.1171 | Rejected: closer to the real records than the 4x development reference (3 of 5 splits finished). |
 | Mixed pool, leaves 5 + 10 + 20, pool 6 × n | 12.81 | 174.5 | 0.1386 | Works; a cheaper alternative, slightly behind the chosen setting. |
 | CART proposal calibration (the 8.38 run) | 8.30 | 313.4 (benchmark splits) | 0.092 | Rejected: copies and overfits. |
 

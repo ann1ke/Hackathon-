@@ -6,7 +6,7 @@ OneGov AI Hackathon Series, Edition #3 · Challenge 3: Synthetic data rules! · 
 
 [![Tests](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue)
 
-[Quick start](#quick-start) · [Results](#results-at-a-glance) · [Add a rule](#add-a-business-rule) · [Jury evidence](#jury-evidence) · [Technical guide](docs/project-guide.md)
+[Live demo](https://synthpop.streamlit.app/) · [Quick start](#quick-start) · [Results](#results-at-a-glance) · [Add a rule](#add-a-business-rule) · [Jury evidence](#jury-evidence) · [Technical guide](docs/project-guide.md)
 
 ## Try the tool
 
@@ -17,7 +17,7 @@ OneGov AI Hackathon Series, Edition #3 · Challenge 3: Synthetic data rules! · 
 | AI | Optional GreenPT, using your own key | Optional GreenPT or compatible model endpoint; manual rules work offline |
 | Hosting | Shared Streamlit Community Cloud (US); row caps | Your own computer or organisation-controlled infrastructure |
 
-**Hosted demo:** the deployment URL must be added here before submission. See the [public demo privacy notice](PRIVACY.md). Do not enter personal data into the hosted demo.
+**[Open the hosted demo](https://synthpop.streamlit.app/)** — explore the interface in your browser. See the [public demo privacy notice](PRIVACY.md). Do not enter personal data into the hosted demo.
 
 **Local version:** follow the [quick start](#quick-start) below. This is the intended route for working with your own datasets.
 
@@ -33,7 +33,7 @@ Matched team benchmark, 50,000 rows, seed `2834727`, evaluated with DUO's own to
 | Checkable rules passing | 3/10 | **10/10** |
 | Mean S_pMSE (lower is better) | 21.92 | **12.37** |
 
-Mean S_pMSE fell by 43.6% in this run. All four supported modes had zero violations; the fast mode had worse mean S_pMSE than baseline. These are recorded experimental results, not guarantees on arbitrary data. The separate lower-scoring calibrated CART experiment was rejected because of copying and poor holdout performance.
+Mean S_pMSE fell by 43.6% in this run. All three supported modes had zero violations; the fast mode had worse mean S_pMSE than baseline. These are recorded experimental results, not guarantees on arbitrary data. The separate lower-scoring calibrated CART experiment was rejected because of copying and poor holdout performance.
 
 [Per-rule official results](results/modes/official_evaluate.md) · [Five-seed and holdout comparison](results/modes/benchmark.md) · [Provenance](results/modes/provenance.json) · [Results index](results/README.md)
 
@@ -168,24 +168,24 @@ Detailed generated tables follow for reproducibility and automated jury review. 
 <!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
 ## Result at the official settings (50,000 rows, seed 2834727)
 
-One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
+Selected supported modes from one matched historical comparison: every column below comes from the same benchmark run, on the same machine, with the same input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
 
 `python -m rulecheck <file> --strict` exits with 0 for every mode.
 
-| Rule (DUO's rulecheck) | baseline (synthpop-py defaults) | `fast` | `balanced` | `high_fidelity` | `max_fidelity` |
-|---|---:|---:|---:|---:|---:|
-| 1 Birth city lies in birth country | 297 | 0 | 0 | 0 | 0 |
-| 2 Age difference matches both ages | 35,499 | 0 | 0 | 0 | 0 |
-| 3.1 Previous crime not after current crime | 302 | 0 | 0 | 0 | 0 |
-| 3.2 Release not before current crime | 348 | 0 | 0 | 0 | 0 |
-| 4 Max 10 years; empty if unsolved | 0 | 0 | 0 | 0 | 0 |
-| 5 Minors max 5 years, with exception | 124 | 0 | 0 | 0 | 0 |
-| 6.1 No evidence if unsolved | 0 | 0 | 0 | 0 | 0 |
-| 6.2 Bullets/ballistics only with firearm | 0 | 0 | 0 | 0 | 0 |
-| 6.3 No confession if mentally disturbed | 15 | 0 | 0 | 0 | 0 |
-| 6.4 Confession only if record complete | 210 | 0 | 0 | 0 | 0 |
-| **Rows with at least 1 violation** | **35,862** | **0** | **0** | **0** | **0** |
-| S_pMSE mean (lower is better) | 21.92 | 24.30 | 16.80 | 15.79 | 12.37 |
+| Rule (DUO's rulecheck) | baseline (synthpop-py defaults) | `fast` | `balanced` | `max_fidelity` |
+|---|---:|---:|---:|---:|
+| 1 Birth city lies in birth country | 297 | 0 | 0 | 0 |
+| 2 Age difference matches both ages | 35,499 | 0 | 0 | 0 |
+| 3.1 Previous crime not after current crime | 302 | 0 | 0 | 0 |
+| 3.2 Release not before current crime | 348 | 0 | 0 | 0 |
+| 4 Max 10 years; empty if unsolved | 0 | 0 | 0 | 0 |
+| 5 Minors max 5 years, with exception | 124 | 0 | 0 | 0 |
+| 6.1 No evidence if unsolved | 0 | 0 | 0 | 0 |
+| 6.2 Bullets/ballistics only with firearm | 0 | 0 | 0 | 0 |
+| 6.3 No confession if mentally disturbed | 15 | 0 | 0 | 0 |
+| 6.4 Confession only if record complete | 210 | 0 | 0 | 0 |
+| **Rows with at least 1 violation** | **35,862** | **0** | **0** | **0** |
+| S_pMSE mean (lower is better) | 21.92 | 24.30 | 16.80 | 12.37 |
 
 | Provenance | |
 |---|---|
@@ -199,7 +199,7 @@ One matched comparison: every column below comes from the same benchmark run, on
 
 ## Modes: quality against cost
 
-`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns `(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered there with `register_mode`, so the app lists them.
+`synthesise(data, rules, mode="fast" | "balanced" | "max_fidelity", n=None, seed=None)` returns `(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered there with `register_mode`, so the app lists them.
 
 No successfully returned dataset from this high-level API contains an exact copy of an input record. Such rows are replaced with newly generated ones. Near-copies (one column differs from an input record) are replaced too when they are rare, as on DUO's data. The report and the app show the privacy results.
 
@@ -210,7 +210,6 @@ No successfully returned dataset from this high-level API contains an exact copy
 | baseline (synthpop-py defaults) | 22.08 | 36,092 | 0.6 | 4.5 | 0.1177 | 187.7 | 4.0 |
 | `fast` | 24.22 | **0** | **0** | 0.0 | 0.1181 | 200.4 | 5.4 |
 | `balanced` | 16.69 | **0** | **0** | 0.0 | 0.1181 | 189.3 | 14.0 |
-| `high_fidelity` | 15.77 | **0** | **0** | 0.0 | 0.1176 | 185.1 | 30.6 |
 | `max_fidelity` | **12.57** | **0** | **0** | 0.0 | 0.1273 | 177.3 | 71.7 |
 
 Read this table with three things in mind:

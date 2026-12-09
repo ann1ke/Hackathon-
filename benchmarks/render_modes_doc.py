@@ -62,29 +62,16 @@ def tokens(runs: list[dict]) -> dict[str, str]:
         g = d[(d["method"] == method) & (d["split"].isna() == full)]
         return float(g[column].mean())
 
-    fast, hf, base = (mean(m, "spmse_mean", True) for m in ("fast", "high_fidelity", "baseline"))
-    h_fast, h_hf, h_cc = (mean(m, "holdout_spmse_mean", False) for m in ("fast", "high_fidelity", "calibrated_cart"))
-    first = d[(d["method"] == "high_fidelity") & d["split"].isna()].iloc[0]
+    h_fast = mean("fast", "holdout_spmse_mean", False)
+    h_cc = mean("calibrated_cart", "holdout_spmse_mean", False)
     first_fast = d[(d["method"] == "fast") & d["split"].isna()].iloc[0]
-    out |= {
-        "hf_gain": f"{100 * (1 - hf / fast):.0f}",
-        "hf_vs_base": f"{100 * (1 - hf / base):.0f}",
-        "hf_hold_gain": f"{100 * (1 - h_hf / h_fast):.0f}",
-        "cc_hold_worse": f"{100 * (h_cc / h_fast - 1):.0f}",
-        "hf_gen": f"{first['engine_seconds']['generate']:.0f}",
-        "hf_sel": f"{first['engine_seconds']['select']:.0f}",
-        "hf_slow": f"{first['seconds'] / first_fast['seconds']:.0f}",
-        "hf_memx": f"{first['peak_memory_mb'] / first_fast['peak_memory_mb']:.1f}",
-    }
+    out["cc_hold_worse"] = f"{100 * (h_cc / h_fast - 1):.0f}"
     if (d["method"] == "max_fidelity").any():
-        mf = mean("max_fidelity", "spmse_mean", True)
         first_mf = d[(d["method"] == "max_fidelity") & d["split"].isna()].iloc[0]
         by_split = d[d["split"].notna()].pivot_table(index="split", columns="method", values="holdout_spmse_mean")
-        modes = d[d["method"].isin(["fast", "balanced", "high_fidelity", "max_fidelity"])]
+        modes = d[d["method"].isin(["fast", "balanced", "max_fidelity"])]
         out |= {
-            "mf_vs_hf": f"{100 * (1 - mf / hf):.0f}",
             "mf_slow": f"{first_mf['seconds'] / first_fast['seconds']:.0f}",
-            "mf_hold_wins_hf": str(int((by_split["max_fidelity"] < by_split["high_fidelity"]).sum())),
             "mf_hold_wins_base": str(int((by_split["max_fidelity"] < by_split["baseline"]).sum())),
             "mode_copies_total": str(int(round((modes["exact_match_rate_train"] * modes["n"]).sum()))),
             "mode_runs": str(len(modes)),
@@ -97,8 +84,8 @@ def tokens(runs: list[dict]) -> dict[str, str]:
 
 
 def official_table(official: list[dict]) -> str:
-    """Per-rule counts of DUO's scripts/evaluate.py at the official seed: baseline and the four modes, one run each."""
-    shown = [o for o in official if o["label"] in ("baseline", "fast", "balanced", "high_fidelity", "max_fidelity")]
+    """Per-rule counts of DUO's scripts/evaluate.py at the official seed: baseline and the three modes, one run each."""
+    shown = [o for o in official if o["label"] in ("baseline", "fast", "balanced", "max_fidelity")]
     head = "| Rule (DUO's rulecheck) | " + " | ".join(
         "baseline (synthpop-py defaults)" if o["label"] == "baseline" else f"`{o['label']}`" for o in shown) + " |"
     lines = [head, "|---|" + "---:|" * len(shown)]

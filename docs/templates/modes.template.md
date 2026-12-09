@@ -1,6 +1,6 @@
-# Synthesis modes: fast, balanced, high_fidelity, max_fidelity
+# Synthesis modes: fast, balanced, max_fidelity
 
-One function, four trade-offs between quality and cost. Every mode returns rows that satisfy every rule, and no
+One function, three trade-offs between quality and cost. Every mode returns rows that satisfy every rule, and no
 mode returns an exact copy of a real record (nor, on data like DUO's, a near-copy).
 
 ```python
@@ -14,8 +14,8 @@ report["privacy"]                    # exact copies (0), copies removed, near-co
 ```
 
 There is one entry point, `synthpop_constraints.api.synthesise`, the same one the Streamlit app uses. `fast` is
-registered there; `balanced`, `high_fidelity` and `max_fidelity` are registered through its `register_mode` in
-[modes.py](../src/synthpop_constraints/modes.py), so the app lists all four.
+registered there; `balanced` and `max_fidelity` are registered through its `register_mode` in
+[modes.py](../src/synthpop_constraints/modes.py), so the app lists all three.
 
 Every number in this document is filled in from generated result files
 (`results/modes/runs.json`, `experiments.json`, `students.json`) by `benchmarks/render_modes_doc.py`.
@@ -31,7 +31,6 @@ Full tables with every run: [results/modes/benchmark.md](../results/modes/benchm
 | baseline (synthpop-py defaults, no rules) | @@baseline.first@@ | @@baseline.mean@@ | @@baseline.viol@@ per run | fails | @@baseline.exact@@ | @@baseline.near@@ | @@baseline.p05@@ | @@baseline.hold@@ | @@baseline.sec@@ | @@baseline.mem@@ MB |
 | `fast` | @@fast.first@@ | @@fast.mean@@ | 0 | passes | @@fast.exact@@ | @@fast.near@@ | @@fast.p05@@ | @@fast.hold@@ | @@fast.sec@@ | @@fast.mem@@ MB |
 | `balanced` | @@balanced.first@@ | @@balanced.mean@@ | 0 | passes | @@balanced.exact@@ | @@balanced.near@@ | @@balanced.p05@@ | @@balanced.hold@@ | @@balanced.sec@@ | @@balanced.mem@@ MB |
-| `high_fidelity` | @@high_fidelity.first@@ | @@high_fidelity.mean@@ | 0 | passes | @@high_fidelity.exact@@ | @@high_fidelity.near@@ | @@high_fidelity.p05@@ | @@high_fidelity.hold@@ | @@high_fidelity.sec@@ | @@high_fidelity.mem@@ MB |
 | **`max_fidelity`** | **@@max_fidelity.first@@** | **@@max_fidelity.mean@@** | **0** | passes | **@@max_fidelity.exact@@** | @@max_fidelity.near@@ | @@max_fidelity.p05@@ | @@max_fidelity.hold@@ | @@max_fidelity.sec@@ | @@max_fidelity.mem@@ MB |
 | rejected: CART proposal calibration (the "8.38" run) | @@calibrated_cart.first@@ | @@calibrated_cart.mean@@ | 0 | passes | @@calibrated_cart.exact@@ | @@calibrated_cart.near@@ | @@calibrated_cart.p05@@ | @@calibrated_cart.hold@@ | @@calibrated_cart.sec@@ | @@calibrated_cart.mem@@ MB |
 
@@ -42,12 +41,8 @@ half of the rows, score against the other half (lower is better; only compare ho
 - **No exact copies, and here no near-copies.** `synthesise()` replaces every row that equals a real record, in
   every mode, and also every row that differs from a real record in only one column when such rows are rare
   (see [No exact copies](#no-exact-copies)). The baseline and the rejected configuration are shown as they come.
-- **`max_fidelity` is the best mode we found:** mean S_pMSE @@max_fidelity.mean0@@ against @@high_fidelity.mean0@@ for
-  `high_fidelity` (@@mf_vs_hf@@% lower), @@fast.mean0@@ for `fast` and @@baseline.mean0@@ for the baseline, with 0 violations.
-- **It is not bought with copying or memorising.** Compared with `high_fidelity` and with plain synthpop-py it has a
-  better holdout score (@@max_fidelity.hold0@@ against @@high_fidelity.hold0@@ and @@baseline.hold0@@), a larger distance to the
-  closest real record, and no near-copies. Details, including the one split where it is not ahead, are in
-  [Evidence](#evidence).
+- **`max_fidelity` has the best measured mean S_pMSE among supported modes:** @@max_fidelity.mean0@@ against @@fast.mean0@@ for `fast` and @@baseline.mean0@@ for the baseline, with 0 violations.
+- It also improves mean holdout S_pMSE (@@max_fidelity.hold0@@ against @@baseline.hold0@@ for the baseline) and has no near-copies on this benchmark. See [Evidence](#evidence).
 - **Still rejected:** the configuration behind the earlier 8.38. It has the lowest official score in the table and
   the worst holdout score, the most copies and the smallest distance to real records.
 
@@ -67,7 +62,7 @@ against the other half, and is not closer to the records it saw. Every candidate
 **`fast`**: the engine: synthpop-py's sequential CART with the rules enforced inside each column's synthesis method
 (redraw from the same leaf, derived columns computed, rule features).
 
-**`balanced`, `high_fidelity`, `max_fidelity`** add *calibration by selection*
+**`balanced`, `max_fidelity`** add *calibration by selection*
 ([calibration.py](../src/synthpop_constraints/calibration.py)) after the engine:
 
 1. The engine generates a pool of rule-valid rows: 2 × n, 4 × n or 8 × n.
@@ -85,7 +80,6 @@ against the other half, and is not closer to the records it saw. Every candidate
 | | pool | engines for the pool | sparse-cell threshold | raking passes |
 |---|---|---|---:|---:|
 | `balanced` | 2 × n | CART, leaf size 5 (synthpop-py's default) | 30 | 10 |
-| `high_fidelity` | 4 × n | CART, leaf size 5 | 30 | 16 |
 | `max_fidelity` | 8 × n | half CART leaf size 5, half CART leaf size 20 | 10 | 16 |
 
 **Why `max_fidelity` works.** Trees with larger leaves average over more original rows: their rows are further from
@@ -115,7 +109,7 @@ The report says how many rows were replaced (`report["privacy"]["exact_copies_re
 privacy results next to those of plain synthpop-py.
 
 In the benchmark (5 seeds, 50,000 rows): copies removed per run: `fast` @@fast.removed@@, `balanced` @@balanced.removed@@,
-`high_fidelity` @@high_fidelity.removed@@, `max_fidelity` @@max_fidelity.removed@@. Exact copies left: 0 in every run of
+`max_fidelity` @@max_fidelity.removed@@. Exact copies left: 0 in every run of
 every mode (@@mode_copies_total@@ in total over all @@mode_runs@@ mode runs). Plain synthpop-py: @@baseline.exact@@ per run;
 the rejected configuration: @@calibrated_cart.exact@@.
 
@@ -131,7 +125,7 @@ they are replaced, in every mode, **when copies and near-copies together are at 
 columns) and near-copies are only counted and reported.
 
 In the benchmark: near-copies removed per run: `fast` @@fast.near_removed@@, `balanced` @@balanced.near_removed@@,
-`high_fidelity` @@high_fidelity.near_removed@@, `max_fidelity` @@max_fidelity.near_removed@@ (for the selection modes this
+`max_fidelity` @@max_fidelity.near_removed@@ (for the selection modes this
 is 0 because such pool rows already have weight 0). Near-copies left, counted on 20,000 rows of each of the
 @@mode_runs@@ mode runs: @@mode_near_total@@. Plain synthpop-py: @@baseline_near_total@@ in its @@baseline_runs@@ runs.
 
@@ -147,15 +141,14 @@ is 0 because such pool rows already have weight 0). Near-copies left, counted on
 | baseline (synthpop-py defaults) | @@baseline.train@@ | @@baseline.hold@@ |
 | `fast` | @@fast.train@@ | @@fast.hold@@ |
 | `balanced` | @@balanced.train@@ | @@balanced.hold@@ |
-| `high_fidelity` | @@high_fidelity.train@@ | @@high_fidelity.hold@@ |
 | `max_fidelity` | @@max_fidelity.train@@ | @@max_fidelity.hold@@ |
 | rejected: CART proposal calibration | @@calibrated_cart.train@@ | @@calibrated_cart.hold@@ |
 | control: resampled training rows (pure copying) | @@copy.train@@ | @@copy.hold@@ |
 
-`max_fidelity` is below `high_fidelity` on holdout in @@mf_hold_wins_hf@@ of 5 splits and below the baseline in
+`max_fidelity` is below the baseline on holdout in
 @@mf_hold_wins_base@@ of 5. The settings of `max_fidelity` were chosen on five development splits (1901, 7, 11, 22, 33),
 two of which are in this benchmark. On the three splits that were never used for any choice (99, 2024, 555):
-`max_fidelity` @@max_fidelity.hold_u@@, `high_fidelity` @@high_fidelity.hold_u@@, `balanced` @@balanced.hold_u@@,
+`max_fidelity` @@max_fidelity.hold_u@@, `balanced` @@balanced.hold_u@@,
 `fast` @@fast.hold_u@@, baseline @@baseline.hold_u@@, CART proposal calibration @@calibrated_cart.hold_u@@.
 
 ### Privacy signals on the same holdout runs
@@ -169,7 +162,6 @@ leaks nothing gives 50%.
 | baseline (synthpop-py defaults) | @@baseline.exact_th@@ | @@baseline.near_th@@ | @@baseline.p05_th@@ | @@baseline.med_th@@ | @@baseline.closer@@ |
 | `fast` | @@fast.exact_th@@ | @@fast.near_th@@ | @@fast.p05_th@@ | @@fast.med_th@@ | @@fast.closer@@ |
 | `balanced` | @@balanced.exact_th@@ | @@balanced.near_th@@ | @@balanced.p05_th@@ | @@balanced.med_th@@ | @@balanced.closer@@ |
-| `high_fidelity` | @@high_fidelity.exact_th@@ | @@high_fidelity.near_th@@ | @@high_fidelity.p05_th@@ | @@high_fidelity.med_th@@ | @@high_fidelity.closer@@ |
 | `max_fidelity` | @@max_fidelity.exact_th@@ | @@max_fidelity.near_th@@ | @@max_fidelity.p05_th@@ | @@max_fidelity.med_th@@ | @@max_fidelity.closer@@ |
 | rejected: CART proposal calibration | @@calibrated_cart.exact_th@@ | @@calibrated_cart.near_th@@ | @@calibrated_cart.p05_th@@ | @@calibrated_cart.med_th@@ | @@calibrated_cart.closer@@ |
 | control: pure copying | @@copy.exact_th@@ | @@copy.near_th@@ | @@copy.p05_th@@ | @@copy.med_th@@ | @@copy.closer@@ |
@@ -181,7 +173,7 @@ the baseline and the rejected configuration are shown as they come.
 
 Seed 2834727, all rows, each run alone in its own process (a 10-core Mac with 24 GB, one BLAS thread):
 `fast` @@fast.sec@@ s / @@fast.mem@@ MB, `balanced` @@balanced.sec@@ s / @@balanced.mem@@ MB,
-`high_fidelity` @@high_fidelity.sec@@ s / @@high_fidelity.mem@@ MB, `max_fidelity` @@max_fidelity.sec@@ s /
+`max_fidelity` @@max_fidelity.sec@@ s /
 @@max_fidelity.mem@@ MB (baseline @@baseline.sec@@ s / @@baseline.mem@@ MB). `max_fidelity` takes about @@mf_slow@@ times as
 long as `fast`. Time and memory grow linearly with n × pool size.
 
@@ -196,7 +188,6 @@ check and not a benchmark):
 | baseline (synthpop-py defaults) | @@stu.baseline.spmse_mean@@ | @@stu.baseline.rows_with_violation@@ | @@stu.baseline.exact_copies@@ | not removed | @@stu.baseline.near_copy_percentage@@ | not removed |
 | `fast` | @@stu.fast.spmse_mean@@ | @@stu.fast.rows_with_violation@@ | @@stu.fast.exact_copies@@ | @@stu.fast.exact_copies_removed@@ | @@stu.fast.near_copy_percentage@@ | @@stu.fast.near_copies_excluded@@ |
 | `balanced` | @@stu.balanced.spmse_mean@@ | @@stu.balanced.rows_with_violation@@ | @@stu.balanced.exact_copies@@ | @@stu.balanced.exact_copies_removed@@ | @@stu.balanced.near_copy_percentage@@ | @@stu.balanced.near_copies_excluded@@ |
-| `high_fidelity` | @@stu.high_fidelity.spmse_mean@@ | @@stu.high_fidelity.rows_with_violation@@ | @@stu.high_fidelity.exact_copies@@ | @@stu.high_fidelity.exact_copies_removed@@ | @@stu.high_fidelity.near_copy_percentage@@ | @@stu.high_fidelity.near_copies_excluded@@ |
 | `max_fidelity` | @@stu.max_fidelity.spmse_mean@@ | @@stu.max_fidelity.rows_with_violation@@ | @@stu.max_fidelity.exact_copies@@ | @@stu.max_fidelity.exact_copies_removed@@ | @@stu.max_fidelity.near_copy_percentage@@ | @@stu.max_fidelity.near_copies_excluded@@ |
 
 This dataset has few, coarse columns, so many legitimate combinations coincide with a real row and plain synthpop-py
@@ -228,8 +219,8 @@ sample's noise. It is not registered as a mode and does not appear in the app; `
 
 All development experiments are in [results/modes/experiments.md](../results/modes/experiments.md) (generated by
 `benchmarks/experiments.py`; 50,000 rows, seed 2834727, official score on all rows and holdout as the mean over the
-development splits). `high_fidelity` on the same splits: official @@exp.hf.official@@, holdout @@exp.hf.holdout@@,
-closest-record distance (5th pct, train half) @@exp.hf.dcr@@.
+development splits). the 4x development reference on the same splits: official @@exp.pool4_reference.official@@, holdout @@exp.pool4_reference.holdout@@,
+closest-record distance (5th pct, train half) @@exp.pool4_reference.dcr@@.
 
 | Tried | Official S_pMSE | Holdout | Closest-record distance | Verdict |
 |---|---:|---:|---:|---|
@@ -242,10 +233,10 @@ closest-record distance (5th pct, train half) @@exp.hf.dcr@@.
 | Engine with larger leaves (10), threshold 30 | @@exp.leaf10.official@@ | @@exp.leaf10.holdout@@ | @@exp.leaf10.dcr@@ | Safer and better on holdout, but a worse official score. |
 | Larger leaves (20), threshold 20 | @@exp.L20_m20.official@@ | @@exp.L20_m20.holdout@@ | @@exp.L20_m20.dcr@@ | Same: the safest pool, no gain on the official score. |
 | Larger leaves (10), threshold 10, pool 8 × n | @@exp.o8_L10_m10.official@@ | @@exp.o8_L10_m10.holdout@@ | @@exp.o8_L10_m10.dcr@@ | Works, but the mixed pool is better on both scores. |
-| Mixed pool, leaves 5 + 20, threshold 10, pool 4 × n | @@exp.mix5_20_m10.official@@ | @@exp.mix5_20_m10.holdout@@ | @@exp.mix5_20_m10.dcr@@ | Works: beats `high_fidelity` on all three at the same pool size. |
+| Mixed pool, leaves 5 + 20, threshold 10, pool 4 × n | @@exp.mix5_20_m10.official@@ | @@exp.mix5_20_m10.holdout@@ | @@exp.mix5_20_m10.dcr@@ | Works: beats the 4x development reference on all three at the same pool size. |
 | **Mixed pool, leaves 5 + 20, threshold 10, pool 8 × n (`max_fidelity`)** | **@@exp.mix5_20_o8_m10.official@@** | @@exp.mix5_20_o8_m10.holdout@@ | @@exp.mix5_20_o8_m10.dcr@@ | Chosen: the best official score among the settings that pass every check on all five splits. |
 | Mixed pool, threshold 5, pool 8 × n | @@exp.mix5_20_o8_m5.official@@ | @@exp.mix5_20_o8_m5.holdout@@ | @@exp.mix5_20_o8_m5.dcr@@ | Rejected: no better official score and worse on holdout (@@exp.mix5_20_o8_m5.splits@@ of 5 splits finished). |
-| Mixed pool, leaves 3 + 20 | @@exp.mix3_20_o6_m10.official@@ | @@exp.mix3_20_o6_m10.holdout@@ | @@exp.mix3_20_o6_m10.dcr@@ | Rejected: closer to the real records than `high_fidelity` (@@exp.mix3_20_o6_m10.splits@@ of 5 splits finished). |
+| Mixed pool, leaves 3 + 20 | @@exp.mix3_20_o6_m10.official@@ | @@exp.mix3_20_o6_m10.holdout@@ | @@exp.mix3_20_o6_m10.dcr@@ | Rejected: closer to the real records than the 4x development reference (@@exp.mix3_20_o6_m10.splits@@ of 5 splits finished). |
 | Mixed pool, leaves 5 + 10 + 20, pool 6 × n | @@exp.mix5_10_20_o6_m10.official@@ | @@exp.mix5_10_20_o6_m10.holdout@@ | @@exp.mix5_10_20_o6_m10.dcr@@ | Works; a cheaper alternative, slightly behind the chosen setting. |
 | CART proposal calibration (the 8.38 run) | @@calibrated_cart.mean0@@ | @@calibrated_cart.hold0@@ (benchmark splits) | @@calibrated_cart.p05_train0@@ | Rejected: copies and overfits. |
 

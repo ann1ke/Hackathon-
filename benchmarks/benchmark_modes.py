@@ -1,7 +1,7 @@
 """Benchmark the synthesis modes with DUO's official evaluation, on full data and on holdout splits.
 
     python benchmarks/benchmark_modes.py --challenge ../onegov3-synthpop-py            # everything
-    python benchmarks/benchmark_modes.py --one high_fidelity --seed 2834727 --full     # a single run (JSON)
+    python benchmarks/benchmark_modes.py --one max_fidelity --seed 2834727 --full     # a single run (JSON)
 
 Two kinds of runs, each in its own process (so time and peak memory are per run):
 
@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEEDS = [2834727, 42, 123, 2026, 3407]
 SPLITS = [1901, 7, 99, 2024, 555]
 UNTOUCHED_SPLITS = [99, 2024, 555]   # never used while choosing the mode settings
-METHODS = ["baseline", "fast", "balanced", "high_fidelity", "max_fidelity", "calibrated_cart"]
+METHODS = ["baseline", "fast", "balanced", "max_fidelity", "calibrated_cart"]
 
 
 def one(args) -> dict:
