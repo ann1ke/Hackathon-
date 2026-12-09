@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CalibratedCart • experimental results</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#142f36;font:15px/1.5 system-ui}main{max-width:1450px;margin:auto;padding:3vw}header{background:#12333c;color:white;padding:28px;border-radius:12px}h1{font-size:clamp(24px,4vw,48px);margin:7px 0;letter-spacing:-.04em}small{letter-spacing:.13em;color:#95e0ce}h2{font-size:19px;margin:26px 0 12px}select,button{font:inherit;background:white;border:1px solid #c5cfcd;border-radius:6px;padding:8px;margin:4px}button{cursor:pointer}.box{overflow:auto;max-height:510px;background:white;border-radius:10px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #e6eeed;padding:10px}th{position:sticky;top:0;background:#dce7e6;cursor:pointer}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#edf3f2;font-weight:650}th:first-child{z-index:2}tr:hover td{background:#fff5da}.bad{color:#ae3a27}.good{color:#006c5f}#bars div{display:grid;grid-template-columns:125px 1fr 95px;align-items:center;margin:5px 0}i{height:16px;background:#7692a0;border-radius:3px}#bars{padding:18px;background:white;border-radius:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:14px}p{max-width:1000px}summary{cursor:pointer}b{color:#a84929}
+</style><main><header><small>DUO &nbsp; / &nbsp; 8298a1b &nbsp; / &nbsp; EXPERIMENTAL</small><h1>CalibratedCart validation</h1>Decision &nbsp; · &nbsp; Keep the original guarded model. The fixed distance cutoff failed on students.</header>
+<h2>Acceptance review</h2><p id="gates"></p>
+<label>Benchmark <select id="scope"><option value="full">50,000 · fitted</option><option value="hold">50,000 · all splits</option><option value="reserved">50,000 · reserved</option><option value="mid">15,000 · fitted</option><option value="dev">5,000 · development</option><option value="students">5,000 · students</option></select></label>
+<label>Seed or split <select id="pick"></select></label><label>Metric <select id="metric"></select></label>
+<h2>Average across displayed runs</h2><div id="bars"></div>
+<p>Mixed uses shrinkage 0.2 and a training Gower cutoff of 0.05. Weak uses shrinkage alone with the exact guard. Lower scores are better for S_pMSE, TVD, runtime and near-match rates. Higher DCR quantiles indicate greater separation.</p>
+<h2>Paired runs</h2><p>Click a heading to sort or a row for its configuration and rule counts. Δ compares the selected metric with the guarded control on the same seed and split. A dash means unavailable.</p>
+<div class="box"><table><thead id="head"></thead><tbody id="body"></tbody></table></div><pre id="details">Select a row to inspect the run.</pre>
+<h2>Failures and limitations</h2><p id="fail"></p><p>Exact counts cover every CSV row. Gower statistics use sampled rows. Closer assigns half weight to ties. Peak RSS includes the Python process through guarding. Timings reflect shared CPU load. No disclosure metric guarantees anonymity. See the accompanying paired and relationship CSVs for uncertainty and individual regressions.</p>
+</main><script>
+const data=/*DATA*/,failures=/*FAIL*/,el=id=>document.getElementById(id);
+const fields={mean:'Mean',median:'Median',p95:'P95',maximum:'Max',tvd:'TVD',missing_mae:'Missing MAE',test_mean:'Holdout mean',test_p95:'Holdout P95',test_maximum:'Holdout max',matches:'Exact',invalid:'Invalid',minimum:'DCR min',p01:'DCR P01',p05:'DCR P05',dcr_median:'DCR median',below01:'<.01 %',below05:'<.05 %',closer:'Closer %',unique_cat_pct:'Unique cat %',seconds:'Total s',fit:'Fit s',generation:'Generate s',calibration:'Calibrate s',guard:'Guard s',peak_mib:'Peak MiB',replaced:'Replaced'};
+const fmt=x=>x==null?'—':typeof x=='number'?Number(x.toFixed(5)):x;
+let sort='seed',dir=1;
+function scope(){let s=el('scope').value;return data.filter(r=>({full:r.n==50000&&!r.split,hold:r.n==50000&&r.split,reserved:r.n==50000&&r.scenario=='reserved',mid:r.n==15000,dev:r.n==5000&&r.official,students:!r.official})[s])}
+function reset(){el('pick').replaceChildren(new Option('All',''));for(let v of new Set(scope().map(r=>r.split||r.seed)))el('pick').add(new Option(v,v));draw()}
+function draw(){let m=el('metric').value,rows=scope().filter(r=>!el('pick').value||(r.split||r.seed)==el('pick').value);
+let av=[];for(let l of new Set(rows.map(r=>r.label))){let a=rows.filter(r=>r.label==l&&r[m]!=null);if(a.length)av.push([l,a.reduce((s,r)=>s+r[m],0)/a.length])}
+el('bars').replaceChildren();for(let [l,v] of av.sort((a,b)=>a[1]-b[1])){let d=document.createElement('div'),i=document.createElement('i');i.style.width=100*v/Math.max(.0000001,...av.map(a=>a[1]))+'%';if(l=='mixed')i.style.background='#00836e';d.append(l,i,String(fmt(v)));el('bars').append(d)}
+if(!av.length)el('bars').textContent='No measurements for this metric in this benchmark.';
+for(let r of rows){let b=rows.find(z=>z.seed==r.seed&&z.split==r.split&&z.label=='guarded');r.delta=b&&b[m]!=null&&r[m]!=null?r[m]-b[m]:null}
+let cols={label:'Model',seed:'Seed',split:'Split',delta:'Δ selected',...fields};el('head').replaceChildren();let h=el('head').insertRow();for(let [k,v] of Object.entries(cols)){let th=document.createElement('th');th.textContent=v;th.onclick=()=>{dir=sort==k?-dir:1;sort=k;draw()};h.append(th)}
+el('body').replaceChildren();for(let r of rows.sort((a,b)=>dir*((a[sort]>b[sort])-(a[sort]<b[sort])))){let tr=el('body').insertRow();for(let k of Object.keys(cols)){let c=tr.insertCell();c.textContent=fmt(r[k]);if(k=='delta'&&r[k])c.className=r[k]*(['minimum','p01','p05','dcr_median'].includes(m)?-1:1)>0?'bad':'good'}tr.onclick=()=>el('details').textContent=JSON.stringify(r,null,2)}}
+for(let [k,v] of Object.entries(fields))el('metric').add(new Option(v,k));
+el('scope').onchange=reset;el('pick').onchange=el('metric').onchange=draw;
+el('fail').textContent='Failed exports in this evidence set: '+(failures.join(', ')||'none recorded');
+el('gates').textContent='Archived decision for the locked run • A and B passed on DUO outputs. C and D failed the strict comparison. E is detailed in the acceptance report. F improved on the tested host. G failed on students. New runs require a fresh review.';
+reset()
+</script></html>
