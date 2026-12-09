@@ -1,0 +1,430 @@
+{
+ "settings": {
+  "n": 50000,
+  "seed": 2834727,
+  "rules": "rules.toml"
+ },
+ "versions": {
+  "python": "3.13.18",
+  "synthpop-py": "1.0.0",
+  "pandas": "3.1.1",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.5"
+ },
+ "runs": [
+  {
+   "max_attempts": 0,
+   "seconds": 8.4,
+   "invalid_first_draw": 991,
+   "fixed_by_resampling": 0,
+   "fallback_rows": 991,
+   "infeasible": 0,
+   "rounds_used": 0,
+   "rows_with_violation": 0,
+   "spmse_mean": 24.223,
+   "spmse_median": 26.073,
+   "spmse_max": 60.774,
+   "per_column": [
+    {
+     "column": "Age of main perpetrator",
+     "rules": "2",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Birthcity of main perpetrator",
+     "rules": "1",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Main evidence type",
+     "rules": "6.1, 6.2, 6.3, 6.4",
+     "invalid_first_draw": 217,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 217,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Date of previous crime main perpetrator",
+     "rules": "3.1",
+     "invalid_first_draw": 303,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 303,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Date of release from current crime main perpetrator",
+     "rules": "3.2",
+     "invalid_first_draw": 365,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 365,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Years prison sentence main perpetrator",
+     "rules": "4a, 4b, 5",
+     "invalid_first_draw": 106,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 106,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    }
+   ]
+  },
+  {
+   "max_attempts": 1,
+   "seconds": 8.0,
+   "invalid_first_draw": 980,
+   "fixed_by_resampling": 720,
+   "fallback_rows": 260,
+   "infeasible": 0,
+   "rounds_used": 1,
+   "rows_with_violation": 0,
+   "spmse_mean": 24.349,
+   "spmse_median": 26.404,
+   "spmse_max": 60.774,
+   "per_column": [
+    {
+     "column": "Age of main perpetrator",
+     "rules": "2",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Birthcity of main perpetrator",
+     "rules": "1",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Main evidence type",
+     "rules": "6.1, 6.2, 6.3, 6.4",
+     "invalid_first_draw": 217,
+     "fixed_by_resampling": 182,
+     "fixed_by_fallback": 35,
+     "infeasible": 0,
+     "redraw_rounds": 1
+    },
+    {
+     "column": "Date of previous crime main perpetrator",
+     "rules": "3.1",
+     "invalid_first_draw": 279,
+     "fixed_by_resampling": 213,
+     "fixed_by_fallback": 66,
+     "infeasible": 0,
+     "redraw_rounds": 1
+    },
+    {
+     "column": "Date of release from current crime main perpetrator",
+     "rules": "3.2",
+     "invalid_first_draw": 383,
+     "fixed_by_resampling": 322,
+     "fixed_by_fallback": 61,
+     "infeasible": 0,
+     "redraw_rounds": 1
+    },
+    {
+     "column": "Years prison sentence main perpetrator",
+     "rules": "4a, 4b, 5",
+     "invalid_first_draw": 101,
+     "fixed_by_resampling": 3,
+     "fixed_by_fallback": 98,
+     "infeasible": 0,
+     "redraw_rounds": 1
+    }
+   ]
+  },
+  {
+   "max_attempts": 10,
+   "seconds": 8.2,
+   "invalid_first_draw": 950,
+   "fixed_by_resampling": 858,
+   "fallback_rows": 92,
+   "infeasible": 0,
+   "rounds_used": 10,
+   "rows_with_violation": 0,
+   "spmse_mean": 24.349,
+   "spmse_median": 26.924,
+   "spmse_max": 60.916,
+   "per_column": [
+    {
+     "column": "Age of main perpetrator",
+     "rules": "2",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Birthcity of main perpetrator",
+     "rules": "1",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Main evidence type",
+     "rules": "6.1, 6.2, 6.3, 6.4",
+     "invalid_first_draw": 217,
+     "fixed_by_resampling": 217,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 4
+    },
+    {
+     "column": "Date of previous crime main perpetrator",
+     "rules": "3.1",
+     "invalid_first_draw": 286,
+     "fixed_by_resampling": 286,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 6
+    },
+    {
+     "column": "Date of release from current crime main perpetrator",
+     "rules": "3.2",
+     "invalid_first_draw": 342,
+     "fixed_by_resampling": 342,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 8
+    },
+    {
+     "column": "Years prison sentence main perpetrator",
+     "rules": "4a, 4b, 5",
+     "invalid_first_draw": 105,
+     "fixed_by_resampling": 13,
+     "fixed_by_fallback": 92,
+     "infeasible": 0,
+     "redraw_rounds": 10
+    }
+   ]
+  },
+  {
+   "max_attempts": 50,
+   "seconds": 8.3,
+   "invalid_first_draw": 950,
+   "fixed_by_resampling": 863,
+   "fallback_rows": 87,
+   "infeasible": 0,
+   "rounds_used": 50,
+   "rows_with_violation": 0,
+   "spmse_mean": 24.35,
+   "spmse_median": 26.924,
+   "spmse_max": 60.916,
+   "per_column": [
+    {
+     "column": "Age of main perpetrator",
+     "rules": "2",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Birthcity of main perpetrator",
+     "rules": "1",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Main evidence type",
+     "rules": "6.1, 6.2, 6.3, 6.4",
+     "invalid_first_draw": 217,
+     "fixed_by_resampling": 217,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 4
+    },
+    {
+     "column": "Date of previous crime main perpetrator",
+     "rules": "3.1",
+     "invalid_first_draw": 286,
+     "fixed_by_resampling": 286,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 6
+    },
+    {
+     "column": "Date of release from current crime main perpetrator",
+     "rules": "3.2",
+     "invalid_first_draw": 342,
+     "fixed_by_resampling": 342,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 8
+    },
+    {
+     "column": "Years prison sentence main perpetrator",
+     "rules": "4a, 4b, 5",
+     "invalid_first_draw": 105,
+     "fixed_by_resampling": 18,
+     "fixed_by_fallback": 87,
+     "infeasible": 0,
+     "redraw_rounds": 50
+    }
+   ]
+  },
+  {
+   "max_attempts": 100,
+   "seconds": 9.3,
+   "invalid_first_draw": 950,
+   "fixed_by_resampling": 863,
+   "fallback_rows": 87,
+   "infeasible": 0,
+   "rounds_used": 100,
+   "rows_with_violation": 0,
+   "spmse_mean": 24.353,
+   "spmse_median": 26.924,
+   "spmse_max": 60.916,
+   "per_column": [
+    {
+     "column": "Age of main perpetrator",
+     "rules": "2",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Birthcity of main perpetrator",
+     "rules": "1",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Main evidence type",
+     "rules": "6.1, 6.2, 6.3, 6.4",
+     "invalid_first_draw": 217,
+     "fixed_by_resampling": 217,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 4
+    },
+    {
+     "column": "Date of previous crime main perpetrator",
+     "rules": "3.1",
+     "invalid_first_draw": 286,
+     "fixed_by_resampling": 286,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 6
+    },
+    {
+     "column": "Date of release from current crime main perpetrator",
+     "rules": "3.2",
+     "invalid_first_draw": 342,
+     "fixed_by_resampling": 342,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 8
+    },
+    {
+     "column": "Years prison sentence main perpetrator",
+     "rules": "4a, 4b, 5",
+     "invalid_first_draw": 105,
+     "fixed_by_resampling": 18,
+     "fixed_by_fallback": 87,
+     "infeasible": 0,
+     "redraw_rounds": 100
+    }
+   ]
+  },
+  {
+   "max_attempts": 500,
+   "seconds": 13.1,
+   "invalid_first_draw": 950,
+   "fixed_by_resampling": 863,
+   "fallback_rows": 87,
+   "infeasible": 0,
+   "rounds_used": 500,
+   "rows_with_violation": 0,
+   "spmse_mean": 24.355,
+   "spmse_median": 26.924,
+   "spmse_max": 60.916,
+   "per_column": [
+    {
+     "column": "Age of main perpetrator",
+     "rules": "2",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Birthcity of main perpetrator",
+     "rules": "1",
+     "invalid_first_draw": 0,
+     "fixed_by_resampling": 0,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 0
+    },
+    {
+     "column": "Main evidence type",
+     "rules": "6.1, 6.2, 6.3, 6.4",
+     "invalid_first_draw": 217,
+     "fixed_by_resampling": 217,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 4
+    },
+    {
+     "column": "Date of previous crime main perpetrator",
+     "rules": "3.1",
+     "invalid_first_draw": 286,
+     "fixed_by_resampling": 286,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 6
+    },
+    {
+     "column": "Date of release from current crime main perpetrator",
+     "rules": "3.2",
+     "invalid_first_draw": 342,
+     "fixed_by_resampling": 342,
+     "fixed_by_fallback": 0,
+     "infeasible": 0,
+     "redraw_rounds": 8
+    },
+    {
+     "column": "Years prison sentence main perpetrator",
+     "rules": "4a, 4b, 5",
+     "invalid_first_draw": 105,
+     "fixed_by_resampling": 18,
+     "fixed_by_fallback": 87,
+     "infeasible": 0,
+     "redraw_rounds": 500
+    }
+   ]
+  }
+ ]
+}
