@@ -1,95 +1,227 @@
-# Hackathon- With Annike, Rayane, Bastian and Lukasz
-
 # synthpop-constraints
 
-User-defined business rules for [synthpop-py](https://github.com/duonl/synthpop-py), enforced **during synthesis**.
-Built for OneGov hackathon #3 (challenge 3, DUO). Licence: EUPL-1.2.
+**Rule-aware synthetic data generation, without compromising on statistical quality.**
 
-Rules go in as configuration (TOML/JSON) or through a small Python API. Out comes a regular synthpop-py
-`Synthesiser`. synthpop-py itself is not changed: the engine only uses its extension points
-`column_order`, `special_syn_method` and `BaseSynthMethod`.
+An open-source extension to DUO's [synthpop-py](https://github.com/duonl/synthpop-py), developed for the **OneGov AI Hackathon Series — Edition #3**, Challenge 3: *Synthetic data rules!*
+
+[![Tests](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![License](https://img.shields.io/badge/License-EUPL--1.2-blue)
+![Streamlit](https://img.shields.io/badge/Interface-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![OneGov](https://img.shields.io/badge/OneGov-Hackathon%20%233-orange)
+
+[Quick start](#quick-start) · [Results](#benchmark-results) · [Architecture](#architecture) · [Business rules](#define-your-own-business-rules) · [AI assistant](#ai-rule-assistant) · [Jury evidence](#challenge-requirements-and-evidence)
+
+---
+
+## Overview
+
+Synthetic data should not only look statistically realistic — it should also be logically possible.
+
+Traditional synthesis models learn relationships from data but do not inherently understand the business rules governing it. This can produce impossible combinations, such as a sixth-year HAVO student or an age difference that contradicts the underlying ages.
+
+**synthpop-constraints** solves this by incorporating user-defined business rules directly into the sequential synthesis process of synthpop-py.
+
+Our solution combines:
+
+- **Constraint-aware synthesis:** enforce business rules while generating data, rather than silently repairing invalid records afterwards.
+- **Statistical optimization:** improve the fidelity of synthetic datasets through calibrated selection.
+- **Reusable rule definitions:** configure new datasets through TOML, JSON or Python without modifying the engine.
+- **AI-assisted rule authoring:** translate natural-language requirements into validated, human-approved rules.
+- **Privacy-aware processing:** detect exact copies, report disclosure indicators and restrict information shared with external language models.
+- **Accessible interface:** manage the entire workflow through a local Streamlit application.
+
+The original synthpop-py library remains unchanged. Our implementation uses its existing extension points, making the solution independently maintainable and suitable for further review by DUO.
+
+## Results at a glance
+
+In our matched benchmark using DUO's challenge dataset, 50,000 generated rows and seed `2834727`:
+
+| Metric | synthpop-py baseline | Our max-fidelity mode |
+|---|---:|---:|
+| Generated rows | 50,000 | 50,000 |
+| Rows violating business rules | 35,862 | **0** |
+| Invalid rows | 71.72% | **0%** |
+| Business rules passing validation | 3/10 | **10/10** |
+| Mean S_pMSE ↓ | 21.92 | **12.37** |
+| Relative improvement in mean S_pMSE | — | **43.6%** |
+
+**Zero business rule violations, with improved statistical fidelity in the measured benchmark.**
+
+All four supported synthesis modes achieved zero violations of DUO's ten checkable business rules. Results were evaluated using the official challenge tooling.
+
+These are measured benchmark results, not universal guarantees for arbitrary datasets or rule configurations.
+
+[Full official evaluation](results/modes/official_evaluate.md) · [Multi-seed benchmark](results/modes/benchmark.md) · [Benchmark provenance](results/modes/provenance.json)
+
+---
+
+## Quick start
+
+### Installation
+
+Requirements: Python 3.11 or newer and Git.
+
+Clone the project and the official challenge repository into the same workspace:
+
+```bash
+git clone https://github.com/ann1ke/Hackathon-.git
+git clone https://github.com/govtechnl/onegov3-synthpop-py.git
+
+cd Hackathon-
+
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Install the application:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e ".[app]" "synthpop-py==1.0.0"
+```
+
+### Launch the application
+
+```bash
+streamlit run app.py
+```
+
+Open [localhost:8501](http://localhost:8501) in your browser.
+
+The application runs locally and does not require an external AI service for its core functionality.
+
+The official challenge repository provides DUO's reference dataset and evaluation tools. Without it, the application still supports custom CSV uploads and the built-in artificial students example.
+
+If the challenge repository is stored elsewhere, set the `ONEGOV3_REPO` environment variable to its location.
+
+### Quick Python example
+
+The package can also be used independently of the graphical interface.
 
 ```python
 import pandas as pd
-from synthpop_constraints import RuleSet, constrained_synthesiser, enforcement_report
+from synthpop_constraints.api import synthesise
 
-orig = pd.read_csv("data/Synthetic_Homicide.csv")
-rules = RuleSet.from_file("examples/homicide/rules.toml")
+original = pd.read_csv(
+    "../onegov3-synthpop-py/data/Synthetic_Homicide.csv"
+)
 
-synth = constrained_synthesiser(rules, orig, random_seed=2834727)   # a synthpop.Synthesiser
-syn = synth.fit(orig).generate(50_000)
+synthetic, report = synthesise(
+    data=original,
+    rules="examples/homicide/rules.toml",
+    mode="max_fidelity",
+    n=50_000,
+    seed=2834727,
+)
 
-rules.check(syn)              # violations per rule (works on any dataset, also without synthesis)
-enforcement_report(synth)     # what was done per column: resampled, fallback, infeasible
+print("Invalid rows:", report["rows_with_violation"])
+print("Mean S_pMSE:", report["quality"]["mean"])
+
+synthetic.to_csv("synthetic_output.csv", index=False)
 ```
 
-## Run the app
+The API accepts rule configurations as TOML, JSON, dictionaries or `RuleSet` objects.
 
-A web interface that connects everything: pick data, write rules (by hand or with the AI assistant), approve
-them, generate synthetic data and download the results.
+---
 
-```bash
-# Python 3.11+. The DUO example in the app reads DUO's dataset from the challenge repository:
-git clone https://github.com/govtechnl/onegov3-synthpop-py ../onegov3-synthpop-py   # or set ONEGOV3_REPO to a checkout
-pip install -e ".[app]"              # installs synthpop-py 1.0.0 and Streamlit (tested from 1.63 to 1.68)
-streamlit run app.py                 # opens http://localhost:8501 (served on this machine only)
+## Application
+
+The Streamlit application guides data scientists through five steps, from uploading a dataset to generating and evaluating synthetic data.
+
+| Step | Functionality |
+|---|---|
+| **01 — Data** | Upload a CSV or select the DUO or artificial students example. |
+| **02 — Rules** | Define business rules manually, edit TOML or use the optional AI assistant. |
+| **03 — Approval** | Validate rules, clarify ambiguities and approve, edit or reject individual rules. |
+| **04 — Generation** | Select synthesis mode, sample size and random seed. |
+| **05 — Results** | Compare rule violations, statistical quality and privacy indicators, then export results. |
+
+Users can download the synthetic dataset, approved rule configuration and evaluation reports, including the audit history.
+
+<!-- Optional: insert actual application screenshots here after uploading them. -->
+
+### Two ways to define rules
+
+**Manual rule authoring**
+
+A structured interface allows users to define conditions, constraints and target columns without writing Python. Rules can also be edited directly in TOML.
+
+**AI-assisted rule authoring**
+
+Users describe requirements in natural language. The assistant drafts structured rules, validates them and asks questions when requirements are ambiguous.
+
+No AI-generated rule enters the synthesis process without human approval.
+
+---
+
+## Architecture
+
+Our implementation separates business logic, synthesis, statistical evaluation and user interaction.
+
+```mermaid
+flowchart TD
+    A["Original dataset"] --> E["Rule-aware synthesis"]
+    B["Manual rule authoring"] --> D["Validated rule configuration"]
+    C["Optional AI assistant"] --> H["Human approval"]
+    H --> D
+    D --> P["Dependency and column-order planner"]
+    P --> E
+    E --> F["DUO synthpop-py"]
+    F --> G["Rule-valid synthetic candidates"]
+    G --> I["Mode-specific statistical calibration"]
+    I --> J["Copy and disclosure checks"]
+    J --> K["Rule and statistical evaluation"]
+    K --> L["Synthetic dataset and evaluation report"]
 ```
 
-Without that checkout the app still works with your own CSV and with the artificial students example.
+### Core synthesis engine
 
-The app greets you by your first name (kept only in the browser session: never saved, logged, exported or sent
-to the AI; approvals are recorded as "data owner") and then guides you through five steps, shown at the top:
+The engine integrates with synthpop-py through `column_order`, `special_syn_method` and `BaseSynthMethod`.
 
-1. **Data**: upload a CSV, or use an example: DUO's homicide dataset (found in `../onegov3-synthpop-py`, or set
-   `ONEGOV3_REPO=/path/to/onegov3-synthpop-py`) or the artificial students dataset.
-2. **Rules**: choose how to write them.
-   - **Build them myself** (no AI): a form with dropdowns (column, condition, value or another column, and an
-     optional "only when") writes each rule as TOML for you. The TOML can also be edited directly; it starts
-     from a short commented template, or from the example's rule file.
-   - **Describe them in plain English**: the AI rule assistant drafts rules, checks them with the deterministic
-     validator, asks a question when the text is ambiguous, and always asks how empty values count for columns
-     that can be empty. Choosing an option applies it without a model call. Model: GreenPT (EU, default
-     `glm-5.3`, the benchmarked model) or any local OpenAI-compatible server (e.g. Ollama:
-     `http://localhost:11434/v1`), set under "Assistant settings".
-3. **Check and approve**: one list with every rule, its status and the reason (holds in the original data, how
-   often it fires on scrambled test data, warnings). **Accept all valid rules** accepts only rules that passed
-   every check without errors, warnings or open questions; the others stay in the list for an individual
-   decision: accept (warnings must be acknowledged), edit (creates a new version) or reject with a reason.
-   **Nothing is used without approval.**
-4. **Generate**: choose the mode, number of rows and seed. Every mode registered in
-   `synthpop_constraints.api` appears here automatically. "Also generate without rules" runs synthpop-py's
-   defaults as the "before" picture.
-5. **Results**: violations per rule before vs after, S_pMSE (lower is better), a chart, and downloads: the
-   synthetic CSV, the approved rules (TOML, with approvals) and a report (JSON with the full hash-chained audit
-   log, and Markdown).
+It introduces five complementary mechanisms:
 
-The look is one fixed light theme with a single orange accent, set in `.streamlit/config.toml`.
+1. **Dependency-aware ordering:** prerequisite columns are synthesized before columns whose values depend on them.
+2. **Constrained synthesis:** candidate values are checked against the rules applicable to the current column.
+3. **Targeted resampling:** invalid proposals are regenerated, with bounded attempts and explicitly reported fallback behavior.
+4. **Rule-aware predictors:** deterministic features help the underlying CART model learn when particular values are permitted.
+5. **Derived columns:** deterministic values are calculated from already synthesized columns instead of being independently generated.
 
-**Privacy and keys.** The AI only receives column names and types (with the share of empty values), your own
-rule texts and lookup tables, and counts from the checks (below 10 hidden). **Never data rows.** Category labels
-that occur in at least 10 rows are shared only if you tick that box; an expander shows exactly what the AI can
-see. The API key comes from `GREENPT_API_KEY` or the password field. It is kept in memory for the browser
-session only, never written to disk, logs or downloads.
+For example, an age difference is derived from the two generated ages rather than independently sampled.
 
-The app is a thin layer over one entry point, which scripts can use directly:
+Impossible configurations are reported explicitly. The high-level synthesis API raises an error when the requested rules cannot be satisfied instead of silently returning infeasible records.
 
-```python
-from synthpop_constraints.api import synthesise, available_modes
+### Statistical calibration
 
-synthetic, report = synthesise(data, "examples/students/rules.toml", mode="fast", n=5_000, seed=7)
-report["rows_with_violation"], report["quality"]["mean"]       # violations and S_pMSE, the same for every mode
-```
+The optimization layer selects from larger pools of rule-valid synthetic candidates to better reproduce the original dataset's marginal and pairwise distributions.
 
-`rules` can be a `RuleSet`, a dict, a `.toml`/`.json` path, TOML text or `None`. Invalid input (a missing column,
-an invalid rule, an unknown mode) raises `SynthesisInputError` with a message for people. New modes are added with
-`register_mode(name, run, label=..., description=...)`; the app lists them without changes.
+This separates two complementary objectives:
+
+- **Logical validity:** records must satisfy the approved business rules.
+- **Statistical utility:** the synthetic dataset should preserve meaningful distributions and relationships.
+
+The calibration layer is evaluated against both the original data and unseen holdout data to investigate overfitting.
+
+---
+
+## Benchmark results
 
 <!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
 ## Result at the official settings (50,000 rows, seed 2834727)
 
-One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
-input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
-`scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
+One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
+
 `python -m rulecheck <file> --strict` exits with 0 for every mode.
 
 | Rule (DUO's rulecheck) | baseline (synthpop-py defaults) | `fast` | `balanced` | `high_fidelity` | `max_fidelity` |
@@ -115,28 +247,17 @@ input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scor
 | Platform | macOS-26.6.2-arm64-arm-64bit-Mach-O |
 | Command | `python benchmarks/benchmark_modes.py --challenge <onegov3-synthpop-py> --workers 6` |
 
-**About the baseline.** DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
-reports 35,935 violating rows and S_pMSE 22.41 for the same seed. On our machine DUO's unmodified
-`scripts/baseline.py`, in a fresh environment with synthpop-py 1.0.0 from PyPI, gives the baseline shown above. We
-have not established which difference in platform or packages causes this; DUO's docs say to expect small
-differences between environments. Compare each mode with the baseline of the same run, as this table does, and not
-with a baseline from another machine.
+**About the baseline.** DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md) reports 35,935 violating rows and S_pMSE 22.41 for the same seed. On our machine DUO's unmodified `scripts/baseline.py`, in a fresh environment with synthpop-py 1.0.0 from PyPI, gives the baseline shown above. We have not established which difference in platform or packages causes this; DUO's docs say to expect small differences between environments. Compare each mode with the baseline of the same run, as this table does, and not with a baseline from another machine.
 
 ## Modes: quality against cost
 
-`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns
-`(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered
-there with `register_mode`, so the app lists them. **No mode returns an exact copy of a real record**: such rows are
-replaced by newly generated ones. Near-copies (one column differs from a real record) are replaced too when they are
-rare, as on DUO's data. The report and the app show the privacy results (copies removed, near-copies, distance to
-the closest real record).
+`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns `(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered there with `register_mode`, so the app lists them.
 
-`fast` is the engine described below. The other modes let it generate a larger pool of rule-valid rows and keep the
-rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a guard that
-keeps the distance to real records where the engine has it. `max_fidelity` builds half of its pool with smoother
-trees, which makes it both more accurate and further from the real records.
+No successfully returned dataset from this high-level API contains an exact copy of an input record. Such rows are replaced with newly generated ones. Near-copies (one column differs from an input record) are replaced too when they are rare, as on DUO's data. The report and the app show the privacy results.
 
-| 50,000 rows, 5 seeds | S_pMSE mean | violating rows | exact copies | near-copies per 50,000 | closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | seconds |
+`fast` is the core constraint-aware engine. The other modes generate a larger pool of rule-valid rows and select those that better reproduce the original data's one-way and two-way distributions. `max_fidelity` builds half of its pool with smoother trees.
+
+| 50,000 rows, 5 seeds | S_pMSE mean | Violating rows | Exact copies | Near-copies per 50,000 | Closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | Seconds |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | baseline (synthpop-py defaults) | 22.08 | 36,092 | 0.6 | 4.5 | 0.1177 | 187.7 | 4.0 |
 | `fast` | 24.22 | **0** | **0** | 0.0 | 0.1181 | 200.4 | 5.4 |
@@ -146,388 +267,417 @@ trees, which makes it both more accurate and further from the real records.
 
 Read this table with three things in mind:
 
-- **The selection step uses the one- and two-way tables of the original data,** the same kind of table S_pMSE
-  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
-- **Near-copies** are removed only where copies and near-copies are rare (at most 1% of the rows); on data with few
-  or coarse columns they are counted and reported instead.
+- **The selection step uses the one- and two-way tables of the original data**, the same kind of table S_pMSE scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
+- **Near-copies** are removed only where copies and near-copies are rare (at most 1% of the rows); on data with few or coarse columns they are counted and reported instead.
 - **These are signals, not a privacy guarantee.**
 
-A configuration with a lower official score (8.30) exists and stays **rejected**: it makes
-55.6 exact copies per 50,000 rows and is 56% worse than `fast` on unseen data. What each
-mode does, the evidence, what worked and what did not, and the limitations are in [docs/modes.md](docs/modes.md);
-all runs are in [results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
+An experimental configuration with a lower S_pMSE (8.30 averaged over five seeds) remains **rejected**: it makes 55.6 exact copies per 50,000 rows on average and is 56% worse than `fast` on unseen data.
+
+What each mode does, the evidence, what worked and what did not, and the limitations are in [docs/modes.md](docs/modes.md); all runs are in [results/modes/benchmark.md](results/modes/benchmark.md).
 
 <!-- modes:end -->
 
-## Earlier run of the first engine (historical)
+### Why not simply discard invalid records?
 
-This is the first engine (now the `fast` mode) as measured on 8 December, before exact copies were removed and
-before the other modes existed. It is kept because it also shows the 'discard violating rows' alternative. For
-current numbers use the table above.
+We also evaluated a generate-and-discard approach during the development of the first constraint engine.
 
-Measured with DUO's `scripts/evaluate.py` (rulecheck + pairwise S_pMSE). The full table is in
-[results/official_comparison.md](results/official_comparison.md).
+| Approach — historical experiment | Invalid rows | Mean S_pMSE ↓ |
+|---|---:|---:|
+| Unconstrained baseline | 35,862 | 21.92 |
+| Generate and discard invalid records | 0 | 114.89 |
+| Initial in-synthesis constraint engine | 0 | 24.32 |
 
-| Rule | baseline (synthpop-py defaults) | **rules during synthesis (ours)** | discard violating rows |
-|---|---:|---:|---:|
-| 1 Birth city lies in birth country | 297 | **0** | 0 |
-| 2 Age difference matches both ages | 35,499 | **0** | 0 |
-| 3.1 Previous crime not after current crime | 302 | **0** | 0 |
-| 3.2 Release not before current crime | 348 | **0** | 0 |
-| 4 Max 10 years; empty if unsolved | 0 | **0** | 0 |
-| 5 Minors max 5 years, with exception | 124 | **0** | 0 |
-| 6.1 No evidence if unsolved | 0 | **0** | 0 |
-| 6.2 Bullets/ballistics only with firearm | 0 | **0** | 0 |
-| 6.3 No confession if mentally disturbed | 15 | **0** | 0 |
-| 6.4 Confession only if record complete | 210 | **0** | 0 |
-| **Rows with at least 1 violation** | 35,862 (71.7%) | **0** | 0 |
-| S_pMSE mean / median / max (lower is better) | 21.92 / 23.55 / 54.86 | **24.32 / 26.75 / 58.43** | 114.89 / 51.51 / 1775.63 |
+Discarding invalid records achieved logical validity but severely distorted statistical relationships.
 
-`python -m rulecheck results/enforce_n50000_seed2834727.csv --strict` exits with 0. Our baseline file is
-byte-identical to the one `scripts/baseline.py` writes. The run takes 4.4 s, against 4.1 s for the baseline; 100,000 rows take 7.4 s.
+This demonstrates why business rules should be integrated into synthesis rather than treated solely as a post-processing step.
 
-Environment: Python 3.12.16, synthpop-py 1.0.0, pandas 3.1.2, scikit-learn 1.9.1, numpy 2.5.5.
-The baseline numbers differ slightly from DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
-(for example 35,862 against 35,935 violating rows). DUO's docs say to expect this with other package versions.
+These earlier results predate the current statistical calibration and copy-control mechanisms.
 
-A visual comparison is in [results/chart.html](results/chart.html).
+See [historical experiment results](results/comparison.md) and [multi-seed comparisons](results/seeds.md).
 
-## How it works
+---
 
-```
-rules.toml ──► RuleSet ──► plan_column_order ──► Synthesiser(column_order=…, special_syn_method={…})
-                                                     │
-                     derived column ──────────────► DerivedMethod      (passive synthesis)
-                     column where a rule acts ────► ConstrainedMethod  (wraps CartMethod or any method)
-```
+## Define your own business rules
 
-1. **Rules are data.** A constraint is `if <condition> then <requirement>` on one row. A derivation says that a
-   column *is* an expression of other columns. Expressions use a small, safe language: Python's `ast` with a
-   whitelist, so a rule file can never execute code. It supports lookup tables and aliases.
-2. **Order.** A rule can only steer a column if its other columns are already synthesised. Each rule names a
-   `target`, the column it steers. `plan_column_order` does a stable topological sort, so it moves only the
-   columns a rule requires and keeps the rest of your preferred order. For DUO's rules, only two columns move:
-   'Main evidence type' goes after the columns that rule 6.4 needs, and 'Birthcity' goes after 'Birthcountry'.
-   Impossible (cyclic) requirements raise an `OrderingError` that names the columns involved.
-3. **Enforcement inside the synthesis method** (`ConstrainedMethod`), per row:
-   1. draw from the base method, by default CART: a value from the leaf the row falls in;
-   2. if the row breaks a rule, **draw again from the same conditional distribution**, only for the rows that
-      break it (up to `max_attempts`). This is rejection sampling: the accepted value follows CART's
-      distribution restricted to valid values, P(y | x, rules hold). Values are not overwritten or invented;
-   3. if that fails, a **fallback** picks a valid value among the column's observed values, weighted by
-      frequency. It keeps the base method's decision on missing versus present where possible;
-   4. if no observed value is valid, the row is **infeasible**. It is reported, never hidden: the method warns
-      (default) or raises (`on_infeasible="raise"`). `synthesise()` raises in every mode, `fast` included: it
-      returns no data rather than rows that break a rule.
+Business rules are kept separate from the synthesis engine. A data scientist can adapt the package to another dataset without changing the implementation.
 
-   A **derived column is never adjusted**: its value is computed. A rule that mentions a derived column (say
-   `margin >= 0` with `margin = x - y`) is enforced on the last of the columns it is computed from, with the
-   derived value computed there to judge the rule. The final check in `synthesise()` also verifies every derived
-   column against its formula (`report["derivations"]`); a wrong derived value counts as a row with a violation.
+### Example: Dutch education data
 
-   Every step is counted in `enforcement_report(synth)`. In the official run, 945 rows broke a rule at the
-   first draw: 853 were fixed by redrawing, 92 sentences (0.18% of rows) by the fallback; 0 rows were infeasible.
-4. **Rule features.** Rejection alone makes values that are allowed in only a few rows rarer than they should
-   be. A confession needs a complete record, and CART's leaves mix complete and incomplete records, so the
-   confession draws for incomplete rows get rejected and nothing makes up for them. `ConstrainedMethod`
-   therefore gives the base method one extra 0/1 predictor per value of the column: "is this value allowed for
-   this row?". CART can then learn how often a value occurs *where it is allowed*. This feature is generic
-   and on by default for columns with at most 20 distinct values. It is the largest single quality gain (see
-   below).
-5. **Derivation** (`DerivedMethod`): a column that allows exactly one value is computed, not synthesised
-   (like passive synthesis in R synthpop). `missing="propagate"` (empty when an input is empty) or
-   `missing="model"` (CART learns *when* it is empty, the expression gives the value).
-
-Randomness goes through synthpop-py's `RandomStateManager`, so the same seed gives the same data.
-
-## How to add a rule
-
-No code changes are needed. Add a block to your rule file:
+A school year must be valid for its school type.
 
 ```toml
+[tables.max_year]
+vmbo = 4
+havo = 5
+vwo = 6
+
 [[rules]]
-id = "7"
-description = "A (step)child victim always has a known context"   # a candidate found by suggest_rules.py
-if = "relationship == '(Step)Child'"         # optional; without it the requirement always applies
-then = "notna(context)"                      # must hold whenever 'if' holds
-target = "relationship"                      # the column that is steered; the rule's other columns come first
+id = "year"
+description = "The school year fits the school type"
+if = "notna(school_type)"
+then = "school_year <= max_year[school_type]"
+target = "school_year"
 ```
 
-Then check that your rules hold in the original data and see where they will act:
+The configuration defines:
 
-```python
-rules = RuleSet.from_file("my_rules.toml")
-rules.check(original)                        # should be 0 everywhere; a warning is also raised during fit
-synthesis_plan(rules, original.columns)      # column order, moved columns, rules per column
-```
+| Field | Purpose |
+|---|---|
+| `id` | Unique rule identifier |
+| `description` | Human-readable explanation |
+| `if` | Optional activation condition |
+| `then` | Constraint that must hold |
+| `target` | Column whose synthesis is constrained |
 
-Other building blocks:
+The engine resolves dependencies and ensures that the required input columns are available before enforcing the constraint.
+
+### Derived columns
+
+Some values should be computed rather than independently synthesized.
 
 ```toml
-[aliases]                                    # short names for long column names
-age_victim = "Age of victim"
-
-[tables.cities_in_country]                   # lookup table: key -> allowed values (or a single value)
-"Netherlands" = ["Amsterdam", "Rotterdam"]
-
-[[rules]]
-id = "1"
-if = "notna(birthcity_perp)"
-then = "birthcity_perp in cities_in_country[birthcountry_perp]"
-target = "birthcity_perp"
-
-[[derive]]                                   # a column that follows from others
-column = "age_diff"
-expression = "abs(age_perp - age_victim)"
-missing = "propagate"                        # or "model"
-```
-
-The same in Python:
-
-```python
-from synthpop_constraints import Constraint
-rule = Constraint("7", when=rules.expression("relationship == '(Step)Child'"),
-                  then=rules.expression("notna(context)"), target="Victim-perpetrator relationship")
-rules = rules.replace(constraints=[*rules.constraints, rule])
+[[derive]]
+column = "graduation_date"
+expression = "enrolment_date + days_to_graduate"
+missing = "propagate"
 ```
 
 ### Expression language
 
-| | |
-|---|---|
-| columns | `` `Column with spaces` ``, a bare name, or an alias |
-| literals | numbers, `'text'`, `True`/`False`, lists `['a', 'b']` |
-| operators | `+ - * / // %`, `== != < <= > >=` (chains allowed), `in`, `not in`, `and`, `or`, `not`, `a if c else b` |
-| functions | `isna(x)`, `notna(x)`, `all_notna(a, b, …)`, `any_na(a, b, …)`, `abs`, `round(x, d)`, `minimum`, `maximum` |
-| lookup tables | `x in TABLE[key]` (membership), `TABLE[key]` (value) |
+The rule language supports:
 
-**Missing values follow pandas**, so a rule gives the same answer as the equivalent pandas code. A comparison
-with a missing value is false, except `!=`, which is true. `x in [...]` is false when `x` is missing, and
-arithmetic with a missing value is missing. State explicitly what a missing value means, with
-`isna`/`notna`: for example `if = "notna(end)"`, `then = "end >= start"`.
+- Numerical and logical comparisons.
+- Arithmetic expressions.
+- Conditional requirements.
+- Membership checks and lookup tables.
+- Missing-value handling with `isna()` and `notna()`.
+- Column aliases and deterministic derivations.
 
-### Second dataset (S1)
+Expressions are evaluated through a restricted expression implementation rather than unrestricted execution of arbitrary Python code.
 
-[examples/students](examples/students) applies the same engine to an artificial pupils dataset ("no year 5 of
-vmbo"), with only a different `rules.toml`. The data is generated by a seeded script; no real data is involved.
-`python examples/students/run_example.py`: synthpop-py defaults break the registration-date rule in 680 of
-20,000 rows; with the rules there are 0, at similar quality (mean S_pMSE 4.36 vs 4.68, max 13.77 vs 12.12).
+Missing values follow the package's pandas-based semantics. Users should explicitly specify how missing values affect each rule.
 
-## Comparing approaches (C1) and the trade-off (S4)
+See the complete [DUO rule configuration](examples/homicide/rules.toml), [students rule configuration](examples/students/rules.toml) and [expression implementation](src/synthpop_constraints/expressions.py).
 
-`python examples/homicide/run_experiments.py` (all at 50,000 rows, seed 2834727; full output in
-[results/comparison.md](results/comparison.md)):
+### Generalization beyond DUO's challenge dataset
 
-| Approach | Violating rows | S_pMSE mean | max |
-|---|---:|---:|---:|
-| baseline: synthpop-py defaults | 35,862 | 21.92 | 54.86 |
-| discard: generate 4×, drop every row that breaks a rule (72% discarded) | 0 | 114.89 | 1775.63 |
-| order only: our column order, no rules | 35,797 | 22.36 | 50.47 |
-| **ours** | **0** | **24.32** | **58.43** |
-| ours in the default CSV order, rule 6.4 split over columns 15-19 | 0 | 25.61 | 103.03 |
-| ours, age difference constrained instead of derived | 0 | 25.13 | 88.47 |
-| ours without rule features | 0 | 31.52 | 361.45 |
+To demonstrate that the solution is dataset-independent, we applied the same engine to an artificial students dataset containing school types, school years, grades and registration information.
 
-One seed can mislead, so `python examples/homicide/benchmark_seeds.py --seeds 5` repeats the main variants
-over 5 seeds ([results/seeds.md](results/seeds.md)). The differences are paired with the baseline, seed by seed:
-
-| Approach | mean S_pMSE (5 seeds) | Δ vs baseline |
+| 20,000 synthetic student records | Baseline | Max fidelity |
 |---|---:|---:|
-| baseline | 22.02 | – |
-| order only | 22.22 | +0.20 ± 0.20 |
-| **ours** | **24.33** | **+2.31 ± 0.36** |
-| ours, rule 1 steering the country instead of the city | 24.92 | +2.90 ± 0.28 |
-| ours without rule features | 31.85 | +9.83 ± 1.07 |
+| Rows violating business rules | 680 | **0** |
+| Mean S_pMSE ↓ | 4.365 | **3.859** |
 
-**What it costs, and why it is worth it.**
+No changes to the core constraint engine were required.
 
-- *Discarding* violating rows is the worst option. Rule 2 fails in 71% of rows, and which rows survive depends
-  on the ages, so the age distributions collapse (S_pMSE of the age difference rises from 18 to 1,776). This is
-  the hidden cost of "repair afterwards".
-- *Enforcing during synthesis* costs +2.3 S_pMSE on average (about 10%), consistently over seeds. The order
-  change accounts for +0.2 of that. In exchange, no row breaks a rule (the baseline breaks one in 72% of rows).
-- *Where the cost sits* (the per-column distances are in results/comparison.md):
-  - **Age difference** (total variation distance from the original 0.038 → 0.060). The baseline's age
-    difference only *looked* closer to the original because it was copied from other records: in 71% of
-    rows it contradicted the two ages. Derived from the synthetic ages, it inherits how well CART models
-    the *pair* of ages. That is an honest cost, not a new error.
-  - **Main evidence type**: confession share is 0.47% (original 0.93%, baseline 0.73%; 0.13% without rule
-    features). A confession requires 18 filled-in columns, and CART does not fully learn that pattern.
-- Choices we measured and **rejected**:
-  - *A separate model per "which values are allowed" pattern (stratification).* Small groups trigger
-    synthpop-py's rare-category disclosure warning: more copying of original values, so a privacy risk. They
-    also crash its encoders on categories unseen in the group. Rejected for privacy reasons.
-  - *A Bayes correction of the leaf distribution* (P(y | leaf) × P(pattern | y)). It restores the confession
-    share (0.91%), but it double-counts what the leaf already knows: bullets/ballistics rise from 5.0% to
-    8.0%, and the mean S_pMSE is worse (27.3).
-  - *Steering the country for rule 1* instead of the city: worse over 5 seeds (+2.90 vs +2.31). Given the
-    country, CART draws a valid city at the first attempt.
+Near-copies remain common in this low-dimensional dataset and are reported rather than automatically removed. This illustrates why privacy indicators must be interpreted in the context of each dataset.
 
-## Suggested missing rules (C3)
+[Students example](examples/students/) · [Second-dataset benchmark](results/modes/students.json)
 
-`python examples/homicide/suggest_rules.py` searches the original data for missingness, order and implication
-patterns that hold without exception. It keeps only those that are unlikely to hold by chance (p < 0.001
-under independence) and labels the ones that a known rule already covers
-([results/candidate_rules.md](results/candidate_rules.md)). They are questions for the data owner, never
-applied automatically. Examples of new candidates:
+---
 
-- *Release date empty ⇔ sentence empty* (381 rows, p ≈ 1e-202).
-- *Solved ⇒ main evidence filled in* (1,123 rows). Rule 6.1 only says unsolved ⇒ empty.
-- *'(Step)Child' ⇒ context filled in* (74 rows, p ≈ 3e-5). Synthetic data breaks this 28 times, with or
-  without our rules, because it is not in the rule set.
+## AI rule assistant
 
-## AI rule assistant (optional; GreenPT)
+The optional AI assistant bridges the gap between domain knowledge and executable business rules.
 
-An optional agent helps a data scientist go from rules **in plain language** to approved rules in this
-engine's format. It drafts rules, checks them with deterministic tools, asks the data owner where the text
-is ambiguous, revises rejected drafts, and reviews candidate rules (C3). A person approves every rule; the
-engine above enforces them. Architecture, privacy measures, HTTP interface and limitations:
-[docs/agent.md](docs/agent.md).
+A data scientist can describe a requirement in plain language. The assistant converts it into the structured rule format, uses deterministic validation tools, asks clarification questions and presents the result for human approval.
 
-**Where GreenPT is used, and why** (as GreenPT's integration guide asks): only to turn requirement text into
-draft rules, clarification questions and explanations, through GreenPT's OpenAI-compatible EU endpoint
-(model `glm-5.3`, temperature 0, fixed seed). The model **never** sees a data row, never decides whether a
-record is valid and never produces a data value: it gets a privacy-filtered description of the columns, and
-counts below 10 are suppressed. Every prompt and response is in a hash-chained audit log and recorded in
-cassettes, so the runs below can be replayed offline. The model is replaceable: any OpenAI-compatible server
-(also a local one) via `RULE_AGENT_BASE_URL` / `RULE_AGENT_MODEL`; without a model, rules are written, validated,
-approved and exported by hand.
+```mermaid
+flowchart TD
+    A["Natural-language requirement"] --> B["Privacy-filtered metadata"]
+    B --> C["GreenPT or local language model"]
+    C --> D["Structured rule draft"]
+    D --> E["Deterministic validation"]
+    E --> F{"Rule requires clarification?"}
+    F -->|Yes| G["Ask the data owner"]
+    G --> C
+    F -->|No| H["Human review and approval"]
+    H -->|Revise| C
+    H -->|Approve| I["Approved TOML rule"]
+    I --> J["Deterministic synthesis engine"]
+```
 
-### What it adds, measured
+### GreenPT integration
 
-`python examples/agent/benchmark.py` gives the agent DUO's rules **as worded in the challenge brief**
-([examples/agent/homicide_requirements.toml](examples/agent/homicide_requirements.toml)) and compares the
-result with DUO's `rulecheck`. A requirement counts as correct only if the drafted rule flags **exactly** the
-same rows as rulecheck on the original data, DUO's 50,000-row baseline synthetic data and held-out scrambled
-data (each column permuted independently). A simulated data owner answers questions with DUO's documented
-clarifications (docs/business-rules.md), and only the questions the agent asks.
+The assistant supports the GreenPT OpenAI-compatible API, using `glm-5.3` in the recorded benchmark.
 
-**Scope of these numbers: one model (GreenPT `glm-5.3`), one repeat.** Runs with more repeats and with other
-models were stopped before they finished and are not reported. Read them as one worked example, not as a
-statistical result. Full output: [results/agent/benchmark.md](results/agent/benchmark.md).
+GreenPT is used for:
 
-The agent **always asks how empty values count**: `submit_rules` refuses a submission unless every requirement
-whose rules use a column that can be empty has a question tagged `empty_values` (or had one answered). This is
-enforced in code, not left to the prompt.
+- Translating natural-language requirements into structured rules.
+- Identifying ambiguities and asking clarification questions.
+- Explaining validation results.
+- Reviewing candidate business rules discovered from data.
 
-| Condition (glm-5.3, 1 repeat) | Correct (of 11) | Model calls | What happened |
-|---|---:|---:|---|
-| One structured call from the brief, no tools | 7 | 1 | Silently picks interpretations for 1, 2, 6.2, 6.4 |
-| Agent: tools + validation + review round, no answers yet | 7 | 7 | 20 tool calls; 1 submission refused by validation; 10 questions, one per requirement (all but 6.5) |
-| … + data owner answers its questions | **11** | +3 | 1, 2, 6.2 and 6.4 fixed; one follow-up question (6.3) left open |
-| … + owner reviews the drafts at approval | 11 | +0 | Nothing to reject |
-| Ablation: agent without the review round, + answers | 11 | 4 + 3 | Same result with half the input tokens (76k vs 150k) |
-| One structured call given all of DUO's clarifications up front | 11 | 1 | Upper bound on information |
+The model does not generate synthetic records, decide whether individual records satisfy rules or replace the deterministic constraint engine.
 
-For comparison, the previous run (commit `f105cbb`, same model, before the agent always asked about empty values)
-asked 3 questions and reached 8/11 after the answers; it reached 11/11 only after the owner rejected 1, 2 and 6.2
-at approval.
+The model provider is replaceable through an OpenAI-compatible interface, including local model servers. Core synthesis and manual rule authoring work without an external AI service.
 
-Synthesis with the agent's rules (50,000 rows, seed 2834727):
+### Measured contribution
 
-- **Benchmark (simulated approval):** **0 rows that break a DUO rule**, S_pMSE mean / median / max **24.32 / 26.75 /
-  58.43**, the same as our hand-written rules.toml. The simulated approval closes the open follow-up question on 6.3
-  without an answer.
-- **Demo (`examples/agent/demo.py`, same recording, the real approval gate):** the data owner answers the 6.3
-  follow-up by choosing an option (no model call). The demo picks the option that is DUO's rule, i.e. the only one
-  that flags the same rows as rulecheck ("empty context with a confession is allowed by 6.3"; 6.4 covers
-  completeness). Then 6.3 is approved and the result is **0 rows that break a DUO rule**, S_pMSE **24.32 / 26.75 /
-  58.43**, the same as the benchmark.
-- **The approval gate at work (unanswered question → rule not approved):** before the demo answered that follow-up,
-  the gate refused to approve 6.3 while its question was open, so 6.3 was not enforced: 20 rows (0.04%) broke 6.3,
-  S_pMSE mean 24.24. A rule does not slip through with an open question.
+We compared a single structured LLM call with our interactive agent workflow.
 
-What we conclude from this run, and what we do not:
+| Approach | Correct interpretations |
+|---|---:|
+| One-shot LLM call from the challenge brief | 7/11 |
+| Agent with validation and data-owner clarification | **11/11** |
+| One-shot LLM call with all documented clarifications provided | 11/11 |
 
-- **Writing the expression is not the hard part.** Given complete information, one call drafts all 11 rules
-  correctly. The brief alone is ambiguous (empty values, scope); a one-shot model fills the gaps silently,
-  and its rules still pass the original data, so nothing looks wrong.
-- **Asking about empty values every time closed the gap here.** The four rules the one-shot call got wrong were
-  all fixed by the owner's answers. The price is the owner's time: 10 questions instead of 3.
-- **The review round added nothing in this run** once the agent always asks (11/11 either way, at twice the input
-  tokens). One run is not enough to drop it.
-- **Unanswered questions block approval.** The approval gate kept rule 6.3 out until its follow-up was answered
-  (20 rows broke it meanwhile); one option click by the owner closed it.
-- **Guardrails are deterministic.** Validation refused one submission in this run. In earlier, unrecorded
-  development runs it caught model drafts with a signed age difference that the original data contradicts
-  (Mistral-small) and an unsteered rule 6.4 whose enforcement column could not repair violations (GLM-5.3;
-  the engine reported 383 infeasible rows before we added that check). Wrong label case, unknown columns and
-  type errors are covered by the offline tests.
+Correctness means the drafted rule flags exactly the same rows as DUO's reference checker on the original dataset, the baseline synthetic dataset and held-out scrambled data.
 
-### Suggested rules with the agent (C3)
+The benchmark covers one model and one recorded repeat, with a simulated data owner using DUO's documented clarifications. It demonstrates the value of resolving ambiguity but does not establish a general model-performance guarantee.
 
-`python examples/agent/suggest_with_agent.py` (one GreenPT call;
-[results/agent/suggestions.md](results/agent/suggestions.md)): the 14 candidates of the deterministic search,
-each with its evidence, a plain-language question for the data owner and the model's assessment (e.g.
-*release date and sentence missing together*: likely a data artefact; *solved ⇒ main evidence recorded*:
-likely a business rule). The model also proposed 5 rules from domain knowledge; **all 5 were contradicted
-by the data and dropped** by the evidence check. Nothing is applied without a person adopting and approving it.
+The agent's approval mechanism also prevents rules with unresolved clarification questions from being enforced.
 
-### Try it
+[Agent architecture](docs/agent.md) · [Agent benchmark](results/agent/benchmark.md) · [Recorded sessions](results/agent/cassettes/)
+
+### Discovering candidate rules
+
+The package can identify potential missing business rules through deterministic analysis of patterns in the original dataset.
+
+The optional AI assistant reviews these candidates and translates them into questions for the data owner.
+
+Candidate rules are never automatically adopted. They require evidence, validation and human approval.
+
+[Candidate rules](results/candidate_rules.md) · [AI-reviewed suggestions](results/agent/suggestions.md)
+
+---
+
+## Digital autonomy, privacy and governance
+
+The project is designed around the OneGov theme of digital autonomy and sovereignty.
+
+| Principle | Implementation |
+|---|---|
+| Open source | European Union Public Licence, EUPL-1.2 |
+| Local execution | Core synthesis and evaluation run locally |
+| No mandatory AI dependency | Manual rules and deterministic synthesis work without an LLM |
+| Provider independence | Replaceable OpenAI-compatible model interface |
+| Human oversight | Explicit approval of AI-generated business rules |
+| Auditability | Rule versions, validation results and hash-chained audit history |
+| Reproducibility | Recorded seeds, benchmark provenance and automated tests |
+| Compatibility | Existing synthpop-py extension points; no upstream modification |
+
+### Privacy controls
+
+The synthesis API checks for exact copies of input records, reports near-copies and measures distance to the closest input record.
+
+The AI assistant applies a separate information-sharing boundary:
+
+- Dataset rows are not transmitted to the language model.
+- The model receives permitted schema metadata, user-supplied requirements, lookup tables and filtered validation information.
+- Validation counts below ten are suppressed.
+- Category labels are shared only when explicitly enabled and subject to the applicable frequency threshold.
+- API keys are obtained from environment variables or session-only input and are not intended to be persisted in reports or logs.
+
+Users should avoid including sensitive personal information in manually entered requirements or lookup tables.
+
+Synthetic data and disclosure indicators do not establish formal anonymity, GDPR compliance or differential privacy.
+
+---
+
+## Challenge requirements and evidence
+
+Our implementation addresses the mandatory, distinguishing and bonus criteria of the official DUO challenge.
+
+The authoritative requirements are available in the [OneGov challenge repository](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/judging-criteria.md).
+
+| ID | Challenge criterion | Implementation and evidence |
+|---|---|---|
+| **M1** | Working prototype enforcing user-defined rules during synthesis | [Synthesis engine](src/synthpop_constraints/synthesis.py), [constraint methods](src/synthpop_constraints/methods.py) |
+| **M2** | Before-and-after violation counts per rule | [Official evaluation](results/modes/official_evaluate.md), [rulecheck parity tests](tests/test_homicide.py) |
+| **M3** | Measure the effect on statistical quality | [Mode benchmarks](results/modes/benchmark.md), [quality reports](results/quality/) |
+| **M4** | Open-source implementation and rule-authoring documentation | [Licence](LICENSE), [example rules](examples/students/rules.toml) |
+| **S1** | Add rules for another dataset without modifying source code | [Students example](examples/students/) |
+| **S2** | Reduce violations while preserving statistical quality | [Official benchmark](results/modes/official_evaluate.md) |
+| **S3** | Integrate with the synthpop-py architecture | [Native synthesis integration](src/synthpop_constraints/synthesis.py) |
+| **S4** | Quantify rule-enforcement and quality trade-offs | [Modes documentation](docs/modes.md) |
+| **C1** | Compare multiple approaches | [Experimental comparison](results/comparison.md), [optimization experiments](results/modes/experiments.md) |
+| **C2** | Visualize violations and statistical quality | [Streamlit application](app.py), [interactive chart](results/chart.html) |
+| **C3** | Suggest potentially missing business rules | [Rule discovery](src/synthpop_constraints/suggest.py), [candidate rules](results/candidate_rules.md) |
+| **C4** | Provide tested and documented code for review | [Tests](tests/), [documentation](docs/), [continuous integration](.github/workflows/ci.yml) |
+
+These links provide evidence for evaluation; they do not represent an official jury assessment.
+
+---
+
+## Repository structure
+
+```text
+Hackathon-/
+│
+├── src/synthpop_constraints/
+│   ├── api.py             # Shared synthesis and evaluation API
+│   ├── expressions.py     # Restricted expression language
+│   ├── rules.py           # Rule definitions and configuration
+│   ├── ordering.py        # Column dependencies
+│   ├── methods.py         # Constraint-aware synthesis methods
+│   ├── synthesis.py       # Native synthpop-py integration
+│   ├── modes.py           # Configurable synthesis modes
+│   ├── calibration.py     # Statistical calibration
+│   ├── calibrated.py      # Experimental calibrated CART
+│   ├── privacy.py         # Disclosure indicators
+│   ├── diagnostics.py     # Statistical diagnostics
+│   ├── suggest.py         # Candidate rule discovery
+│   └── agent/             # Optional AI rule assistant
+│
+├── examples/
+│   ├── homicide/          # Official DUO challenge
+│   ├── students/          # Generalization to another dataset
+│   └── agent/             # AI benchmarks and demonstrations
+│
+├── benchmarks/            # Statistical optimization and evaluation
+├── results/               # Reproducible experimental evidence
+├── docs/                  # Technical documentation
+├── tests/                 # Unit and integration tests
+├── .github/workflows/     # Continuous integration
+├── .streamlit/            # Application configuration
+├── app.py                 # Streamlit interface
+├── app_helpers.py         # Application workflow logic
+├── pyproject.toml         # Dependencies and packaging
+└── LICENSE                # EUPL-1.2
+```
+
+## Reproduce the results
+
+### Development environment
+
+From the repository root, with the neighboring challenge repository available:
 
 ```bash
-pip install -e ".[dev]"                                # agent + api extras included in dev
-python examples/agent/demo.py --yes                    # offline: replays the recorded GreenPT session, then synthesises
-GREENPT_API_KEY=... python examples/agent/demo.py --live   # live: you answer the questions and approve
-python examples/agent/benchmark.py --replay            # offline: recomputes the benchmark from the cassettes
-python -m synthpop_constraints.agent.api --dataset homicide=../onegov3-synthpop-py/data/Synthetic_Homicide.csv \
-    --tables examples/homicide/rules.toml               # HTTP API for a frontend (see docs/agent.md)
+python -m pip install -e ".[dev]" "synthpop-py==1.0.0"
 ```
+
+### Run automated tests
+
+```bash
+pytest
+```
+
+```bash
+ruff check src tests app.py app_helpers.py
+```
+
+The test suite covers rule evaluation, dependency ordering, constraint enforcement, DUO rulecheck parity, statistical modes, the AI workflow and the graphical application.
+
+GitHub Actions runs automated linting and tests on pull requests and pushes to `main`.
+
+### Reproduce the main benchmark
+
+```bash
+python benchmarks/benchmark_modes.py --challenge ../onegov3-synthpop-py --workers 6
+```
+
+The benchmark uses DUO's evaluation tooling and records the environment, input dataset identity, code revision and random seeds.
+
+### Additional experiments
+
+```bash
+# Compare synthesis approaches
+python examples/homicide/run_experiments.py
+
+# Repeat experiments over multiple seeds
+python examples/homicide/benchmark_seeds.py --seeds 5
+
+# Demonstrate reuse on another dataset
+python examples/students/run_example.py
+
+# Benchmark synthesis modes on the second dataset
+python benchmarks/second_dataset.py
+
+# Discover candidate business rules
+python examples/homicide/suggest_rules.py
+```
+
+### Reproduce the AI workflow offline
+
+```bash
+python examples/agent/demo.py --yes
+python examples/agent/benchmark.py --replay
+```
+
+These commands use recorded AI sessions, allowing the demonstrated workflow to be replayed without a live model API.
+
+### Regenerate benchmark documentation
+
+```bash
+python benchmarks/render_modes_doc.py
+```
+
+The benchmark documentation is generated from committed experimental results. Its templates are stored in [docs/](docs/).
+
+For exact historical reproduction, consult [benchmark provenance](results/modes/provenance.json) for the recorded code revision, dependency versions, platform and dataset checksum. Results may differ slightly across environments.
+
+---
 
 ## Assumptions and limitations
 
-- **Row-level rules only.** Rules that compare rows (sequences, uniqueness) are out of scope, as in issue #332.
-- **A rule acts at one column**, its `target`, once its other columns are known. Rules that span columns before
-  and after their target need a different order (what we do for 6.4) or a split into parts; both are supported
-  and measured above. The engine does not look ahead: an earlier choice can leave no valid value later. Such
-  rows are counted as *infeasible* and reported (0 for DUO's rules), never silently kept or dropped; `synthesise()`
-  then stops with an error instead of returning data.
-- **The fallback** draws from observed values of the column, not from new ones. With DUO's rules it is
-  used for 92 of 50,000 sentence values (minors in CART leaves that only hold adult sentences). This loses some
-  of the conditional structure for those rows; the count is always in the report.
-- **Exact equality** is used as written (`==`). Derived floats are computed exactly as the checker computes them.
-- **The original data should follow the rules.** If it does not, fitting warns with the counts per rule
-  (`RuleWarning`); the synthetic data will still follow them.
-- **Rule features** are added for columns with at most `max_rule_features=20` distinct values. They are
-  deterministic functions of earlier columns, so they add no information about individuals.
-- Quality is measured with pairwise S_pMSE (as DUO's evaluate script does) and per-column total variation
-  distance. Other utility measures, such as downstream model performance, were not evaluated.
+This repository is a hackathon prototype intended for further testing, review and development.
 
-## Repository layout
+- The engine currently focuses on row-level business rules within a single table. Cross-row uniqueness, relational constraints and multi-table synthesis are outside the current scope.
+- Rules depend on a feasible synthesis order. Conflicting dependencies or impossible combinations may prevent synthesis from completing.
+- Original datasets should generally satisfy their declared business rules. Existing violations are reported during fitting.
+- Fallback sampling uses observed column values and may weaken some conditional relationships. Its usage is reported.
+- Statistical calibration introduces additional computation and memory usage.
+- Pairwise S_pMSE measures statistical fidelity but does not capture every downstream use case.
+- Exact-copy prevention and other disclosure indicators do not provide formal privacy guarantees.
+- The optional AI assistant requires human validation. Its recorded evaluation covers one model and one repeat.
+- The solution has not been merged into the official synthpop-py library and remains subject to upstream review.
 
-```
-src/synthpop_constraints/
-  expressions.py   safe expression language (ast whitelist, pandas missing-value semantics)
-  rules.py         Constraint, Derivation, RuleSet (TOML/JSON/Python), check()
-  ordering.py      dependencies, plan_column_order, where each rule acts
-  methods.py       ConstrainedMethod, DerivedMethod (BaseSynthMethod subclasses)
-  synthesis.py     constrained_synthesiser, synthesis_plan, enforcement_report
-  api.py           synthesise(data, rules, mode, n, seed): one entry point with a registry of modes
-  diagnostics.py   per-column distances, category shares
-  suggest.py       candidate rules from data (C3)
-  agent/           optional AI rule assistant: privacy boundary, validator, agent loop, session/approval,
-                   audit log, LLM clients (GreenPT/local/replay), FastAPI app (see docs/agent.md)
-app.py             Streamlit app (data -> rules -> approval -> synthesis -> results); helpers in app_helpers.py
-examples/homicide/ DUO's rules as config, experiments, seed benchmark, chart, rule suggestions
-examples/students/ second, artificial dataset (S1)
-examples/agent/    rule texts from the brief, agent benchmark, demo, agent-reviewed suggestions
-docs/agent.md      agent architecture, privacy, integration interface, limitations
-tests/             unit tests + exact parity with rulecheck + end-to-end + agent workflow (offline)
-results/           outputs of the scripts above; results/agent/cassettes: recorded GreenPT sessions
-```
+Detailed trade-offs, rejected approaches and experimental evidence are available in the [modes documentation](docs/modes.md), [agent documentation](docs/agent.md) and [results directory](results/).
 
-## Reproduce
+## Documentation
 
-```bash
-# next to a checkout of onegov3-synthpop-py, with its environment (pip install -e ".[dev]")
-pip install -e ".[dev]"
-pytest                                               # all tests, incl. row-by-row parity with rulecheck; offline
-python examples/homicide/run_experiments.py          # all approaches, 50,000 rows, seed 2834727
-python examples/homicide/benchmark_seeds.py --seeds 5
-python examples/homicide/suggest_rules.py
-python examples/homicide/make_chart.py
-cd ../onegov3-synthpop-py && python scripts/evaluate.py output/baseline_n50000_seed2834727.csv \
-   ../synthpop-constraints/results/enforce_n50000_seed2834727.csv --labels baseline ours
-```
+| Resource | Description |
+|---|---|
+| [Synthesis modes](docs/modes.md) | Statistical optimization, benchmarks and trade-offs |
+| [AI rule assistant](docs/agent.md) | Architecture, validation, privacy and integration |
+| [Official evaluation](results/modes/official_evaluate.md) | Per-rule challenge results |
+| [Benchmark provenance](results/modes/provenance.json) | Reproduction information |
+| [Quality reports](results/quality/) | Detailed statistical diagnostics |
+| [DUO example](examples/homicide/) | Official challenge implementation |
+| [Students example](examples/students/) | Dataset-independent rule enforcement |
+| [Historical development documentation](https://github.com/ann1ke/Hackathon-/blob/ccd9b694f3e247780c86576baa7b65b46d443741/README.md) | Earlier implementation explanations and experiments |
 
-The dataset is about homicides. Even though it is synthetic, handle it with care.
+## Future development
+
+Potential next steps, subject to discussion with DUO:
+
+- Further independent validation on public-sector datasets.
+- More extensive tests for complex and conflicting business rules.
+- Improved statistical and disclosure-risk evaluation.
+- Expanded rule-authoring functionality.
+- Review of the implementation for potential upstream adoption.
+
+## Team
+
+Developed by **Annike, Rayane, Bastian and Lukasz** for the OneGov AI Hackathon Series — Edition #3, 9–10 December 2026, The Hague.
+
+**Challenge:** Synthetic data rules! Business rules in synthpop-py.
+
+**Challenge owner:** Team Synthetische Data, DUO.
+
+**Technology partner:** GreenPT.
+
+## Acknowledgements
+
+We thank DUO's Team Synthetische Data for developing synthpop-py, providing the challenge dataset and defining the business rules, and GovTechNL and the OneGov organizers for facilitating the hackathon.
+
+- [DUO — synthpop-py](https://github.com/duonl/synthpop-py)
+- [Official OneGov challenge repository](https://github.com/govtechnl/onegov3-synthpop-py)
+- [DUO business rules issue #332](https://github.com/duonl/synthpop-py/issues/332)
+- [synthpop-py documentation](https://synthpop-py.readthedocs.io/)
+- [GreenPT](https://greenpt.nl/)
+
+The official challenge dataset is based on the [Synthetic Dutch Homicide Monitor](https://doi.org/10.5281/zenodo.13378063), published under CC BY 4.0, with additional fictional business rules supplied by DUO.
+
+The dataset contains synthetic records. The challenge rules are artificial constraints and do not describe actual criminal law or real cases.
+
+## Licence
+
+This project is distributed under the **European Union Public Licence, version 1.2 (EUPL-1.2)**, matching the licence of synthpop-py.
+
+See [LICENSE](LICENSE) for details.
+
+---
+
+**Built for reusable, transparent and rule-aware synthetic data generation in the public sector.**
