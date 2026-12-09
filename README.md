@@ -58,53 +58,28 @@ These are measured benchmark results, not universal guarantees for arbitrary dat
 
 ## Quick start
 
-### Installation
+### Run the app locally
 
-Requirements: Python 3.11 or newer and Git.
+Install Python 3.11 or newer (3.12 is the version used in CI) and Git. For a first checkout, open a terminal in the folder where you want both repositories and run:
 
-Clone the project and the official challenge repository into the same workspace:
-
-```bash
+```sh
 git clone https://github.com/ann1ke/Hackathon-.git
 git clone https://github.com/govtechnl/onegov3-synthpop-py.git
-
 cd Hackathon-
-
-python -m venv .venv
 ```
 
-Activate the virtual environment:
+Already cloned the project? Open a terminal in the existing folder containing `app.py` and the launchers. If your copy predates the launchers, update your checkout first.
 
-```bash
-# macOS / Linux
-source .venv/bin/activate
-```
+| Platform | Run this on the first launch and every time afterwards |
+| --- | --- |
+| macOS or Linux | `sh run.sh` |
+| Windows PowerShell or Command Prompt | `.\run.bat` |
 
-```powershell
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-```
+The first launch needs internet access to install the app and its dependencies in a local `.venv`. Later launches reuse that environment and repeat setup when the project's installation settings change. Open the **Local URL** printed in the terminal. Keep the terminal open while using the app and press **Ctrl+C** there to stop it.
 
-Install the application:
+**If you see `No module named 'synthpop_constraints'`**, stop the running server and use the launcher above. It installs and starts Streamlit with the same project Python, even if a different Streamlit is installed globally or in Anaconda. If setup reports an installation error, resolve the first error shown and run the same launcher again.
 
-```bash
-python -m pip install --upgrade pip
-python -m pip install -e ".[app]" "synthpop-py==1.0.0"
-```
-
-### Launch the application
-
-```bash
-streamlit run app.py
-```
-
-Open [localhost:8501](http://localhost:8501) in your browser.
-
-The application runs locally and does not require an external AI service for its core functionality.
-
-The official challenge repository provides DUO's reference dataset and evaluation tools. Without it, the application still supports custom CSV uploads and the built-in artificial students example.
-
-If the challenge repository is stored elsewhere, set the `ONEGOV3_REPO` environment variable to its location.
+The core app runs locally. An external AI service is optional. The official challenge repository supplies DUO's example dataset and evaluation tools. You can skip that clone for custom CSV uploads or the built-in artificial students example. If the challenge repository is elsewhere, set `ONEGOV3_REPO` to its location.
 
 ### Quick Python example
 
