@@ -4,11 +4,14 @@
 
 An open-source extension to DUO's [synthpop-py](https://github.com/duonl/synthpop-py), developed for the **OneGov AI Hackathon Series — Edition #3**, Challenge 3: *Synthetic data rules!*
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://synthpop.streamlit.app/)
 [![Tests](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-EUPL--1.2-blue)
 ![Streamlit](https://img.shields.io/badge/Interface-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![OneGov](https://img.shields.io/badge/OneGov-Hackathon%20%233-orange)
+
+**Try it in your browser: [synthpop.streamlit.app](https://synthpop.streamlit.app/)** (public demo with synthetic example data only: no uploads, nothing stored, row limits per mode; see [PRIVACY.md](PRIVACY.md). For your own data, run it locally.)
 
 [Quick start](#quick-start) · [Results](#benchmark-results) · [Architecture](#architecture) · [Business rules](#define-your-own-business-rules) · [AI assistant](#ai-rule-assistant) · [Jury evidence](#challenge-requirements-and-evidence)
 
