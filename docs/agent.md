@@ -22,16 +22,17 @@ flags *exactly* the same rows as rulecheck on the original data, DUO's 50,000-ro
 data and held-out scrambled data. See the README section "AI rule assistant" for the numbers; they
 come from **one model (glm-5.3) and one repeat**, so they are a worked example, not a statistical result.
 
-What that run shows:
+What that run shows (with the agent always asking about empty values; see the README for the run before):
 
 * **The model is a good translator when the meaning is fully specified.** Given DUO's clarifications
   up front, one call gets all 11 rules right. Writing the expression is not the bottleneck.
 * **The brief alone is ambiguous, and a one-shot LLM silently picks an interpretation** (7/11). Its
   rules pass the original data, so nothing looks wrong.
-* **The agent finds part of the gaps.** It asked about 3 requirements; the answers fixed one (8/11).
-  It did not ask about three rules where it had assumed how empty values count.
-* **The approval workflow closes the rest.** The data owner rejected those three drafts with a reason
-  and the agent revised them in one turn: 11/11, and synthesis with the result breaks no DUO rule.
+* **Asking about empty values every time closes the gap.** The agent asked 10 questions (one per
+  requirement whose rules use a column that can be empty); with the owner's answers all 11 rules matched
+  rulecheck. The price is the owner's time.
+* **Open questions block approval.** One follow-up question (6.3) stayed open; the approval gate keeps
+  that rule out until it is answered.
 
 ## Architecture
 
@@ -73,7 +74,9 @@ What that run shows:
 * **Tools are read-only and return aggregates.** The model can check a draft but cannot change state.
   Only `submit_rules` proposes changes, and Python validates the whole submission again before it
   becomes a *draft version*, never an active rule.
-* **Guardrails in code, not in the prompt.** Every requirement must be covered. A rule the original data
+* **Guardrails in code, not in the prompt.** Every requirement must be covered. Every requirement
+  whose rules use a column that can be empty must come with a question about empty values (topic
+  `empty_values`), unless one was answered already (`RuleAgent(always_ask_empty=True)`, the default). A rule the original data
   contradicts, or a derivation that does not reproduce its column, is only accepted together with a
   question for the data owner. A requirement cannot be both "not enforceable" and implemented. The first
   error-free submission gets one review round with deterministic ambiguity findings.

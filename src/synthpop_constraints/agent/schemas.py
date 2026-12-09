@@ -56,6 +56,9 @@ class Question(_Strict):
     rule_id: str | None = Field(None, description="The draft rule the options replace, if any.")
     question: str
     why_it_matters: str = Field(description="What changes in the rule depending on the answer.")
+    topics: list[Literal["empty_values", "scope", "bounds", "values", "other"]] = Field(
+        default_factory=lambda: ["other"],
+        description="What the question is about. 'empty_values': how an empty (missing) value counts.")
     options: list[Option] = Field(default_factory=list, max_length=4)
 
 

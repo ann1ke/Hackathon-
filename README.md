@@ -306,29 +306,48 @@ clarifications (docs/business-rules.md), and only the questions the agent asks.
 models were stopped before they finished and are not reported. Read them as one worked example, not as a
 statistical result. Full output: [results/agent/benchmark.md](results/agent/benchmark.md).
 
+The agent **always asks how empty values count**: `submit_rules` refuses a submission unless every requirement
+whose rules use a column that can be empty has a question tagged `empty_values` (or had one answered). This is
+enforced in code, not left to the prompt.
+
 | Condition (glm-5.3, 1 repeat) | Correct (of 11) | Model calls | What happened |
 |---|---:|---:|---|
 | One structured call from the brief, no tools | 7 | 1 | Silently picks interpretations for 1, 2, 6.2, 6.4 |
-| Agent: tools + validation + review round, no answers | 7 | 7 | 20 tool calls; 1 submission refused by validation; asked 3 questions (4, 5, 6.4) |
-| … + data owner answers its questions | 8 | +3 | 6.4 fixed (scope: solved cases only) |
-| … + owner rejects wrong drafts with a reason at approval | **11** | +2 | Rejected 1, 2, 6.2 with DUO's clarification; agent revised all three |
-| Ablation: agent without the review round, + answers | 7 | 6 + 4 | Asked about 1, 4, 5: fixed 1, but rule 4 got worse |
+| Agent: tools + validation + review round, no answers yet | 7 | 7 | 20 tool calls; 1 submission refused by validation; 10 questions, one per requirement (all but 6.5) |
+| … + data owner answers its questions | **11** | +3 | 1, 2, 6.2 and 6.4 fixed; one follow-up question (6.3) left open |
+| … + owner reviews the drafts at approval | 11 | +0 | Nothing to reject |
+| Ablation: agent without the review round, + answers | 11 | 4 + 3 | Same result with half the input tokens (76k vs 150k) |
 | One structured call given all of DUO's clarifications up front | 11 | 1 | Upper bound on information |
 
-The final rule set from the agent, approved (approval simulated in the benchmark), gives synthetic data with
-**0 rows that break a DUO rule** (50,000 rows, seed 2834727), with S_pMSE mean / median / max **24.32 / 26.75 /
-58.43**: the same as our hand-written rules.toml.
+For comparison, the previous run (commit `f105cbb`, same model, before the agent always asked about empty values)
+asked 3 questions and reached 8/11 after the answers; it reached 11/11 only after the owner rejected 1, 2 and 6.2
+at approval.
+
+Synthesis with the agent's rules (50,000 rows, seed 2834727):
+
+- **Benchmark (simulated approval):** **0 rows that break a DUO rule**, S_pMSE mean / median / max **24.32 / 26.75 /
+  58.43**, the same as our hand-written rules.toml. The simulated approval closes the open follow-up question on 6.3
+  without an answer.
+- **Demo (`examples/agent/demo.py`, same recording, the real approval gate):** the data owner answers the 6.3
+  follow-up by choosing an option (no model call). The demo picks the option that is DUO's rule, i.e. the only one
+  that flags the same rows as rulecheck ("empty context with a confession is allowed by 6.3"; 6.4 covers
+  completeness). Then 6.3 is approved and the result is **0 rows that break a DUO rule**, S_pMSE **24.32 / 26.75 /
+  58.43**, the same as the benchmark.
+- **The approval gate at work (unanswered question → rule not approved):** before the demo answered that follow-up,
+  the gate refused to approve 6.3 while its question was open, so 6.3 was not enforced: 20 rows (0.04%) broke 6.3,
+  S_pMSE mean 24.24. A rule does not slip through with an open question.
 
 What we conclude from this run, and what we do not:
 
 - **Writing the expression is not the hard part.** Given complete information, one call drafts all 11 rules
   correctly. The brief alone is ambiguous (empty values, scope); a one-shot model fills the gaps silently,
   and its rules still pass the original data, so nothing looks wrong.
-- **The agent found some of the gaps, not all.** In this run it asked about 3 requirements and missed 3
-  (1, 2, 6.2: all about empty values). The deterministic review findings did not make it ask about those.
-- **The workflow caught what the agent missed.** Because every rule goes to a person with its assumptions,
-  its validation report and its diff, wrong drafts are rejected with a reason and revised in one turn. This
-  human-in-the-loop step, not the model alone, got the rule set to 11/11.
+- **Asking about empty values every time closed the gap here.** The four rules the one-shot call got wrong were
+  all fixed by the owner's answers. The price is the owner's time: 10 questions instead of 3.
+- **The review round added nothing in this run** once the agent always asks (11/11 either way, at twice the input
+  tokens). One run is not enough to drop it.
+- **Unanswered questions block approval.** The approval gate kept rule 6.3 out until its follow-up was answered
+  (20 rows broke it meanwhile); one option click by the owner closed it.
 - **Guardrails are deterministic.** Validation refused one submission in this run. In earlier, unrecorded
   development runs it caught model drafts with a signed age difference that the original data contradicts
   (Mistral-small) and an unsteered rule 6.4 whose enforcement column could not repair violations (GLM-5.3;
@@ -348,7 +367,7 @@ by the data and dropped** by the evidence check. Nothing is applied without a pe
 
 ```bash
 pip install -e ".[dev]"                                # agent + api extras included in dev
-python examples/agent/demo.py                          # offline: replays the recorded GreenPT session, then synthesises
+python examples/agent/demo.py --yes                    # offline: replays the recorded GreenPT session, then synthesises
 GREENPT_API_KEY=... python examples/agent/demo.py --live   # live: you answer the questions and approve
 python examples/agent/benchmark.py --replay            # offline: recomputes the benchmark from the cassettes
 python -m synthpop_constraints.agent.api --dataset homicide=../onegov3-synthpop-py/data/Synthetic_Homicide.csv \
@@ -401,7 +420,7 @@ results/           outputs of the scripts above; results/agent/cassettes: record
 ```bash
 # next to a checkout of onegov3-synthpop-py, with its environment (pip install -e ".[dev]")
 pip install -e ".[dev]"
-pytest                                               # 123 tests, incl. row-by-row parity with rulecheck; offline
+pytest                                               # 129 tests, incl. row-by-row parity with rulecheck; offline
 python examples/homicide/run_experiments.py          # all approaches, 50,000 rows, seed 2834727
 python examples/homicide/benchmark_seeds.py --seeds 5
 python examples/homicide/suggest_rules.py

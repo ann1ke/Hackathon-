@@ -167,7 +167,7 @@ def test_agent_self_corrects_with_deterministic_feedback(pupils):
         ChatResponse(None, [tool("submit_rules", {"rules": [GOOD_RULE, DATE_RULE]})]),   # review round
         ChatResponse(None, [tool("submit_rules", {"rules": [GOOD_RULE, DATE_RULE], "questions": [question]})]),
     )
-    turn = RuleAgent(client).draft(s)
+    turn = RuleAgent(client, always_ask_empty=False).draft(s)
     assert turn.accepted and turn.rejected_submissions == 1 and turn.llm_calls == 4
     first_result = json.loads(client.requests[1]["messages"][-1]["content"])
     assert first_result["ok"] is False and first_result["issues"][0]["code"] == "unknown_value"
@@ -194,7 +194,7 @@ def test_requirements_must_be_covered_and_contradictions_explained(pupils):
         ChatResponse(None, [tool("submit_rules", {"rules": [GOOD_RULE, DATE_RULE]})]),
         ChatResponse(None, [tool("submit_rules", {"rules": [GOOD_RULE, DATE_RULE]})]),
     )
-    turn = RuleAgent(client).draft(s)
+    turn = RuleAgent(client, always_ask_empty=False).draft(s)
     errors = [json.loads(r["messages"][-1]["content"]) for r in client.requests[1:3]]
     assert "'R2' has no rule" in " ".join(errors[0]["errors"])
     assert "original data breaks this rule" in " ".join(errors[1]["errors"])
@@ -208,9 +208,9 @@ def test_option_answer_needs_no_model_and_free_text_does(pupils):
                      {"label": "must be known", "when": None, "then": "notna(End) and End >= Start"}]}
     sub = {"rules": [GOOD_RULE, DATE_RULE], "questions": [q]}
     client = scripted(ChatResponse(None, [tool("submit_rules", sub)]))
-    RuleAgent(client, review=False).draft(s)
+    RuleAgent(client, review=False, always_ask_empty=False).draft(s)
     calls = len(client.requests)
-    RuleAgent(client).answer(s, [Answer(question_id="q1", option=1)], by="owner")
+    RuleAgent(client, always_ask_empty=False).answer(s, [Answer(question_id="q1", option=1)], by="owner")
     assert len(client.requests) == calls  # no model call
     v = s.current("R2")
     assert v.origin == "option" and v.rule.then == "notna(End) and End >= Start" and v.version == 2
@@ -223,7 +223,7 @@ def test_model_weakening_a_settled_rule_is_flagged(pupils):
     weaker = {**DATE_RULE, "requirement": "R2"}  # empty end date allowed again
     client = scripted(ChatResponse(None, [tool("submit_rules", {"rules": [weaker]})]))
     s.add_question(Question(id="q9", requirement="R2", question="Anything else?", why_it_matters="-"), "analyst")
-    RuleAgent(client, review=False).answer(s, [Answer(question_id="q9", text="no")], by="owner")
+    RuleAgent(client, review=False, always_ask_empty=False).answer(s, [Answer(question_id="q9", text="no")], by="owner")
     v = s.current("R2")
     assert v.origin == "llm" and "weakens_previous" in v.report.warning_codes
     with pytest.raises(ApprovalError, match="weakens_previous"):
@@ -290,14 +290,14 @@ def test_record_and_strict_replay(tmp_path, pupils):
     sub = {"rules": [GOOD_RULE, DATE_RULE]}
     rec = RecordingClient(scripted(ChatResponse(None, [tool("submit_rules", sub)])), tmp_path / "c.json")
     s1 = make_session(pupils)
-    RuleAgent(rec, review=False).draft(s1)
+    RuleAgent(rec, review=False, always_ask_empty=False).draft(s1)
     s2 = make_session(pupils)
-    RuleAgent(ReplayClient(tmp_path / "c.json"), review=False).draft(s2)
+    RuleAgent(ReplayClient(tmp_path / "c.json"), review=False, always_ask_empty=False).draft(s2)
     assert [v.sha256 for v in s1.current_versions()] == [v.sha256 for v in s2.current_versions()]
     s3 = RuleSession(pupils)
     s3.add_requirements([("R1", "A different text")])
     with pytest.raises(Exception, match="not in c.json"):
-        RuleAgent(ReplayClient(tmp_path / "c.json"), review=False).draft(s3)
+        RuleAgent(ReplayClient(tmp_path / "c.json"), review=False, always_ask_empty=False).draft(s3)
 
 
 def test_suggestions_need_evidence(pupils):
@@ -312,7 +312,7 @@ def test_suggestions_need_evidence(pupils):
                      "then": "isna(Year) or Year <= 4", "reasoning": "domain"},
                     {"description": "everyone below year 4", "when": None, "then": "Year < 4", "reasoning": "x"}]}
     client = ScriptedClient(lambda m, t, f: ChatResponse(json.dumps(analysis)))
-    out = suggest(s, RuleAgent(client), min_support=30)
+    out = suggest(s, RuleAgent(client, always_ask_empty=False), min_support=30)
     hyp = {h["question_for_owner"]: h for h in out if h["origin"] == "model_hypothesis"}
     assert hyp["vmbo at most year 4"]["kept"] and hyp["vmbo at most year 4"]["support"] > 100
     assert not hyp["everyone below year 4"]["kept"]
@@ -353,7 +353,7 @@ def test_tool_budget_still_allows_submitting(pupils):
     probes = [tool("validate_rule", GOOD_RULE, i) for i in range(3)]
     client = scripted(ChatResponse(None, probes),
                       ChatResponse(None, [tool("submit_rules", {"rules": [GOOD_RULE]})]))
-    turn = RuleAgent(client, review=False).draft(s)
+    turn = RuleAgent(client, review=False, always_ask_empty=False).draft(s)
     budget = json.loads(client.requests[1]["messages"][-1]["content"])
     assert "budget" in budget["error"] and turn.accepted
 
@@ -384,7 +384,8 @@ def test_api_agent_flow_with_scripted_model(pupils):
     submission = {"rules": [GOOD_RULE, DATE_RULE], "questions": [q]}
     # the same submission every time (the review round asks once more; the model keeps its drafts)
     client = ScriptedClient(lambda m, t, f: ChatResponse(None, [tool("submit_rules", submission)]))
-    app = TestClient(create_app({"pupils": DatasetSpec(data=pupils)}, client=client))
+    app = TestClient(create_app({"pupils": DatasetSpec(data=pupils)}, client=client,
+                                agent_options={"always_ask_empty": False}))
     reqs = [{"id": "R1", "text": "vmbo max year 4"}, {"id": "R2", "text": "never leave before starting"}]
     sid = app.post("/sessions", json={"dataset": "pupils", "requirements": reqs}).json()["session"]
     body = app.post(f"/sessions/{sid}/draft", json={}).json()
@@ -405,7 +406,7 @@ def test_rejection_with_reason_makes_the_agent_revise(pupils):
     narrow = {**DATE_RULE, "when": "notna(End) and Start > 1650000000"}  # wrong scope
     client = scripted(ChatResponse(None, [tool("submit_rules", {"rules": [GOOD_RULE, narrow]})]),
                       ChatResponse(None, [tool("submit_rules", {"rules": [DATE_RULE]})]))
-    agent = RuleAgent(client, review=False)
+    agent = RuleAgent(client, review=False, always_ask_empty=False)
     agent.draft(s)
     turn = agent.revise(s, {"R2": "It applies to every pupil with an end date."}, by="owner")
     assert turn.accepted
@@ -416,3 +417,49 @@ def test_rejection_with_reason_makes_the_agent_revise(pupils):
     assert "every pupil with an end date" in client.requests[-1]["messages"][-1]["content"]
     assert hist[1].change_vs_previous["tightened"] > 0
     assert s.current("R1").status == "draft"  # other requirements untouched
+
+
+# --- always ask how empty values count -----------------------------------------------------------
+
+EMPTY_Q = {"id": "qe", "requirement": "R2", "rule_id": "R2", "question": "Does an empty end date break the rule?",
+           "why_it_matters": "which rows are flagged", "topics": ["empty_values"],
+           "options": [{"label": "empty end is fine", "when": "notna(End)", "then": "End >= Start"},
+                       {"label": "end must be known", "when": None, "then": "notna(End) and End >= Start"}]}
+
+
+def test_rules_on_nullable_columns_need_an_empty_value_question(pupils):
+    s = RuleSession(pupils)
+    s.add_requirements([("R2", "A pupil never leaves before starting.")])
+    untagged = {**EMPTY_Q, "topics": ["other"]}
+    client = scripted(ChatResponse(None, [tool("submit_rules", {"rules": [DATE_RULE]})]),
+                      ChatResponse(None, [tool("submit_rules", {"rules": [DATE_RULE], "questions": [untagged]})]),
+                      ChatResponse(None, [tool("submit_rules", {"rules": [DATE_RULE], "questions": [EMPTY_Q]})]))
+    turn = RuleAgent(client, review=False).draft(s)
+    first = json.loads(client.requests[1]["messages"][-1]["content"])
+    assert "can be empty (['End'])" in first["errors"][0] and "empty_values" in first["errors"][0]
+    second = json.loads(client.requests[2]["messages"][-1]["content"])
+    assert second["accepted"] is False  # a question about something else does not count
+    assert turn.accepted and turn.rejected_submissions == 2
+    assert s.open_questions("R2")[0].topics == ["empty_values"]
+
+
+def test_rules_on_complete_columns_need_no_empty_value_question(pupils):
+    s = RuleSession(pupils)
+    s.add_requirements([("R3", "vmbo pupils started after 2020.")])
+    rule = {"id": "R3", "requirement": "R3", "description": "", "when": "`School type` == 'vmbo'",
+            "then": "Start > 1500000000"}  # School type and Start are never empty
+    client = scripted(ChatResponse(None, [tool("submit_rules", {"rules": [rule]})]))
+    assert RuleAgent(client, review=False).draft(s).accepted and len(client.requests) == 1
+
+
+def test_an_answered_empty_value_question_settles_later_turns(pupils):
+    s = RuleSession(pupils)
+    s.add_requirements([("R2", "A pupil never leaves before starting.")])
+    strict = {**DATE_RULE, "when": None, "then": "isna(End) or End >= Start"}
+    client = scripted(ChatResponse(None, [tool("submit_rules", {"rules": [DATE_RULE], "questions": [EMPTY_Q]})]),
+                      ChatResponse(None, [tool("submit_rules", {"rules": [strict]})]))
+    agent = RuleAgent(client, review=False)
+    agent.draft(s)
+    turn = agent.answer(s, [Answer(question_id="qe", text="An empty end date is fine.")], by="owner")
+    assert turn.accepted and turn.rejected_submissions == 0
+    assert s.requirement_status("R2") == "awaiting_approval"
