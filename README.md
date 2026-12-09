@@ -1,9 +1,33 @@
-# Hackathon- With Annike, Rayane, Bastian and Lukasz
-
 # synthpop-constraints
 
 User-defined business rules for [synthpop-py](https://github.com/duonl/synthpop-py), enforced **during synthesis**.
-Built for OneGov hackathon #3 (challenge 3, DUO). Licence: EUPL-1.2.
+Built for OneGov hackathon #3 (challenge 3, DUO) by Annike, Rayane, Bastian and Lukasz. Licence: EUPL-1.2.
+
+**In short:** at the official settings (50,000 rows, seed 2834727) synthpop-py's defaults break a business rule in
+35,862 rows. With this package no row breaks a rule, in every mode, and the best mode also improves quality
+(S_pMSE mean 12.37 against 21.92). The numbers and their provenance are [below](#result-at-the-official-settings-50000-rows-seed-2834727).
+
+Contents: [Install](#install) · [Run the app](#run-the-app) · [Results](#result-at-the-official-settings-50000-rows-seed-2834727) ·
+[Modes](#modes-quality-against-cost) · [How it works](#how-it-works) · [How to add a rule](#how-to-add-a-rule) ·
+[Empty values](#empty-values-say-what-they-mean) · [Comparing approaches](#comparing-approaches-c1-and-the-trade-off-s4) ·
+[Suggested rules](#suggested-missing-rules-c3) · [AI rule assistant](#ai-rule-assistant-optional-greenpt) ·
+[Limitations](#assumptions-and-limitations) · [Repository layout](#repository-layout) · [Reproduce](#reproduce)
+
+## Install
+
+```bash
+git clone https://github.com/ann1ke/Hackathon-.git && cd Hackathon-
+python -m venv .venv && source .venv/bin/activate        # Python 3.11 or newer
+pip install -e ".[app]"                                  # engine + web app; use ".[dev]" to also run the tests
+# DUO's dataset and rule checker live in the challenge repository. Clone it next to this one, or point to it:
+git clone https://github.com/govtechnl/onegov3-synthpop-py ../onegov3-synthpop-py
+export ONEGOV3_REPO=/path/to/onegov3-synthpop-py         # only needed if it is somewhere else
+```
+
+Without the challenge repository the engine, the app (with your own CSV or the students example) and most tests
+still work; the tests that compare with DUO's rulecheck are skipped.
+
+## Use it from Python
 
 Rules go in as configuration (TOML/JSON) or through a small Python API. Out comes a regular synthpop-py
 `Synthesiser`. synthpop-py itself is not changed: the engine only uses its extension points
@@ -55,13 +79,18 @@ to the AI; approvals are recorded as "data owner") and then guides you through f
    often it fires on scrambled test data, warnings). **Accept all valid rules** accepts only rules that passed
    every check without errors, warnings or open questions; the others stay in the list for an individual
    decision: accept (warnings must be acknowledged), edit (creates a new version) or reject with a reason.
-   **Nothing is used without approval.**
+   A rule with an error cannot be accepted. One such error protects the quality of the result: a rule that
+   counts an empty value of the column it steers as a violation (see
+   [Empty values](#empty-values-say-what-they-mean)). **Nothing is used without approval.**
 4. **Generate**: choose the mode, number of rows and seed. Every mode registered in
    `synthpop_constraints.api` appears here automatically. "Also generate without rules" runs synthpop-py's
    defaults as the "before" picture.
 5. **Results**: violations per rule before vs after, S_pMSE (lower is better), a chart, and downloads: the
    synthetic CSV, the approved rules (TOML, with approvals) and a report (JSON with the full hash-chained audit
-   log, and Markdown).
+   log, and Markdown). "Before" and "after" are both counted with **the rules you approved**, so a count can
+   differ from DUO's rulecheck if an approved rule says something else than DUO's. If not every rule was
+   approved, the result is labelled as an approved subset and the file names say so (`_subset11of12`). To
+   reproduce or investigate a run, keep the approved rules (TOML) or the JSON report: they hold the exact rules.
 
 The look is one fixed light theme with a single orange accent, set in `.streamlit/config.toml`.
 
@@ -306,6 +335,30 @@ with a missing value is false, except `!=`, which is true. `x in [...]` is false
 arithmetic with a missing value is missing. State explicitly what a missing value means, with
 `isna`/`notna`: for example `if = "notna(end)"`, `then = "end >= start"`.
 
+### Empty values: say what they mean
+
+How a rule treats an empty value decides more than it seems. `then = "previous <= current"` is false when
+`previous` is empty, so without a guard every row with an empty previous date breaks the rule. The engine would
+then do what it was told and fill in every empty value of that column.
+
+We measured this on DUO's data (`max_fidelity`, 50,000 rows, seed 2834727, scored with DUO's `scripts/evaluate.py`).
+The only difference between the two runs is the condition of rule 3.1:
+
+| Rule 3.1 | Baseline rows it flags | Empty previous-crime dates in the result | S_pMSE mean |
+|---|---:|---:|---:|
+| `if notna(date_previous) and notna(date_crime)` (DUO's rule) | 302 | 43.6% (original: 43.1%) | 12.37 |
+| `if notna(date_crime)` (an empty previous date is a violation) | 21,918 | 0% | 670.94 |
+
+Both results have 0 rule violations, so the violation count does not show the problem; only the quality does.
+The 22 column pairs that involve the previous-crime date carry the whole loss; the other pairs barely change.
+
+The validator therefore refuses such a rule (error `fills_empty_values`): if every original row that breaks a rule
+has an empty value in the column the rule steers, the rule cannot be approved, in the app, in the agent and in
+`RuleSession.approve`. The message names the column and the fix: add `notna(<column>)` to the condition. The
+check needs the original data, so it lives in the validator (app, agent, session). A rule file passed straight to
+`synthesise()` or `constrained_synthesiser()` is not validated this way: there, fitting warns that the original
+data breaks the rule (`RuleWarning`, with the count). Check your file first with `rules.check(original)`.
+
 ### Second dataset (S1)
 
 [examples/students](examples/students) applies the same engine to an artificial pupils dataset ("no year 5 of
@@ -487,7 +540,12 @@ python -m synthpop_constraints.agent.api --dataset homicide=../onegov3-synthpop-
   of the conditional structure for those rows; the count is always in the report.
 - **Exact equality** is used as written (`==`). Derived floats are computed exactly as the checker computes them.
 - **The original data should follow the rules.** If it does not, fitting warns with the counts per rule
-  (`RuleWarning`); the synthetic data will still follow them.
+  (`RuleWarning`); the synthetic data will still follow them. A rule that the original data breaks in many rows
+  changes the data a lot; the case where those rows are exactly the empty values of the steered column is refused
+  at approval (see [Empty values](#empty-values-say-what-they-mean)). Other cases are a warning that a person must
+  accept.
+- **Scores in the app follow the approved rules.** The app counts violations with the rules of the session. Use
+  DUO's `scripts/evaluate.py` on the exported CSV for the official count.
 - **Rule features** are added for columns with at most `max_rule_features=20` distinct values. They are
   deterministic functions of earlier columns, so they add no information about individuals.
 - Quality is measured with pairwise S_pMSE (as DUO's evaluate script does) and per-column total variation
@@ -507,27 +565,49 @@ src/synthpop_constraints/
   suggest.py       candidate rules from data (C3)
   agent/           optional AI rule assistant: privacy boundary, validator, agent loop, session/approval,
                    audit log, LLM clients (GreenPT/local/replay), FastAPI app (see docs/agent.md)
+  modes.py         balanced, high_fidelity and max_fidelity: a pool of rule-valid rows and a selection step
+  calibration.py   the selection step (one- and two-way tables); calibrated.py: an experimental CART variant
+  privacy.py       exact copies, near-copies, distance to the closest real record
 app.py             Streamlit app (data -> rules -> approval -> synthesis -> results); helpers in app_helpers.py
 examples/homicide/ DUO's rules as config, experiments, seed benchmark, chart, rule suggestions
 examples/students/ second, artificial dataset (S1)
 examples/agent/    rule texts from the brief, agent benchmark, demo, agent-reviewed suggestions
+benchmarks/        the mode benchmark (benchmark_modes.py) and the script that renders its numbers into the docs
+docs/modes.md      what each mode does, evidence, rejected alternatives, limitations
 docs/agent.md      agent architecture, privacy, integration interface, limitations
-tests/             unit tests + exact parity with rulecheck + end-to-end + agent workflow (offline)
-results/           outputs of the scripts above; results/agent/cassettes: recorded GreenPT sessions
+tests/             unit tests + exact parity with rulecheck + end-to-end + agent workflow + app (offline)
+results/           outputs of the scripts above; results/modes: the mode benchmark with provenance;
+                   results/agent/cassettes: recorded GreenPT sessions
+.github/workflows/ CI: lint and tests on Python 3.12, with the lowest supported and the latest Streamlit
 ```
 
 ## Reproduce
 
 ```bash
-# next to a checkout of onegov3-synthpop-py, with its environment (pip install -e ".[dev]")
+# with onegov3-synthpop-py cloned next to this repository (or ONEGOV3_REPO set), see Install
 pip install -e ".[dev]"
 pytest                                               # all tests, incl. row-by-row parity with rulecheck; offline
+ruff check src tests app.py app_helpers.py           # the lint step of CI
+streamlit run app.py                                 # the app
+
+# the current modes (the result table above), about 10 minutes; then render the numbers into the docs
+python benchmarks/benchmark_modes.py --challenge ../onegov3-synthpop-py --workers 6
+python benchmarks/render_modes_doc.py
+
+# the first engine and its alternatives (the historical tables)
 python examples/homicide/run_experiments.py          # all approaches, 50,000 rows, seed 2834727
 python examples/homicide/benchmark_seeds.py --seeds 5
 python examples/homicide/suggest_rules.py
 python examples/homicide/make_chart.py
+python examples/students/run_example.py              # the second dataset
+python examples/agent/demo.py --yes                  # the AI assistant, replayed offline from a recording
+
+# score any exported CSV with DUO's own evaluator (first file = reference)
 cd ../onegov3-synthpop-py && python scripts/evaluate.py output/baseline_n50000_seed2834727.csv \
-   ../synthpop-constraints/results/enforce_n50000_seed2834727.csv --labels baseline ours
+   /path/to/your_synthetic.csv --labels baseline ours
 ```
+
+One app run with the bundled DUO rules, `max_fidelity`, 50,000 rows and seed 2834727 gives S_pMSE mean 12.371 and 0
+violations, the same as the benchmark; it takes about 80 seconds on the machine of the provenance table.
 
 The dataset is about homicides. Even though it is synthetic, handle it with care.

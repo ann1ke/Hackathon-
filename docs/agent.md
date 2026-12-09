@@ -94,6 +94,12 @@ What that run shows (with the agent always asking about empty values; see the RE
   no evidence" and 6.2 "bullets ⇒ firearm") raise a scope question: does 6.2 also apply to unsolved cases?
 * **Contradiction with the data.** `violated_in_original` usually means a sign, a bound or empty values
   are wrong (the signed age difference is the classic). The model must fix the draft or ask.
+* **A rule that would fill in empty values.** If every original row that breaks a rule has an empty value in
+  the column the rule steers, the rule reads "empty" as a violation, and enforcing it would leave no empty
+  value in that column. This is an error (`fills_empty_values`), not a warning: it cannot be acknowledged
+  away, for a model draft, an answer option or a hand-written rule. On DUO's data, rule 3.1 without
+  `notna(date_previous)` takes the mean S_pMSE of `max_fidelity` from 12.37 to 670.94 with 0 violations
+  either way (README, "Empty values"). The fix is to add `notna(<column>)` to the condition.
 * **Stress data** is the original with each column permuted independently: same values, no relations. A
   correct rule must be able to fire there; it also separates interpretations that the original data
   cannot tell apart, because the original follows every rule.
