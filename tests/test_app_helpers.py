@@ -1,0 +1,192 @@
+"""Helpers behind app.py (no Streamlit needed)."""
+
+from __future__ import annotations
+
+import json
+import os
+
+import numpy as np
+import pandas as pd
+import pytest
+
+pytest.importorskip("pydantic")
+
+import app_helpers as h  # noqa: E402
+from synthpop_constraints.agent import DatasetCard  # noqa: E402
+
+CANARY = "Zqxv-Canary-7781"
+
+
+@pytest.fixture()
+def df() -> pd.DataFrame:
+    rng = np.random.default_rng(0)
+    n = 200
+    start = rng.integers(0, 1000, n)
+    return pd.DataFrame({"kind": rng.choice(["a-type", CANARY], n), "start": start,
+                         "end": start + rng.integers(0, 50, n)})
+
+
+# --- requirements and rule text -------------------------------------------------------------------
+
+def test_parse_requirements_with_and_without_ids():
+    items = h.parse_requirements("1: first rule\n\n# comment\n- second rule\n6.1: third\nfourth")
+    assert items == [("1", "first rule"), ("R1", "second rule"), ("6.1", "third"), ("R2", "fourth")]
+    assert h.parse_requirements(h.requirements_text(items)) == items
+
+
+@pytest.mark.parametrize("text, message", [("", "at least one"), ("a: x\na: y", "used twice")])
+def test_parse_requirements_errors(text, message):
+    with pytest.raises(h.AppError, match=message):
+        h.parse_requirements(text)
+
+
+@pytest.mark.parametrize("text, message", [
+    ("", "at least one rule"),
+    ("[[rules]\n", "not valid TOML"),
+    ("[aliases]\nx = 'y'\n", "no [[rules]]"),
+    ("[[rules]]\nthen = 'x > 1'\n", "needs at least an 'id'"),
+    ("[[rules]]\nid='1'\nthen='a'\n[[rules]]\nid='1'\nthen='b'\n", "duplicate rule ids"),
+    ("[[derive]]\ncolumn = 'x'\n", "needs a 'column' and an 'expression'"),
+])
+def test_parse_rules_text_errors(text, message):
+    with pytest.raises(h.AppError, match=message.replace("[", r"\[")):
+        h.parse_rules_text(text)
+
+
+def test_parse_tables_text():
+    assert h.parse_tables_text("  ") == ({}, {})
+    tables, aliases = h.parse_tables_text("[aliases]\nk = 'kind'\n[tables.ok]\na = [1, 2]\n")
+    assert tables == {"ok": {"a": [1, 2]}} and aliases == {"k": "kind"}
+    with pytest.raises(h.AppError, match="only"):
+        h.parse_tables_text("[[rules]]\nid='1'\nthen='x'\n")
+
+
+def test_example_tables_text_round_trips():
+    tables, aliases = h.parse_tables_text(h.tables_text(h.EXAMPLES["students"].rules_file))
+    assert tables["max_year"] == {"vmbo": 4, "havo": 5, "vwo": 6} and aliases == {}
+
+
+# --- review session from TOML (no AI) ---------------------------------------------------------------
+
+def test_session_from_spec_validates_every_rule_with_a_reason(df):
+    spec = h.parse_rules_text(
+        "[[rules]]\nid = 'order'\ndescription = 'end not before start'\nthen = 'end >= start'\ntarget = 'end'\n"
+        "[[rules]]\nid = 'ghost'\nthen = 'missing_col > 1'\n"
+        "[[derive]]\ncolumn = 'end'\nexpression = 'start + 1'\n")
+    s = h.session_from_spec(df, spec, "t", "tester")
+    assert s.requirement_status("order") == "awaiting_approval"
+    assert s.requirement_status("ghost") == "invalid"
+    assert "missing_col" in h.explain(s.current("ghost"))
+    assert h.explain(s.current("order")).startswith("Valid: holds in every row")
+    assert s.current("derive:end") is not None
+    assert "order" in h.approvable_without_warnings(s) and "ghost" not in h.approvable_without_warnings(s)
+    rows = {r["requirement"]: r for r in h.review_rows(s)}
+    assert rows["ghost"]["status"].endswith("Invalid") and "always end >= start" in rows["order"]["rule"]
+    assert s.ruleset(strict=False).constraints == ()  # nothing is used before a person approves
+    s.approve("order", approver="tester")
+    assert [c.id for c in s.ruleset(strict=False).constraints] == ["order"]
+
+
+def test_both_examples_load_and_their_rules_hold():
+    for key in ("students",):  # DUO's data may not be on this machine; see test_duo_example
+        ex = h.EXAMPLES[key]
+        s = h.session_from_spec(ex.loader(), h.parse_rules_text(ex.rules_file.read_text()), key, "t")
+        assert not [r for r in s.requirements if s.requirement_status(r) == "invalid"]
+        assert ex.requirements()
+
+
+def test_duo_example(monkeypatch, tmp_path):
+    if h.find_duo_csv() is None:
+        monkeypatch.setenv("ONEGOV3_REPO", str(tmp_path))
+        with pytest.raises(h.AppError, match="ONEGOV3_REPO"):
+            h.EXAMPLES["duo"].loader()
+    else:
+        data = h.EXAMPLES["duo"].loader()
+        assert "Main evidence type" in data.columns
+        assert len(h.EXAMPLES["duo"].requirements()) == 11
+
+
+def test_find_duo_csv_uses_the_environment(monkeypatch, tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / h.DUO_CSV_NAME).write_text("a,b\n1,2\n")
+    monkeypatch.setenv("ONEGOV3_REPO", str(tmp_path))
+    assert h.find_duo_csv() == tmp_path / "data" / h.DUO_CSV_NAME
+
+
+# --- CSV upload ---------------------------------------------------------------------------------
+
+def test_read_csv_ok_and_errors():
+    good = "a,b\n" + "\n".join(f"{i},{i * 2}" for i in range(20))
+    assert h.read_csv(good.encode()).shape == (20, 2)
+    for content, message in [(b"", "empty"), (b"a,b\n1,2\n", "only 1 rows"), (b"a\n" + b"1\n" * 20, "2 columns"),
+                             (b"a,,c\n" + b"1,2,3\n" * 20, "no name")]:
+        with pytest.raises(h.AppError, match=message):
+            h.read_csv(content)
+
+
+# --- privacy and the AI client -------------------------------------------------------------------
+
+def test_default_privacy_shares_names_and_types_only(df):
+    strict = json.dumps(DatasetCard.from_frame(df, h.privacy_policy(False)).as_dict())
+    assert CANARY not in strict and "a-type" not in strict
+    assert all(c in strict for c in df.columns)
+    shared = json.dumps(DatasetCard.from_frame(df, h.privacy_policy(True)).as_dict())
+    assert CANARY in shared  # frequent labels only with explicit consent
+
+
+def test_make_client_without_a_key_is_a_clear_error(monkeypatch):
+    pytest.importorskip("openai")
+    monkeypatch.delenv("GREENPT_API_KEY", raising=False)
+    with pytest.raises(h.AppError, match="no API key"):
+        h.make_client("greenpt")
+    with pytest.raises(h.AppError, match="URL"):
+        h.make_client("local", base_url=" ")
+
+
+def test_a_typed_key_is_not_left_in_the_environment(monkeypatch):
+    pytest.importorskip("openai")
+    monkeypatch.delenv("GREENPT_API_KEY", raising=False)
+    before = dict(os.environ)
+    client = h.make_client("greenpt", api_key="sk-test-123456", model="m")
+    assert client.describe()["host"] == "api.greenpt.ai" and client.model == "m"
+    assert dict(os.environ) == before and "sk-test-123456" not in json.dumps(client.describe())
+    local = h.make_client("local", base_url="http://localhost:11434/v1", model="llama")
+    assert local.describe()["host"] == "localhost"
+
+
+def test_greenpt_key_is_never_sent_to_another_server(monkeypatch):
+    pytest.importorskip("openai")
+    monkeypatch.setenv("GREENPT_API_KEY", "sk-greenpt-secret")
+    monkeypatch.delenv("RULE_AGENT_LOCAL_API_KEY", raising=False)
+    local = h.make_client("local", base_url="http://localhost:11434/v1")
+    assert local._client.api_key != "sk-greenpt-secret"
+    with pytest.raises(h.AppError, match="no API key"):
+        h.make_client("local", base_url="https://elsewhere.example/v1")
+
+
+def test_safe_error_removes_secrets():
+    msg = h.safe_error(RuntimeError("bad key sk-secret-999 given"), ("sk-secret-999",))
+    assert "sk-secret-999" not in msg and "***" in msg
+    assert h.safe_error(h.AppError("plain")) == "plain"
+
+
+# --- results and report --------------------------------------------------------------------------
+
+def test_comparison_table_and_report(df):
+    spec = h.parse_rules_text("[[rules]]\nid = 'order'\ndescription = 'end after start'\nthen = 'end >= start'\n")
+    s = h.session_from_spec(df, spec, "t", "tester")
+    s.approve("order", approver="tester")
+    rules = s.ruleset(strict=False)
+    report = {"mode": "fast", "mode_label": "Fast", "rows": 10, "seed": 1, "seconds": 0.1, "original_rows": 200,
+              "violations_in_original": [{"rule": "order", "violations": 0}],
+              "violations": [{"rule": "order", "description": "end after start", "violations": 0}],
+              "rows_with_violation": 0, "quality": {"mean": 1.0, "median": 1.0, "max": 2.0}}
+    _, before = h.baseline(df, rules, 300, 1)
+    table = h.comparison_table(report, before)
+    assert list(table.columns) == ["rule", "description", "original data", "before (no rules)", "after (with rules)"]
+    assert table.loc[0, "after (with rules)"] == 0
+    full = h.build_report(s, report, before, {"dataset": "t", "approver": "tester"}, s.export_spec(strict=False))
+    assert full["audit_log"]["chain_valid"] and any(e["kind"] == "approved" for e in full["audit_log"]["events"])
+    md = h.report_markdown(full)
+    assert "| order | end after start |" in md and "audit log" in md
+    assert CANARY not in h.to_json(full)  # the report holds no data values

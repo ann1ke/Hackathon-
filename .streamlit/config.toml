@@ -1,0 +1,8 @@
+# Serve on this machine only: uploaded data must not be reachable from the network.
+[server]
+address = "localhost"
+headless = true
+maxUploadSize = 200
+
+[browser]
+gatherUsageStats = false

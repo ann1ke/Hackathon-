@@ -23,6 +23,52 @@ rules.check(syn)              # violations per rule (works on any dataset, also 
 enforcement_report(synth)     # what was done per column: resampled, fallback, infeasible
 ```
 
+## Run the app
+
+A web interface that connects everything: pick data, write rules (by hand or with the AI assistant), approve
+them, generate synthetic data and download the results.
+
+```bash
+# Python 3.11+, with synthpop-py installed (e.g. pip install -e ../synthpop-py)
+pip install -e ".[app]"
+streamlit run app.py                 # opens http://localhost:8501 (served on this machine only)
+```
+
+1. **Data**: upload a CSV, or pick an example: DUO's homicide dataset (found in `../onegov3-synthpop-py`, or set
+   `ONEGOV3_REPO=/path/to/onegov3-synthpop-py`) or the artificial students dataset.
+2. **Rules**: write them in TOML (no AI needed; the example's rule file is pre-filled), or switch on the
+   **AI rule assistant** in the sidebar and write them in plain English. The assistant drafts rules, checks them
+   with the deterministic validator and asks a question when the text is ambiguous. Model: GreenPT (EU) or any
+   local OpenAI-compatible server (e.g. Ollama: `http://localhost:11434/v1`).
+3. **Review**: every rule shows its status and the reason (holds in the original data, how often it fires on
+   scrambled test data, warnings). Approve, edit (creates a new version) or reject it with a reason, or let the
+   assistant revise it. **Nothing is used without approval.**
+4. **Generate**: choose the mode, number of rows and seed. Every mode registered in
+   `synthpop_constraints.api` appears here automatically. "Compare with no rules" also runs synthpop-py's
+   defaults as the "before" picture.
+5. **Results**: violations per rule before vs after, S_pMSE (lower is better), a chart, and downloads: the
+   synthetic CSV, the approved rules (TOML, with approvals) and a report (JSON with the full hash-chained audit
+   log, and Markdown).
+
+**Privacy and keys.** The AI only receives column names and types (with the share of empty values), your own
+rule texts and lookup tables, and counts from the checks (below 10 hidden). **Never data rows.** Category labels
+that occur in at least 10 rows are shared only if you tick that box; an expander shows exactly what the AI can
+see. The API key comes from `GREENPT_API_KEY` or the password field. It is kept in memory for the browser
+session only, never written to disk, logs or downloads.
+
+The app is a thin layer over one entry point, which scripts can use directly:
+
+```python
+from synthpop_constraints.api import synthesise, available_modes
+
+synthetic, report = synthesise(data, "examples/students/rules.toml", mode="fast", n=5_000, seed=7)
+report["rows_with_violation"], report["quality"]["mean"]       # violations and S_pMSE, the same for every mode
+```
+
+`rules` can be a `RuleSet`, a dict, a `.toml`/`.json` path, TOML text or `None`. Invalid input (a missing column,
+an invalid rule, an unknown mode) raises `SynthesisInputError` with a message for people. New modes are added with
+`register_mode(name, run, label=..., description=...)`; the app lists them without changes.
+
 ## Result at the official settings (50,000 rows, seed 2834727)
 
 Measured with DUO's `scripts/evaluate.py` (rulecheck + pairwise S_pMSE). The full table is in
@@ -336,10 +382,12 @@ src/synthpop_constraints/
   ordering.py      dependencies, plan_column_order, where each rule acts
   methods.py       ConstrainedMethod, DerivedMethod (BaseSynthMethod subclasses)
   synthesis.py     constrained_synthesiser, synthesis_plan, enforcement_report
+  api.py           synthesise(data, rules, mode, n, seed): one entry point with a registry of modes
   diagnostics.py   per-column distances, category shares
   suggest.py       candidate rules from data (C3)
   agent/           optional AI rule assistant: privacy boundary, validator, agent loop, session/approval,
                    audit log, LLM clients (GreenPT/local/replay), FastAPI app (see docs/agent.md)
+app.py             Streamlit app (data -> rules -> approval -> synthesis -> results); helpers in app_helpers.py
 examples/homicide/ DUO's rules as config, experiments, seed benchmark, chart, rule suggestions
 examples/students/ second, artificial dataset (S1)
 examples/agent/    rule texts from the brief, agent benchmark, demo, agent-reviewed suggestions
@@ -353,7 +401,7 @@ results/           outputs of the scripts above; results/agent/cassettes: record
 ```bash
 # next to a checkout of onegov3-synthpop-py, with its environment (pip install -e ".[dev]")
 pip install -e ".[dev]"
-pytest                                               # 79 tests, incl. row-by-row parity with rulecheck; offline
+pytest                                               # 123 tests, incl. row-by-row parity with rulecheck; offline
 python examples/homicide/run_experiments.py          # all approaches, 50,000 rows, seed 2834727
 python examples/homicide/benchmark_seeds.py --seeds 5
 python examples/homicide/suggest_rules.py
