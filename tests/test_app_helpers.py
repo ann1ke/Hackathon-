@@ -43,7 +43,7 @@ def test_parse_requirements_errors(text, message):
 @pytest.mark.parametrize("text, message", [
     ("", "at least one rule"),
     ("[[rules]\n", "not valid TOML"),
-    ("[aliases]\nx = 'y'\n", "no [[rules]]"),
+    ("[aliases]\nx = 'y'\n", "no rules yet"),
     ("[[rules]]\nthen = 'x > 1'\n", "needs at least an 'id'"),
     ("[[rules]]\nid='1'\nthen='a'\n[[rules]]\nid='1'\nthen='b'\n", "duplicate rule ids"),
     ("[[derive]]\ncolumn = 'x'\n", "needs a 'column' and an 'expression'"),
@@ -80,8 +80,8 @@ def test_session_from_spec_validates_every_rule_with_a_reason(df):
     assert h.explain(s.current("order")).startswith("Valid: holds in every row")
     assert s.current("derive:end") is not None
     assert "order" in h.approvable_without_warnings(s) and "ghost" not in h.approvable_without_warnings(s)
-    rows = {r["requirement"]: r for r in h.review_rows(s)}
-    assert rows["ghost"]["status"].endswith("Invalid") and "always end >= start" in rows["order"]["rule"]
+    assert h.status_label(h.version_status(s.current("ghost"))) == "Invalid"
+    assert h.rule_text(s.current("order")) == "always end >= start   (steers end)"
     assert s.ruleset(strict=False).constraints == ()  # nothing is used before a person approves
     s.approve("order", approver="tester")
     assert [c.id for c in s.ruleset(strict=False).constraints] == ["order"]
@@ -199,7 +199,63 @@ def test_question_topics_and_option_labels():
 
     q = Question(id="q", requirement="r", question="?", why_it_matters="!", topics=["empty_values", "scope"],
                  options=[Option(label="fine", when="notna(a)", then="a > 1"), Option(label="strict", then="a > 1")])
-    assert h.question_topics(q) == "[🕳️ Empty values] · [🎯 Scope]"
+    assert h.question_topics(q) == "Empty values · Scope"
     assert h.question_topics(q.model_copy(update={"topics": ["other"]})) == ""
     assert h.option_label(q.options[0]) == "fine  →  if notna(a) then a > 1"
     assert h.option_label(q.options[1]) == "strict  →  always a > 1"
+
+
+# --- the rule form, the template, the name --------------------------------------------------------
+
+def test_form_rule_builds_valid_toml(df):
+    block, rid = h.form_rule(df, "", h.Condition("end", "is at least", other="start"))
+    assert rid == "rule_1" and 'then = "end >= start"' in block and 'target = "end"' in block
+    block2, rid2 = h.form_rule(df, block, h.Condition("start", "is at least", "1"),
+                               when=h.Condition("end", "is filled in"), description="A start")
+    assert rid2 == "rule_2" and 'if = "notna(end)"' in block2 and 'description = "A start"' in block2
+    spec = h.parse_rules_text(h.rules_template(df) + block + block2)
+    assert [r["id"] for r in spec["rules"]] == ["rule_1", "rule_2"]
+    assert [r["id"] for r in h.listed_rules(block + block2)] == ["rule_1", "rule_2"]
+    s = h.session_from_spec(df, spec, "t", "data owner")
+    assert all(s.current(r).report.ok for r in ("rule_1", "rule_2"))
+
+
+def test_condition_expressions_and_plain_errors():
+    data = pd.DataFrame({"age": [1.0, 2.0], "school type": ["a", "b"], "if": [1, 2]})
+    assert h.Condition("school type", "is one of", "vmbo, havo").expression(data) == '`school type` in ["vmbo", "havo"]'
+    assert h.Condition("school type", "equals", 'say "hi"').expression(data) == '`school type` == "say \\"hi\\""'
+    assert h.Condition("age", "is less than", "2.5").expression(data) == "age < 2.5"
+    assert h.Condition("if", "is empty").expression(data) == "isna(`if`)"  # a Python keyword needs backticks
+    for cond, message in [(h.Condition("age", "equals", "old"), "'old' is not a number"),
+                          (h.Condition("age", "equals", " "), "fill in a value"),
+                          (h.Condition("age", "is one of", ""), "allowed values"),
+                          (h.Condition("age", "is at least", other="age"), "different column"),
+                          (h.Condition("nope", "is empty"), "no column 'nope'")]:
+        with pytest.raises(h.AppError, match=message):
+            cond.expression(data)
+
+
+def test_template_is_comments_only_and_errors_are_plain(df):
+    template = h.rules_template(df)
+    assert h.listed_rules(template) == [] and "remove the # signs" in template
+    with pytest.raises(h.AppError, match="no rules yet"):
+        h.parse_rules_text(template)
+    with pytest.raises(h.AppError, match="not valid TOML.*in quotes"):
+        h.parse_rules_text("[[rules]]\nid = 1\nthen = end > \n")
+
+
+def test_clean_name_keeps_letters_only():
+    assert h.clean_name("  Ana-María  O'Neil ") == "Ana-María O'Neil"
+    assert h.clean_name("<script>x</script>") == "scriptxscript" and h.clean_name("**_123_**") == ""
+    assert len(h.clean_name("a" * 100)) == 40
+
+
+def test_status_labels_have_no_emoji():
+    for status in h.STATUS_LABELS:
+        assert h.status_label(status).isascii() and h.status_tone(status) in {"good", "pending", "question", "bad",
+                                                                              "neutral"}
+
+
+def test_card_preview_is_names_and_types_by_default(df):
+    card = json.dumps(h.card_preview(df, share_labels=False))
+    assert '"values": [' not in card and "start" in card

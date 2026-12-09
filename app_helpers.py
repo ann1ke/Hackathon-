@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import json
+import keyword
 import os
 import re
 import sys
@@ -22,7 +23,7 @@ from typing import Any
 
 import pandas as pd
 
-from synthpop_constraints.agent import PrivacyPolicy, RuleSession, verify_chain
+from synthpop_constraints.agent import DatasetCard, PrivacyPolicy, RuleSession, verify_chain
 from synthpop_constraints.agent.llm import GREENPT_BASE_URL, LLMConfig
 from synthpop_constraints.agent.schemas import RuleVersion
 from synthpop_constraints.api import SynthesisInputError, evaluate, load_rules
@@ -85,6 +86,8 @@ class Example:
     loader: Callable[[], pd.DataFrame]
     rules_file: Path
     requirements: Callable[[], list[tuple[str, str]]]
+    title: str = ""
+    blurb: str = ""
 
 
 def _duo_requirements() -> list[tuple[str, str]]:
@@ -94,9 +97,12 @@ def _duo_requirements() -> list[tuple[str, str]]:
 
 EXAMPLES: dict[str, Example] = {
     "duo": Example("DUO homicide dataset (challenge data)", _load_duo, ROOT / "examples" / "homicide" / "rules.toml",
-                   _duo_requirements),
+                   _duo_requirements, title="DUO dataset",
+                   blurb="The challenge data: synthetic homicide records with 13 business rules."),
     "students": Example("Students (artificial, examples/students)", _load_students,
-                        ROOT / "examples" / "students" / "rules.toml", lambda: list(STUDENT_REQUIREMENTS)),
+                        ROOT / "examples" / "students" / "rules.toml", lambda: list(STUDENT_REQUIREMENTS),
+                        title="Students",
+                        blurb="An artificial school dataset: school types, ages, dates and diplomas."),
 }
 
 
@@ -120,15 +126,33 @@ def read_csv(file: bytes | io.IOBase | str | Path) -> pd.DataFrame:
 
 # --- rules as TOML (no AI) ---------------------------------------------------------------------
 
-RULES_TEMPLATE = """# One block per rule. 'if' is optional; 'then' must hold whenever 'if' holds.
-# Columns with spaces go in backticks: `Age of victim`. See the README for the expression language.
+RULES_HEADER = """\
+# Your rules: one [[rules]] block per rule. Lines that start with # are comments.
+#   id           a short, unique name
+#   description  what the rule means, in words
+#   if           optional: the rule only applies to rows where this is true
+#   then         what must be true (whenever 'if' is true)
+#   target       the column that is adjusted during synthesis
+# Put text in quotes ("vwo") and column names with spaces in backticks (`Age of victim`).
+# You can use == != < <= > >=, in [...], and, or, not, notna(column) and isna(column).
+"""
 
-[[rules]]
-id = "1"
-description = "Describe the rule in one line"
-if = "notna(column_a)"
-then = "column_a >= column_b"
-target = "column_a"     # the column that is steered during synthesis
+
+def rules_template(data: pd.DataFrame, example: bool = True) -> str:
+    """The starting TOML for a new dataset: short comments and a commented-out example rule."""
+    if not example:
+        return RULES_HEADER
+    numeric = [str(c) for c in data.columns if _is_number(data[c])]
+    col = column_ref(numeric[0] if numeric else str(data.columns[0]))
+    then = f"{col} >= 0" if numeric else f"notna({col})"
+    return RULES_HEADER + f"""#
+# Example (remove the # signs to use it):
+# [[rules]]
+# id = "example"
+# description = "Describe the rule in one line"
+# if = "notna({col})"
+# then = {json.dumps(then)}
+# target = {json.dumps(str(numeric[0] if numeric else data.columns[0]))}
 """
 
 
@@ -139,12 +163,13 @@ def parse_rules_text(text: str) -> dict[str, Any]:
     try:
         spec = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
-        raise AppError(f"the rules are not valid TOML: {exc}") from exc
+        raise AppError(f"the rules are not valid TOML ({exc}). Check that every text is in quotes and "
+                       "that each rule starts with [[rules]].") from exc
     rules, derive = spec.get("rules", []), spec.get("derive", [])
     if not isinstance(rules, list) or not isinstance(derive, list):
         raise AppError("use [[rules]] and [[derive]] blocks (arrays of tables)")
     if not rules and not derive:
-        raise AppError("no [[rules]] or [[derive]] blocks found")
+        raise AppError("there are no rules yet. Add one with the form, or write a [[rules]] block")
     for i, r in enumerate(rules, 1):
         if not isinstance(r, dict) or not r.get("id") or not r.get("then"):
             raise AppError(f"rule block {i} needs at least an 'id' and a 'then'")
@@ -156,6 +181,133 @@ def parse_rules_text(text: str) -> dict[str, Any]:
         if not isinstance(d, dict) or not d.get("column") or not d.get("expression"):
             raise AppError(f"derive block {i} needs a 'column' and an 'expression'")
     return spec
+
+
+def listed_rules(text: str) -> list[dict[str, str]]:
+    """The rules in TOML text as short lines for the screen (no validation against the data yet)."""
+    try:
+        spec = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        raise AppError(f"the rules are not valid TOML ({exc})") from exc
+    out = []
+    for r in spec.get("rules", []) if isinstance(spec.get("rules"), list) else []:
+        if isinstance(r, dict):
+            body = f"if {r.get('if')} then {r.get('then')}" if r.get("if") else f"always {r.get('then')}"
+            out.append({"id": str(r.get("id", "?")), "description": str(r.get("description", "")), "rule": body})
+    for d in spec.get("derive", []) if isinstance(spec.get("derive"), list) else []:
+        if isinstance(d, dict):
+            out.append({"id": f"derive:{d.get('column')}", "description": str(d.get("description", "")),
+                        "rule": f"{d.get('column')} = {d.get('expression')}"})
+    return out
+
+
+# --- the rule form (no AI): picks from dropdowns become a TOML block ---------------------------
+
+ALWAYS = "(every row)"
+CONDITIONS: dict[str, tuple[str, bool]] = {  # label -> (operator, needs a value)
+    "is filled in": ("notna", False),
+    "is empty": ("isna", False),
+    "equals": ("==", True),
+    "does not equal": ("!=", True),
+    "is greater than": (">", True),
+    "is at least": (">=", True),
+    "is less than": ("<", True),
+    "is at most": ("<=", True),
+    "is one of": ("in", True),
+}
+
+
+def _is_number(series: pd.Series) -> bool:
+    return pd.api.types.is_numeric_dtype(series) and not pd.api.types.is_bool_dtype(series)
+
+
+def column_ref(name: str) -> str:
+    """A column as the rule language writes it: bare if it is a plain name, else in backticks."""
+    if "`" in name:
+        raise AppError(f"the column name {name!r} contains a backtick, which rules cannot refer to")
+    return name if name.isidentifier() and not keyword.iskeyword(name) else f"`{name}`"
+
+
+def _literal(text: str, column: str, numeric: bool) -> str:
+    value = text.strip()
+    if not value:
+        raise AppError(f"fill in a value to compare '{column}' with")
+    if not numeric:
+        return json.dumps(value, ensure_ascii=False)  # text, in quotes
+    try:
+        number = float(value)
+    except ValueError:
+        raise AppError(f"'{value}' is not a number, but '{column}' holds numbers") from None
+    return str(int(number)) if number.is_integer() and re.fullmatch(r"-?\d+", value) else repr(number)
+
+
+@dataclass(frozen=True)
+class Condition:
+    """One line of the rule form: <column> <condition> <value or other column>."""
+
+    column: str
+    label: str
+    value: str = ""
+    other: str | None = None
+
+    def expression(self, data: pd.DataFrame) -> str:
+        if self.column not in data.columns:
+            raise AppError(f"there is no column '{self.column}' in the data")
+        if self.label not in CONDITIONS:
+            raise AppError(f"choose a condition for '{self.column}'")
+        op, needs_value = CONDITIONS[self.label]
+        col = column_ref(self.column)
+        if not needs_value:
+            return f"{op}({col})"
+        numeric = _is_number(data[self.column])
+        if self.other:
+            if op == "in":
+                raise AppError("'is one of' needs a list of values, not another column")
+            if self.other == self.column:
+                raise AppError(f"compare '{self.column}' with a different column")
+            return f"{col} {op} {column_ref(self.other)}"
+        if op == "in":
+            items = [v for v in self.value.split(",") if v.strip()]
+            if not items:
+                raise AppError(f"fill in the allowed values for '{self.column}', separated by commas")
+            return f"{col} in [{', '.join(_literal(v, self.column, numeric) for v in items)}]"
+        return f"{col} {op} {_literal(self.value, self.column, numeric)}"
+
+    def sentence(self) -> str:
+        if not CONDITIONS.get(self.label, ("", False))[1]:
+            return f"{self.column} {self.label}"
+        value = ", ".join(v.strip() for v in self.value.split(",") if v.strip()) if self.label == "is one of" \
+            else self.value.strip()
+        return f"{self.column} {self.label} {self.other or value}"
+
+
+def next_rule_id(text: str) -> str:
+    used = set(re.findall(r"""^\s*id\s*=\s*["']([^"']+)["']""", text, flags=re.M))
+    i = 1
+    while f"rule_{i}" in used:
+        i += 1
+    return f"rule_{i}"
+
+
+def form_rule(data: pd.DataFrame, existing: str, then: Condition, when: Condition | None = None,
+              description: str = "") -> tuple[str, str]:
+    """A [[rules]] block for the rule form, and its id. The 'then' column is the one that is steered."""
+    then_expr = then.expression(data)
+    when_expr = when.expression(data) if when is not None else None
+    rule_id = next_rule_id(existing)
+    sentence = description.strip() or (f"If {when.sentence()}, then {then.sentence()}" if when else then.sentence())
+    lines = ["", "[[rules]]", f"id = {json.dumps(rule_id)}",
+             f"description = {json.dumps(sentence, ensure_ascii=False)}"]
+    if when_expr:
+        lines.append(f"if = {json.dumps(when_expr, ensure_ascii=False)}")
+    lines += [f"then = {json.dumps(then_expr, ensure_ascii=False)}", f"target = {json.dumps(then.column)}"]
+    return "\n".join(lines) + "\n", rule_id
+
+
+def clean_name(text: str) -> str:
+    """A first name for on-screen greetings only: letters, spaces, hyphens, apostrophes and dots."""
+    kept = "".join(ch for ch in text if ch.isalpha() or ch in " -'.")
+    return " ".join(kept.split())[:40]
 
 
 def tables_and_aliases(spec: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
@@ -191,6 +343,11 @@ def privacy_policy(share_labels: bool) -> PrivacyPolicy:
     With ``share_labels``, category labels that occur in at least 10 rows are shown too (the agent's
     default policy); rarer labels and free text are never shown."""
     return PrivacyPolicy() if share_labels else PrivacyPolicy(max_categories=0)
+
+
+def card_preview(data: pd.DataFrame, share_labels: bool) -> dict[str, Any]:
+    """Exactly what the AI may see about the dataset (the agent's dataset card) under this policy."""
+    return DatasetCard.from_frame(data, privacy_policy(share_labels)).as_dict()
 
 
 def requirement_id_for_derivation(column: str) -> str:
@@ -265,22 +422,25 @@ def add_new_requirements(session: RuleSession, items: list[tuple[str, str]], by:
 
 # --- review: status and reason per rule --------------------------------------------------------
 
-STATUS_LABELS = {
-    "approved": ("✅", "Approved"),
-    "awaiting_approval": ("🟡", "Awaiting approval"),
-    "invalid": ("❌", "Invalid"),
-    "needs_clarification": ("❓", "Needs clarification"),
-    "no_draft": ("⚪", "No rule yet"),
-    "claimed_not_enforceable": ("💬", "AI says: not a row-level rule"),
-    "rejected": ("🚫", "Rejected"),
-    "not_enforceable": ("➖", "Not enforceable (confirmed)"),
-    "draft": ("🟡", "Awaiting approval"),
+STATUS_LABELS = {  # status -> (label, tone); the tone only picks the badge colour, the label says it
+    "approved": ("Approved", "good"),
+    "awaiting_approval": ("Awaiting approval", "pending"),
+    "draft": ("Awaiting approval", "pending"),
+    "invalid": ("Invalid", "bad"),
+    "needs_clarification": ("Question for you", "question"),
+    "no_draft": ("No rule yet", "neutral"),
+    "claimed_not_enforceable": ("AI: not a row-level rule", "question"),
+    "rejected": ("Rejected", "neutral"),
+    "not_enforceable": ("Not enforceable", "neutral"),
 }
 
 
 def status_label(status: str) -> str:
-    icon, label = STATUS_LABELS.get(status, ("•", status))
-    return f"{icon} {label}"
+    return STATUS_LABELS.get(status, (status.replace("_", " ").capitalize(), "neutral"))[0]
+
+
+def status_tone(status: str) -> str:
+    return STATUS_LABELS.get(status, ("", "neutral"))[1]
 
 
 def version_status(version: RuleVersion) -> str:
@@ -325,15 +485,14 @@ def explain(version: RuleVersion) -> str:
     return reason
 
 
-QUESTION_TOPICS = {"empty_values": "🕳️ Empty values", "scope": "🎯 Scope", "bounds": "📏 Bounds",
-                   "values": "🏷️ Values", "other": ""}
+QUESTION_TOPICS = {"empty_values": "Empty values", "scope": "Scope", "bounds": "Bounds", "values": "Values",
+                   "other": ""}
 
 
 def question_topics(question: Any) -> str:
-    """Badges for a clarification question's topics (e.g. how empty values count)."""
+    """The topics of a clarification question in words (e.g. how empty values count)."""
     topics = getattr(question, "topics", None) or []
-    badges = [QUESTION_TOPICS.get(t, t) for t in topics if QUESTION_TOPICS.get(t, t)]
-    return " · ".join(f"[{b}]" for b in badges)
+    return " · ".join(QUESTION_TOPICS.get(t, t) for t in topics if QUESTION_TOPICS.get(t, t))
 
 
 def option_label(option: Any) -> str:
@@ -344,20 +503,6 @@ def option_label(option: Any) -> str:
 
 def warning_codes(version: RuleVersion) -> list[str]:
     return version.report.warning_codes
-
-
-def review_rows(session: RuleSession) -> list[dict[str, Any]]:
-    """A compact overview table: one row per current rule version (or per requirement without one)."""
-    rows = []
-    for req in session.requirements.values():
-        versions = session.current_versions(req.id)
-        if not versions:
-            rows.append({"requirement": req.id, "rule": "", "status": status_label(session.requirement_status(req.id)),
-                         "reason": ""})
-        for v in versions:
-            rows.append({"requirement": req.id, "rule": rule_text(v), "status": status_label(version_status(v)),
-                         "reason": explain(v)})
-    return rows
 
 
 def approvable_without_warnings(session: RuleSession) -> list[str]:

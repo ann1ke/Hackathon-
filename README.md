@@ -34,23 +34,33 @@ pip install -e ".[app]"
 streamlit run app.py                 # opens http://localhost:8501 (served on this machine only)
 ```
 
-1. **Data**: upload a CSV, or pick an example: DUO's homicide dataset (found in `../onegov3-synthpop-py`, or set
+The app greets you by your first name (kept only in the browser session: never saved, logged, exported or sent
+to the AI; approvals are recorded as "data owner") and then guides you through five steps, shown at the top:
+
+1. **Data**: upload a CSV, or use an example: DUO's homicide dataset (found in `../onegov3-synthpop-py`, or set
    `ONEGOV3_REPO=/path/to/onegov3-synthpop-py`) or the artificial students dataset.
-2. **Rules**: write them in TOML (no AI needed; the example's rule file is pre-filled), or switch on the
-   **AI rule assistant** in the sidebar and write them in plain English. The assistant drafts rules, checks them
-   with the deterministic validator and asks a question when the text is ambiguous, and always asks how empty
-   values count for columns that can be empty; choosing an option applies it without a model call. Model:
-   GreenPT (EU, default `glm-5.3`, the benchmarked model) or any local OpenAI-compatible server (e.g. Ollama:
-   `http://localhost:11434/v1`).
-3. **Review**: every rule shows its status and the reason (holds in the original data, how often it fires on
-   scrambled test data, warnings). Approve, edit (creates a new version) or reject it with a reason, or let the
-   assistant revise it. **Nothing is used without approval.**
+2. **Rules**: choose how to write them.
+   - **Build them myself** (no AI): a form with dropdowns (column, condition, value or another column, and an
+     optional "only when") writes each rule as TOML for you. The TOML can also be edited directly; it starts
+     from a short commented template, or from the example's rule file.
+   - **Describe them in plain English**: the AI rule assistant drafts rules, checks them with the deterministic
+     validator, asks a question when the text is ambiguous, and always asks how empty values count for columns
+     that can be empty. Choosing an option applies it without a model call. Model: GreenPT (EU, default
+     `glm-5.3`, the benchmarked model) or any local OpenAI-compatible server (e.g. Ollama:
+     `http://localhost:11434/v1`), set under "Assistant settings".
+3. **Check and approve**: one list with every rule, its status and the reason (holds in the original data, how
+   often it fires on scrambled test data, warnings). **Accept all valid rules** accepts only rules that passed
+   every check without errors, warnings or open questions; the others stay in the list for an individual
+   decision: accept (warnings must be acknowledged), edit (creates a new version) or reject with a reason.
+   **Nothing is used without approval.**
 4. **Generate**: choose the mode, number of rows and seed. Every mode registered in
-   `synthpop_constraints.api` appears here automatically. "Compare with no rules" also runs synthpop-py's
+   `synthpop_constraints.api` appears here automatically. "Also generate without rules" runs synthpop-py's
    defaults as the "before" picture.
 5. **Results**: violations per rule before vs after, S_pMSE (lower is better), a chart, and downloads: the
    synthetic CSV, the approved rules (TOML, with approvals) and a report (JSON with the full hash-chained audit
    log, and Markdown).
+
+The look is one fixed light theme with a single orange accent, set in `.streamlit/config.toml`.
 
 **Privacy and keys.** The AI only receives column names and types (with the share of empty values), your own
 rule texts and lookup tables, and counts from the checks (below 10 hidden). **Never data rows.** Category labels

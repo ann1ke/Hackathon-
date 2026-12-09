@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples" / "stude
 
 
 def button(at: AppTest, label: str):
-    matches = [b for b in at.button if b.label.startswith(label)]
+    """The button with exactly this label, else the first one that starts with it."""
+    matches = [b for b in at.button if b.label == label] or [b for b in at.button if b.label.startswith(label)]
     assert matches, f"no button {label!r}; have {[b.label for b in at.button]}"
     return matches[0]
 
@@ -29,42 +30,130 @@ def metrics(at: AppTest) -> dict[str, str]:
     return {m.label: m.value for m in at.metric}
 
 
+def headers(at: AppTest) -> list[str]:
+    return [x.value for x in at.header]
+
+
+NAME = "Ada"
+
+
 def start(ai: bool = False) -> AppTest:
+    """Welcome -> name -> the students example -> the Rules step (by hand, or with the AI assistant)."""
     at = AppTest.from_file(APP, default_timeout=180).run()
     assert not at.exception
-    at.selectbox[0].set_value("students").run()
+    at.text_input(key="name_input").input(NAME)
+    button(at, "Get started").click().run()
+    assert headers(at)[0].startswith(f"Hi {NAME}")
+    at.button(key="ex_students").click().run()
+    assert metrics(at)["Columns"] == "10"
+    button(at, "Continue").click().run()
+    assert headers(at)[0].startswith(f"{NAME}, which rules")
     if ai:
-        at.toggle[0].set_value(True).run()
+        at.radio(key="method").set_value("ai").run()
     return at
 
 
+def check_rules(at: AppTest, toml: str | None = None) -> AppTest:
+    if toml is not None:
+        at.text_area(key="rules_toml").set_value(toml).run()
+    button(at, "Check my rules").click().run()
+    assert not at.exception
+    return at
+
+
+def generate(at: AppTest, rows: int = 1000, mode: str | None = None) -> AppTest:
+    button(at, "Continue to generate").click().run()
+    if mode:
+        at.selectbox(key="mode").set_value(mode).run()
+    at.number_input(key="rows").set_value(rows).run()
+    button(at, "Generate").click().run()
+    assert not at.exception and not at.error, [e.value for e in at.error]
+    return at
+
+
+def test_welcome_needs_a_first_name():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    button(at, "Get started").click().run()
+    assert "first name" in at.error[0].value and not at.header
+
+
 def test_manual_rules_review_and_synthesis():
-    at = start()
-    button(at, "Check rules").click().run()
+    at = check_rules(start())
     assert metrics(at)["Awaiting approval"] == "9" and metrics(at)["Approved"] == "0"
     # nothing can be generated with rules before a person approves them
+    button(at, "Continue to generate").click().run()
     assert button(at, "Generate").label.endswith("with 0 approved rules")
-    button(at, "Approve all").click().run()
+    button(at, "Back").click().run()
+    button(at, "Accept all valid rules").click().run()
     assert int(metrics(at)["Approved"]) >= 7
-    at.number_input[0].set_value(1000).run()
-    button(at, "Generate").click().run()
-    assert not at.exception and not at.error
-    m = metrics(at)
-    assert m["Rows with a rule violation"] == "0"
+    generate(at)
+    assert metrics(at)["Rows with a rule violation"] == "0"
+    assert headers(at)[0] == f"{NAME}, your synthetic data is ready"
     assert {"Synthetic data (CSV)", "Approved rules (TOML)", "Report + audit log (JSON)"} <= {
         d.label for d in at.get("download_button")}
+    # the first name is only for greetings: not in the audit log, the report or the exported rules
+    res = at.session_state["results"]
+    assert NAME not in json.dumps(res["full"], default=str) and NAME not in res["rules_toml"]
+    assert {e["actor"] for e in res["full"]["audit_log"]["events"]} <= {"system", "data owner"}
+
+
+def test_accept_all_only_accepts_rules_without_errors_or_warnings():
+    at = check_rules(start(), (
+        '[[rules]]\nid = "registration"\nthen = "registration_date >= enrolment_date"\n'
+        'target = "registration_date"\n'
+        '[[rules]]\nid = "age"\nthen = "age >= 11 + school_year"\ntarget = "age"\n'  # empty ages: a warning
+        '[[rules]]\nid = "ghost"\nthen = "no_such_column > 1"\n'))
+    session = at.session_state["session"]
+    assert session.current("age").report.warning_codes and not session.current("ghost").report.ok
+    assert button(at, "Accept all valid rules").label.endswith("(1)")
+    button(at, "Accept all valid rules").click().run()
+    session = at.session_state["session"]
+    assert session.requirement_status("registration") == "approved"
+    assert session.requirement_status("age") == "awaiting_approval"  # still needs its own decision
+    assert session.requirement_status("ghost") == "invalid"
+    assert metrics(at) == {"Approved": "1", "Awaiting approval": "1", "Questions": "0", "Invalid": "1"}
+    # nothing left to accept at once; the rule with a warning is still there, with its own Accept button
+    assert button(at, "Accept all valid rules").disabled
+    accept = [b for b in at.button if b.label == "Accept"]
+    assert len(accept) == 2 and all(b.disabled for b in accept)  # warning not accepted yet; invalid rule
+    at.checkbox(key=next(c.key for c in at.checkbox if c.label.startswith("I accept the warnings"))).check().run()
+    [b for b in at.button if b.label == "Accept" and not b.disabled][0].click().run()
+    assert at.session_state["session"].requirement_status("age") == "approved"
+
+
+def test_rule_form_writes_the_toml():
+    at = start()
+    at.selectbox(key="b_then_col").set_value("registration_date").run()
+    at.selectbox(key="b_then_op").set_value("is at least").run()
+    at.checkbox(key="b_then_use_col").check().run()
+    at.selectbox(key="b_then_other").set_value("enrolment_date").run()
+    button(at, "Add rule").click().run()
+    assert not at.error and "rule_1" in at.success[0].value
+    toml = at.session_state["rules_toml"]
+    assert 'id = "rule_1"' in toml and 'then = "registration_date >= enrolment_date"' in toml
+    # a condition on another column, with a value; a plain-English error for a wrong value
+    at.selectbox(key="b_then_col").set_value("age").run()
+    at.checkbox(key="b_then_use_col").uncheck().run()
+    at.text_input(key="b_then_val").input("eleven").run()
+    button(at, "Add rule").click().run()
+    assert "'eleven' is not a number" in at.error[0].value
+    at.text_input(key="b_then_val").input("11").run()
+    at.selectbox(key="b_if_col").set_value("age").run()  # "Only when age is filled in"
+    button(at, "Add rule").click().run()
+    toml = at.session_state["rules_toml"]
+    assert 'if = "notna(age)"' in toml and 'then = "age >= 11"' in toml
+    check_rules(at)
+    assert at.session_state["session"].requirement_status("rule_1") == "awaiting_approval"
+    assert "rule_2" in at.session_state["session"].requirements
 
 
 def test_mode_list_shows_registered_modes_and_high_fidelity_runs():
-    at = start()
-    button(at, "Check rules").click().run()
-    button(at, "Approve all").click().run()
-    mode = next(b for b in at.selectbox if b.label == "Mode")
-    assert list(mode.options) == ["Fast", "Balanced", "High fidelity", "Max fidelity"]
-    mode.set_value("high_fidelity").run()
-    at.number_input[0].set_value(1000).run()
-    button(at, "Generate").click().run()
-    assert not at.exception and not at.error
+    at = check_rules(start())
+    button(at, "Accept all valid rules").click().run()
+    button(at, "Continue to generate").click().run()
+    assert list(at.selectbox(key="mode").options) == ["Fast", "Balanced", "High fidelity", "Max fidelity"]
+    button(at, "Back").click().run()
+    generate(at, mode="high_fidelity")
     m = metrics(at)
     assert m["Rows with a rule violation"] == "0"
     assert m["Exact copies of a real record"] == "0"          # privacy results are shown, and there are none
@@ -72,18 +161,21 @@ def test_mode_list_shows_registered_modes_and_high_fidelity_runs():
 
 
 def test_invalid_rule_shows_status_and_reason():
-    at = start()
-    at.text_area[0].set_value('[[rules]]\nid = "x"\nthen = "no_such_column > 1"\n').run()
-    button(at, "Check rules").click().run()
+    at = check_rules(start(), '[[rules]]\nid = "x"\nthen = "no_such_column > 1"\n')
     assert metrics(at)["Invalid"] == "1"
     assert any("no_such_column" in md.value for md in at.markdown)
 
 
 def test_toml_syntax_error_is_a_message_not_a_crash():
-    at = start()
-    at.text_area[0].set_value("[[rules]\n").run()
-    button(at, "Check rules").click().run()
-    assert not at.exception and "not valid TOML" in at.error[0].value
+    at = check_rules(start(), "[[rules]\n")
+    assert "not valid TOML" in at.error[0].value
+    assert headers(at)[0].startswith(f"{NAME}, which rules")  # stays on the Rules step
+
+
+def test_no_emoji_in_the_interface():
+    at = check_rules(start())
+    texts = [x.value for x in [*at.markdown, *at.caption, *at.header, *at.info]] + [b.label for b in at.button]
+    assert not [t for t in texts if any(ord(ch) >= 0x2600 and ch not in "·→" for ch in t)]
 
 
 def test_ai_without_key_is_a_clear_error(monkeypatch):
@@ -91,7 +183,8 @@ def test_ai_without_key_is_a_clear_error(monkeypatch):
     monkeypatch.delenv("GREENPT_API_KEY", raising=False)
     at = start(ai=True)
     button(at, "Draft rules with AI").click().run()
-    assert not at.exception and "no API key" in at.error[0].value
+    assert not at.exception and "no api key" in at.error[0].value.lower()
+    assert headers(at)[0].startswith(f"{NAME}, which rules")
 
 
 def test_ai_flow_drafts_asks_and_needs_approval():
@@ -109,7 +202,7 @@ def test_ai_flow_drafts_asks_and_needs_approval():
         return ChatResponse(None, [ToolCall(id=f"c{len(sent)}", name="submit_rules", arguments=args)])
 
     at = start(ai=True)
-    at.text_area[0].set_value("reg: Registration is not before enrolment.\nage: Pupils are old enough.").run()
+    at.text_area(key="reqs").set_value("reg: Registration is not before enrolment.\nage: Pupils are old enough.").run()
     at.session_state["agent"] = RuleAgent(ScriptedClient(model))
     button(at, "Draft rules with AI").click().run()
     assert not at.exception and not at.error, [e.value for e in at.error]
@@ -126,8 +219,9 @@ def test_ai_flow_drafts_asks_and_needs_approval():
     at.radio(key="q_q1").set_value(0).run()
     button(at, "Answer").click().run()
     assert len(sent) == calls and metrics(at)["Questions"] == "0"
-    button(at, "Approve all").click().run()
+    button(at, "Accept all valid rules").click().run()
     assert metrics(at)["Approved"] == "2"
+    assert not any(NAME in s for s in sent)  # the first name never goes to the AI
 
 
 def _empty_values_model(sent: list[str], phase: dict):
@@ -155,7 +249,7 @@ def _empty_values_model(sent: list[str], phase: dict):
 
 def _draft_with_empty_question(phase: dict, sent: list[str]) -> AppTest:
     at = start(ai=True)
-    at.text_area[0].set_value("age: A pupil is at least 11 plus the school year old.").run()
+    at.text_area(key="reqs").set_value("age: A pupil is at least 11 plus the school year old.").run()
     at.session_state["agent"] = RuleAgent(ScriptedClient(_empty_values_model(sent, phase)))
     button(at, "Draft rules with AI").click().run()
     assert not at.exception and not at.error, [e.value for e in at.error]
@@ -163,8 +257,8 @@ def _draft_with_empty_question(phase: dict, sent: list[str]) -> AppTest:
     shown = [w.value for w in at.warning]
     assert any("Empty values" in w and "empty age" in w for w in shown), shown
     assert any("→  if notna(age) then age >= 11 + school_year" in o for o in at.radio(key="q_q_empty").options)
-    # an open question blocks approval of that requirement
-    assert not [b for b in at.button if b.label.startswith("Approve all")]
+    # an open question blocks approval of that requirement, also through "Accept all valid rules"
+    assert button(at, "Accept all valid rules").disabled
     return at
 
 
@@ -178,11 +272,11 @@ def test_empty_values_question_is_shown_and_answered_by_option():
     assert metrics(at)["Questions"] == "0" and metrics(at)["Awaiting approval"] == "1"
     assert any("always age >= 11 + school_year" in c.value for c in at.code)
     # the original data has empty ages, so this choice carries a warning a person must accept
-    assert button(at, "✅ Approve").disabled
+    assert button(at, "Accept").disabled
     ack = [c for c in at.checkbox if c.label.startswith("I accept the warnings")]
     assert ack and "violated_in_original" in ack[0].label
     ack[0].check().run()
-    button(at, "✅ Approve").click().run()
+    button(at, "Accept").click().run()
     assert metrics(at)["Approved"] == "1"
 
 
