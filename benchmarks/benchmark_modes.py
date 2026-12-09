@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEEDS = [2834727, 42, 123, 2026, 3407]
 SPLITS = [1901, 7, 99, 2024, 555]
 UNTOUCHED_SPLITS = [99, 2024, 555]   # never used while choosing the mode settings
-METHODS = ["baseline", "fast", "balanced", "high_fidelity", "calibrated_cart"]
+METHODS = ["baseline", "fast", "balanced", "high_fidelity", "max_fidelity", "calibrated_cart"]
 
 
 def one(args) -> dict:
@@ -67,6 +67,8 @@ def one(args) -> dict:
     custom = json.loads(args.profile) if args.profile else None
     t0 = time.perf_counter()
     report = None
+    near_removed = None
+    copies_removed = None   # only synthesise() removes copies; the controls and experiments keep theirs
     if args.one == "baseline":
         syn = Synthesiser(random_seed=args.seed).fit(train).generate(args.n)[list(orig.columns)]
     elif args.one == "copy":
@@ -78,6 +80,8 @@ def one(args) -> dict:
     else:   # a registered mode, through the one entry point the app uses
         syn, full_report = synthesise(train, rules, mode=args.one, n=args.n, seed=args.seed)
         report = full_report["details"]
+        copies_removed = full_report["privacy"]["exact_copies_removed"]
+        near_removed = full_report["privacy"]["near_copies_removed"]
         t0 = time.perf_counter() - full_report["seconds"]   # the mode itself, without synthesise()'s evaluation
     seconds = time.perf_counter() - t0
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
@@ -94,6 +98,8 @@ def one(args) -> dict:
     if holdout is not None:
         out["holdout_spmse_mean"] = evaluate(holdout, syn, label="h")["spmse"]["mean"]
     out.update(privacy_summary(syn, train, holdout, sample=20_000))
+    out["exact_copies_removed"] = copies_removed
+    out["near_copies_removed"] = near_removed
     if report is not None:
         out["engine_seconds"] = report.get("seconds")
         out["selection"] = report.get("selection")

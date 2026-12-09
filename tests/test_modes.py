@@ -8,7 +8,7 @@ from synthpop_constraints import RuleSet, constrained_synthesiser
 from synthpop_constraints.api import available_modes, synthesise
 from synthpop_constraints.calibration import PairwiseCalibrator
 from synthpop_constraints.modes import MODES, Profile, run_profile
-from synthpop_constraints.privacy import closest_record_distance, exact_matches, privacy_summary
+from synthpop_constraints.privacy import closest_record_distance, copy_mask, exact_matches, privacy_summary
 
 
 @pytest.fixture(scope="module")
@@ -34,25 +34,29 @@ def rules():
 def test_modes_are_registered_in_the_shared_api():
     modes = available_modes()
     assert list(modes)[0] == "fast"                       # the default stays the first
-    assert {"balanced", "high_fidelity"} <= set(modes) and set(MODES) == {"balanced", "high_fidelity"}
+    assert list(modes)[:4] == ["fast", "balanced", "high_fidelity", "max_fidelity"]
+    assert set(MODES) == set(modes) - {"fast"}
     assert modes["high_fidelity"].label == "High fidelity" and modes["balanced"].description
 
 
-@pytest.mark.parametrize("mode", ["fast", "balanced", "high_fidelity"])
+@pytest.mark.parametrize("mode", ["fast", "balanced", "high_fidelity", "max_fidelity"])
 def test_every_mode_follows_the_rules(data, rules, mode):
     syn, report = synthesise(data, rules, mode=mode, n=1000, seed=1)
     assert syn.shape == (1000, data.shape[1]) and list(syn.columns) == list(data.columns)
     assert report["rows_with_violation"] == 0 and {v["violations"] for v in report["violations"]} == {0}
-    assert not rules.violations(syn).any().any()
-    assert report["mode"] == mode and report["quality"]["mean"] > 0
+    assert not rules.violations(syn).any().any() and not copy_mask(syn, data).any()
+    assert report["privacy"]["exact_copies"] == 0 and report["mode"] == mode and report["quality"]["mean"] > 0
     if mode != "fast":
         assert report["details"]["selection"]["pool_rows"] == 1000 * MODES[mode].oversample
 
 
-def test_fast_is_the_plain_engine(data, rules):
+def test_fast_is_the_plain_engine_without_its_copies(data, rules):
     syn, _ = synthesise(data, rules, mode="fast", n=500, seed=3)
     plain = constrained_synthesiser(rules, data, random_seed=3, on_infeasible="raise").fit(data).generate(500)
-    pd.testing.assert_frame_equal(syn, plain[list(data.columns)].reset_index(drop=True))
+    plain = plain[list(data.columns)].reset_index(drop=True)
+    copies = copy_mask(plain, data)          # only rows where the engine copied a real record are replaced
+    pd.testing.assert_frame_equal(syn[~copies], plain[~copies])
+    assert not copy_mask(syn, data).any()
 
 
 def test_same_seed_same_data_and_default_n(data, rules):
@@ -86,8 +90,8 @@ def test_calibrator_moves_tables_toward_the_reference():
 
 def test_privacy_guard_keeps_the_distance_distribution():
     rng = np.random.default_rng(2)
-    ref = pd.DataFrame({"x": rng.choice(["p", "q", "r"], 300), "y": rng.normal(0, 1, 300).round(1)})
-    pool = pd.DataFrame({"x": rng.choice(["p", "q", "r"], 6000), "y": rng.normal(0.5, 1.5, 6000).round(1)})
+    ref = pd.DataFrame({"x": rng.choice(["p", "q", "r"], 300), "y": rng.normal(0, 1, 300)})       # no copies
+    pool = pd.DataFrame({"x": rng.choice(["p", "q", "r"], 6000), "y": rng.normal(0.5, 1.5, 6000)})
     base = closest_record_distance(pool, ref)[0]
     threshold = np.quantile(base, 0.3)
     engine = (base <= threshold).mean()   # what the pool (the plain engine) does
@@ -98,6 +102,40 @@ def test_privacy_guard_keeps_the_distance_distribution():
         return (closest_record_distance(picked, ref)[0] <= threshold).mean()
 
     assert abs(share_close(True) - engine) < 0.03 < share_close(False) - engine
+
+
+def test_calibrator_never_selects_a_copy_of_a_reference_row():
+    rng = np.random.default_rng(3)
+    ref = pd.DataFrame({"x": rng.choice(["p", "q", "r"], 200), "y": rng.integers(0, 30, 200).astype(float)})
+    pool = pd.DataFrame({"x": rng.choice(["p", "q", "r"], 5000), "y": rng.integers(0, 40, 5000).astype(float)})
+    assert copy_mask(pool, ref).mean() > 0.3
+    picked, info = PairwiseCalibrator(min_count=2).fit(ref).select(pool, 800, np.random.default_rng(0))
+    assert len(picked) == 800 and not copy_mask(picked, ref).any()
+    assert info["pool_rows_equal_to_a_reference_row"] == copy_mask(pool, ref).sum()
+
+
+def test_rare_near_copies_are_excluded_and_common_ones_only_reported(data, rules):
+    from synthpop_constraints.privacy import disclosive_rows
+
+    wide = data.assign(**{f"noise{i}": np.random.default_rng(i).normal(size=len(data)) for i in range(4)})
+    syn, report = synthesise(wide, rules, mode="fast", n=800, seed=4)        # continuous columns: copies are rare
+    assert report["privacy"]["near_copies_excluded"] and report["privacy"]["near_copies"] == 0
+    exact, near, _ = disclosive_rows(syn, wide, exclude_near=True)
+    assert not exact.any() and not near.any()
+    coarse = data[["kind"]].assign(flag=data["start"] > 50)                 # two coarse columns: copies are the norm
+    exact, near, excluded = disclosive_rows(coarse.sample(200, random_state=1), coarse)
+    assert exact.all() and not excluded and not near.any()
+
+
+def test_near_copies_and_report():
+    from synthpop_constraints.privacy import privacy_report
+
+    real = pd.DataFrame({"a": ["x", "y", "z"], "b": [0.0, 10.0, np.nan], "c": [1, 2, 3]})
+    syn = pd.DataFrame({"a": ["x", "x", "z", "y"], "b": [0.0, 0.0, 4.0, 0.0], "c": [1, 9, 3, 3]})
+    differing = closest_record_distance(syn, real, mismatches=True)[0]
+    assert differing.round().tolist() == [0, 1, 1, 2]     # copy, one column differs (twice), two differ
+    report = privacy_report(syn, real)
+    assert report["exact_copies"] == 1 and report["near_copies"] == 2 and report["dcr_min"] == 0.0
 
 
 def test_privacy_signals():

@@ -41,6 +41,7 @@ import pandas as pd
 
 from .expressions import ExpressionError
 from .ordering import OrderingError
+from .privacy import disclosive_rows, privacy_report
 from .rules import RuleSet
 from .synthesis import constrained_synthesiser, enforcement_report, synthesis_plan
 
@@ -148,7 +149,7 @@ def quality(original: pd.DataFrame, synthetic: pd.DataFrame, worst: int = 5) -> 
 
 
 def evaluate(original: pd.DataFrame, synthetic: pd.DataFrame, rules: RuleSet) -> dict[str, Any]:
-    """Rule violations per rule and S_pMSE of ``synthetic`` against ``original``."""
+    """Rule violations per rule, S_pMSE and privacy signals of ``synthetic`` against ``original``."""
     n = len(synthetic)
     check = rules.check(synthetic) if rules.constraints else pd.DataFrame(
         columns=["rule", "description", "violations", "percentage"])
@@ -159,11 +160,52 @@ def evaluate(original: pd.DataFrame, synthetic: pd.DataFrame, rules: RuleSet) ->
         "rows_with_violation": any_row,
         "percentage_rows_with_violation": round(100 * any_row / n, 2) if n else 0.0,
         "quality": quality(original, synthetic),
+        "privacy": privacy_report(synthetic[list(original.columns)], original),
     }
 
 
 def _jsonable(obj: Any) -> Any:
     return json.loads(json.dumps(obj, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
+
+
+# --- no exact copies (the same for every mode) ------------------------------------------------------
+
+def remove_exact_copies(data: pd.DataFrame, synthetic: pd.DataFrame, generate: Callable[[int, int], pd.DataFrame],
+                        max_rounds: int = 25) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Replace every synthetic row that equals a real record by a freshly generated row that does not.
+
+    Near-copies (one column differs from a real record) are replaced too when they are rare, see
+    :func:`synthpop_constraints.privacy.disclosive_rows`.
+
+    :param generate: ``generate(rows, round) -> DataFrame`` gives new rows from the same mode.
+    :raises SynthesisInputError: if the mode keeps producing copies (data with very few distinct rows).
+    """
+    columns = list(data.columns)
+    synthetic = synthetic[columns].reset_index(drop=True)
+    exact, near, exclude_near = disclosive_rows(synthetic, data)
+    mask = exact | near
+    removed, rounds = int(mask.sum()), 0
+    info = {"exact_copies_removed": int(exact.sum()), "near_copies_removed": int(near.sum()),
+            "near_copies_excluded": exclude_near, "replacement_rounds": 0}
+    if not removed:
+        return synthetic, info
+    kept, need, rate = synthetic[~mask], removed, removed / len(synthetic)
+    fresh: list[pd.DataFrame] = []
+    while need > 0:
+        rounds += 1
+        if rounds > max_rounds:
+            raise SynthesisInputError(
+                "could not generate enough rows that are not copies of a real record; the data has too few "
+                "distinct rows for a synthetic dataset without exact copies")   # near-copies never cause this
+        extra = generate(int(need / max(1 - rate, 0.05) * 1.5) + 50, rounds)[columns].reset_index(drop=True)
+        bad_exact, bad_near, _ = disclosive_rows(extra, data, exclude_near=exclude_near)
+        extra = extra[~(bad_exact | bad_near)].head(need)
+        fresh.append(extra)
+        need -= len(extra)
+    # replacements go where the copies were, so the other rows keep their position
+    new = pd.concat(fresh, ignore_index=True).set_axis(synthetic.index[mask])
+    out = pd.concat([kept, new]).sort_index()
+    return out, info | {"replacement_rounds": rounds}
 
 
 # --- the entry point --------------------------------------------------------------------------------
@@ -173,9 +215,13 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
                ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Synthesise ``n`` rows (default: as many as ``data``) that follow ``rules``.
 
+    No returned row is an exact copy of a row in ``data``: whatever the mode, copies are replaced by
+    newly generated rows of the same mode (``report["privacy"]["exact_copies_removed"]`` says how many).
+
     :returns: ``(synthetic_df, report)``. The report is JSON-serialisable: mode, rows, seed, seconds,
-        violations per rule (in the synthetic and in the original data), quality (S_pMSE),
-        warnings raised during synthesis, and mode-specific ``details``.
+        violations per rule (in the synthetic and in the original data), quality (S_pMSE), privacy
+        (exact copies, near-copies, distance to the closest real record), warnings raised during
+        synthesis, and mode-specific ``details``.
     :raises SynthesisInputError: with a message for people (missing column, invalid rule, bad setting).
     """
     ruleset = load_rules(rules)
@@ -185,6 +231,10 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
         warnings.simplefilter("always")
         try:
             synthetic, details = _MODES[mode].run(data, ruleset, n, seed)
+            rng = np.random.default_rng(seed)   # seeds for replacement rows: reproducible with the same seed
+            synthetic, replaced = remove_exact_copies(
+                data, synthetic,
+                lambda rows, _: _MODES[mode].run(data, ruleset, rows, int(rng.integers(2**31)))[0])
         except OrderingError as exc:
             raise SynthesisInputError(f"the rules cannot be applied in any column order: {exc}") from exc
     seconds = time.perf_counter() - start
@@ -204,6 +254,7 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
         "warnings": messages,
         "details": details,
     }
+    report["privacy"] |= replaced
     return synthetic, _jsonable(report)
 
 

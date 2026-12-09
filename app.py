@@ -651,6 +651,26 @@ def page_results() -> None:
         st.caption("Pairwise S_pMSE between the original and the synthetic data. Lower is better.")
         st.dataframe(quality, hide_index=True)
 
+    privacy = report.get("privacy")
+    if privacy:
+        prior = (before or {}).get("privacy")
+        st.subheader("Privacy")
+        p = st.columns(3)
+        p[0].metric("Exact copies of a real record", f"{privacy['exact_copies']:,}",
+                    delta=f"{privacy['exact_copies'] - prior['exact_copies']:,} vs no rules" if prior else None,
+                    delta_color="inverse",
+                    help=f"{privacy.get('exact_copies_removed', 0):,} copies were generated and replaced by new rows.")
+        p[1].metric("Near-copies (one column differs)", f"{privacy['near_copy_percentage']}%",
+                    delta=(f"{round(privacy['near_copy_percentage'] - prior['near_copy_percentage'], 3)} pt vs no rules"
+                           if prior else None), delta_color="inverse",
+                    help=f"{privacy['near_copies']:,} of {privacy['measured_rows']:,} measured rows.")
+        p[2].metric("Closest-record distance, 5th pct", privacy["dcr_p05"],
+                    delta=round(privacy["dcr_p05"] - prior["dcr_p05"], 4) if prior else None,
+                    help="Gower distance to the closest real record. Higher is further away.")
+        st.caption(h.PRIVACY_NOTE)
+        with st.expander("Show as a table"):
+            st.dataframe(h.privacy_table(report, before), hide_index=True, width="stretch")
+
     st.subheader("Downloads")
     d = st.columns(4)
     stem = f"synthetic_{report['mode']}_n{report['rows']}_seed{report['seed']}"

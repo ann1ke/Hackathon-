@@ -151,10 +151,13 @@ def test_mode_list_shows_registered_modes_and_high_fidelity_runs():
     at = check_rules(start())
     button(at, "Accept all valid rules").click().run()
     button(at, "Continue to generate").click().run()
-    assert list(at.selectbox(key="mode").options) == ["Fast", "Balanced", "High fidelity"]
+    assert list(at.selectbox(key="mode").options) == ["Fast", "Balanced", "High fidelity", "Max fidelity"]
     button(at, "Back").click().run()
     generate(at, mode="high_fidelity")
-    assert metrics(at)["Rows with a rule violation"] == "0"
+    m = metrics(at)
+    assert m["Rows with a rule violation"] == "0"
+    assert m["Exact copies of a real record"] == "0"          # privacy results are shown, and there are none
+    assert {"Near-copies (one column differs)", "Closest-record distance, 5th pct"} <= set(m)
 
 
 def test_invalid_rule_shows_status_and_reason():

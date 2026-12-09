@@ -37,6 +37,9 @@ class Profile:
     :param passes: raking passes.
     :param bins: quantile bins per numeric column in two-way tables.
     :param privacy_guard: keep the distance-to-closest-record distribution of the plain engine.
+    :param tiers: see :class:`PairwiseCalibrator`.
+    :param leaf: minimum leaf size of the CART trees; 0 = synthpop-py's default (5).
+    :param pool_leaves: build the pool in equal parts from engines with these leaf sizes (overrides ``leaf``).
     :param proposals: 0 = plain CART draws; k > 1 = :class:`CalibratedCart` with k proposals per row.
     """
 
@@ -47,17 +50,27 @@ class Profile:
     proposals: int = 0
     proposal_passes: int = 7
     privacy_guard: bool = True
+    tiers: tuple[int, ...] = ()
+    leaf: int = 0
+    pool_leaves: tuple[int, ...] = ()
 
 
 MODES: dict[str, Profile] = {
     "balanced": Profile(oversample=2, min_count=30, passes=10),
     "high_fidelity": Profile(oversample=4, min_count=30, passes=16),
+    "max_fidelity": Profile(oversample=8, min_count=10, passes=16, pool_leaves=(5, 20)),
 }
 
 
 def _engine(data: pd.DataFrame, rules: RuleSet, seed: int | None, profile: Profile):
     if not profile.proposals:
-        return constrained_synthesiser(rules, data, random_seed=seed, on_infeasible="raise")
+        method = None
+        if profile.leaf:
+            from synthpop.methods.cart_synth import tune_cart
+
+            method = tune_cart(profile.leaf, rare_categories_threshold=5)
+        return constrained_synthesiser(rules, data, random_seed=seed, on_infeasible="raise",
+                                       default_syn_method=method)
     from .calibrated import CalibratedCart
 
     settings = {"draws": profile.proposals, "passes": profile.proposal_passes, "bins": profile.bins}
@@ -83,11 +96,20 @@ def run_profile(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None,
     t0 = time.perf_counter()
     engine = _engine(data, rules, seed, profile).fit(data)
     t1 = time.perf_counter()
-    pool = engine.generate(n * profile.oversample)[columns]
+    if profile.pool_leaves:   # equal parts of the pool from engines with different leaf sizes
+        share = -(-n * profile.oversample // len(profile.pool_leaves))
+        parts = []
+        for leaf in profile.pool_leaves:
+            engine = _engine(data, rules, seed, replace(profile, leaf=leaf)).fit(data)
+            parts.append(engine.generate(share)[columns])
+        pool = pd.concat(parts, ignore_index=True)
+    else:
+        pool = engine.generate(n * profile.oversample)[columns]
     t2 = time.perf_counter()
     selection: dict[str, Any] | None = None
     if profile.oversample > 1:
         calibrator = PairwiseCalibrator(bins=profile.bins, passes=profile.passes, min_count=profile.min_count,
+                                        tiers=tuple(profile.tiers),
                                         privacy_guard=profile.privacy_guard).fit(data)
         synthetic, selection = calibrator.select(pool, n, np.random.default_rng(seed))
     else:
@@ -120,6 +142,11 @@ register_mode(
     "high_fidelity", _mode("high_fidelity"), label="High fidelity",
     description="As Balanced with a pool of 4x the rows and more calibration passes. Best S_pMSE without copying "
                 "real records (checked on holdout data); about 6x the time and 3x the memory of Fast.")
+register_mode(
+    "max_fidelity", _mode("max_fidelity"), label="Max fidelity",
+    description="Pool of 8x the rows, half from the usual trees and half from smoother trees (leaf size 20), and a "
+                "finer calibration. Best S_pMSE, and further from the real records than High fidelity on holdout "
+                "checks; about 2x the time of High fidelity.")
 
 
 def with_settings(mode: str, **changes: Any) -> Profile:

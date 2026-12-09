@@ -586,6 +586,33 @@ def comparison_table(report: Mapping[str, Any], before: Mapping[str, Any] | None
     return pd.DataFrame(rows)
 
 
+PRIVACY_NOTE = ("Exact copies are removed in every mode (replaced by newly generated rows). A near-copy differs "
+                "from a real record in exactly one column; near-copies are removed too when copies and near-copies "
+                "are rare (at most 1% of the rows), otherwise only counted. Distance to the closest real record: "
+                "0 = identical. These are signals, not a privacy guarantee.")
+
+
+def privacy_table(report: Mapping[str, Any], before: Mapping[str, Any] | None) -> pd.DataFrame:
+    """Copies, near-copies and distance to the closest real record: before (no rules) and after."""
+    rows = []
+    for name, r in (("before (synthpop-py defaults, no rules)", before), ("after (with rules)", report)):
+        p = (r or {}).get("privacy")
+        if not p:
+            continue
+        rows.append({
+            "data": name,
+            "exact copies of a real record": f"{p['exact_copies']:,}",
+            "exact copies removed": (f"{p['exact_copies_removed']:,}" if "exact_copies_removed" in p
+                                     else "not removed"),
+            "near-copies removed": (f"{p['near_copies_removed']:,}" if p.get("near_copies_excluded")
+                                    else "not removed" if "near_copies_excluded" not in p else "no (too common)"),
+            "near-copies": f"{p['near_copies']:,} of {p['measured_rows']:,} ({p['near_copy_percentage']}%)",
+            "closest-record distance, 5th percentile": p["dcr_p05"],
+            "closest-record distance, median": p["dcr_median"],
+        })
+    return pd.DataFrame(rows)
+
+
 # --- report and downloads ----------------------------------------------------------------------
 
 def build_report(session: RuleSession, report: Mapping[str, Any], before: Mapping[str, Any] | None,
@@ -630,8 +657,14 @@ def report_markdown(full: Mapping[str, Any]) -> str:
         q = before["quality"]
         lines.append(f"| before (no rules) | {q['mean']} | {q['median']} | {q['max']} |")
     q = syn["quality"]
-    lines += [f"| after (with rules) | {q['mean']} | {q['median']} | {q['max']} |", "",
-              "## Requirements", ""]
+    lines += [f"| after (with rules) | {q['mean']} | {q['median']} | {q['max']} |", ""]
+    table = privacy_table(syn, before)
+    if not table.empty:
+        lines += ["## Privacy signals", "", "| " + " | ".join(table.columns) + " |",
+                  "|---|" + "---:|" * (len(table.columns) - 1)]
+        lines += ["| " + " | ".join(str(v) for v in row) + " |" for row in table.itertuples(index=False)]
+        lines += ["", PRIVACY_NOTE, ""]
+    lines += ["## Requirements", ""]
     lines += [f"- **{r['id']}** ({r['status']}): {r['text']}" for r in full["requirements"]]
     lines += ["", f"The full audit log ({len(full['audit_log']['events'])} hash-chained events) is in the JSON report."]
     return "\n".join(lines) + "\n"
