@@ -1,4 +1,4 @@
-<!-- Rendered by benchmarks/render_modes_doc.py from docs/modes.template.md; edit the template. -->
+<!-- Rendered by benchmarks/render_modes_doc.py from docs/templates/modes.template.md; edit the template. -->
 # Synthesis modes: fast, balanced, high_fidelity, max_fidelity
 
 One function, four trade-offs between quality and cost. Every mode returns rows that satisfy every rule, and no

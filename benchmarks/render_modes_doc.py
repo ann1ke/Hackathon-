@@ -1,4 +1,4 @@
-"""Fill docs/modes.template.md (-> docs/modes.md) and the README block with the numbers of runs.json."""
+"""Fill docs/templates/modes.template.md (-> docs/modes.md) and the README block with the numbers of runs.json."""
 
 from __future__ import annotations
 
@@ -147,15 +147,15 @@ def extra_tokens() -> dict[str, str]:
 def main() -> int:
     runs = json.loads((ROOT / "results" / "modes" / "runs.json").read_text())
     values = tokens(runs) | extra_tokens()
-    template = (ROOT / "docs" / "modes.template.md").read_text(encoding="utf-8")
+    template = (ROOT / "docs" / "templates" / "modes.template.md").read_text(encoding="utf-8")
     missing = sorted({t for t in re.findall(r"@@([\w.]+)@@", template) if t not in values})
     if missing:
         raise SystemExit(f"no value for {missing}")
     text = re.sub(r"@@([\w.]+)@@", lambda t: values[t.group(1)], template)
-    header = "<!-- Rendered by benchmarks/render_modes_doc.py from docs/modes.template.md; edit the template. -->\n"
+    header = "<!-- Rendered by benchmarks/render_modes_doc.py from docs/templates/modes.template.md; edit the template. -->\n"
     (ROOT / "docs" / "modes.md").write_text(header + text, encoding="utf-8")
     block = re.sub(r"@@([\w.]+)@@", lambda t: values[t.group(1)],
-                   (ROOT / "docs" / "readme_modes.template.md").read_text(encoding="utf-8"))
+                   (ROOT / "docs" / "templates" / "readme_modes.template.md").read_text(encoding="utf-8"))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     start, end = readme.index("<!-- modes:start"), readme.index("<!-- modes:end -->")
     start = readme.index("\n", start) + 1

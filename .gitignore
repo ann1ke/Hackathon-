@@ -1,10 +1,33 @@
+# Python and build artifacts
 __pycache__/
-.venv/
-.env
-*.jsonl
+*.py[cod]
 *.egg-info/
+.venv/
+venv/
+build/
+dist/
 .pytest_cache/
-# synthetic CSVs are large and reproducible with the scripts in examples/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.jsonl
+
+# Generated datasets and local output (curated reports remain tracked)
+output/
 results/*.csv
 results/modes/*.csv
-build/
+/synthetic_output.csv
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
