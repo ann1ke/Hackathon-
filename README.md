@@ -52,6 +52,26 @@ The baseline numbers differ slightly from DUO's [docs/baseline.md](https://githu
 
 A visual comparison is in [results/chart.html](results/chart.html).
 
+## Modes: quality against cost
+
+`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity", n=None, seed=None)` returns
+`(synthetic_df, report_dict)`. `fast` is the engine described below. The other two generate a larger pool of
+rule-valid rows with the same engine and keep the rows that make the one- and two-way tables follow the original
+data, with a brake on overfitting and a guard that keeps the distance to real records where the plain engine has it.
+
+| 50,000 rows, 5 seeds | S_pMSE mean | violating rows | S_pMSE on unseen data (holdout) | exact copies per 50,000 | seconds |
+|---|---:|---:|---:|---:|---:|
+| baseline (synthpop-py defaults) | 22.08 | 36,092 | 187.7 | 0.6 | 3.6 |
+| `fast` | 24.23 | **0** | 200.4 | 1.6 | 4.0 |
+| `balanced` | 16.75 | **0** | 189.5 | 1.2 | 12.1 |
+| `high_fidelity` | **15.78** | **0** | 184.8 | 1.4 | 24.7 |
+
+A configuration with a lower official score (8.3) exists on this branch and was **rejected**: measured on a holdout
+it copies training records (56 exact copies per 50,000 rows, against 0.6 for synthpop-py's defaults) and is 56% worse on
+unseen data. What each mode does, the evidence, everything we tried and rejected, and the limitations are in
+[docs/modes.md](docs/modes.md); all runs are in [results/modes/benchmark.md](results/modes/benchmark.md)
+(`python benchmarks/benchmark_modes.py`).
+
 ## How it works
 
 ```

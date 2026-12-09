@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 # synthetic CSVs are large and reproducible with the scripts in examples/
 results/*.csv
+results/modes/*.csv
