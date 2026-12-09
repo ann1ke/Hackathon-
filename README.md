@@ -85,6 +85,43 @@ an invalid rule, an unknown mode) raises `SynthesisInputError` with a message fo
 `register_mode(name, run, label=..., description=...)`; the app lists them without changes.
 
 <!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
+## Result at the official settings (50,000 rows, seed 2834727)
+
+One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
+input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
+`scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
+`python -m rulecheck <file> --strict` exits with 0 for every mode.
+
+| Rule (DUO's rulecheck) | baseline (synthpop-py defaults) | `fast` | `balanced` | `high_fidelity` | `max_fidelity` |
+|---|---:|---:|---:|---:|---:|
+| 1 Birth city lies in birth country | 297 | 0 | 0 | 0 | 0 |
+| 2 Age difference matches both ages | 35,499 | 0 | 0 | 0 | 0 |
+| 3.1 Previous crime not after current crime | 302 | 0 | 0 | 0 | 0 |
+| 3.2 Release not before current crime | 348 | 0 | 0 | 0 | 0 |
+| 4 Max 10 years; empty if unsolved | 0 | 0 | 0 | 0 | 0 |
+| 5 Minors max 5 years, with exception | 124 | 0 | 0 | 0 | 0 |
+| 6.1 No evidence if unsolved | 0 | 0 | 0 | 0 | 0 |
+| 6.2 Bullets/ballistics only with firearm | 0 | 0 | 0 | 0 | 0 |
+| 6.3 No confession if mentally disturbed | 15 | 0 | 0 | 0 | 0 |
+| 6.4 Confession only if record complete | 210 | 0 | 0 | 0 | 0 |
+| **Rows with at least 1 violation** | **35,862** | **0** | **0** | **0** | **0** |
+| S_pMSE mean (lower is better) | 21.92 | 24.30 | 16.80 | 15.79 | 12.37 |
+
+| Provenance | |
+|---|---|
+| Code | commit `267080b0fc` of this repository; challenge repository at `574fea69ba` |
+| Input | `data/Synthetic_Homicide.csv`, SHA-256 `92263a43500fbddedeb5683fc2ced40f9728e11728b0ba36cba5bab36723f19b` |
+| Environment | Python 3.14.6; synthpop-py 1.0.0, pandas 3.1.2, scikit-learn 1.9.1, numpy 2.5.5, scipy 1.18.1 |
+| Platform | macOS-26.6.2-arm64-arm-64bit-Mach-O |
+| Command | `python benchmarks/benchmark_modes.py --challenge <onegov3-synthpop-py> --workers 6` |
+
+**About the baseline.** DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
+reports 35,935 violating rows and S_pMSE 22.41 for the same seed. On our machine DUO's unmodified
+`scripts/baseline.py`, in a fresh environment with synthpop-py 1.0.0 from PyPI, gives the baseline shown above. We
+have not established which difference in platform or packages causes this; DUO's docs say to expect small
+differences between environments. Compare each mode with the baseline of the same run, as this table does, and not
+with a baseline from another machine.
+
 ## Modes: quality against cost
 
 `synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns
@@ -101,11 +138,11 @@ trees, which makes it both more accurate and further from the real records.
 
 | 50,000 rows, 5 seeds | S_pMSE mean | violating rows | exact copies | near-copies per 50,000 | closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | seconds |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults) | 22.08 | 36,092 | 0.6 | 4.5 | 0.1177 | 187.7 | 3.6 |
-| `fast` | 24.22 | **0** | **0** | 0.0 | 0.1181 | 200.4 | 5.0 |
-| `balanced` | 16.69 | **0** | **0** | 0.0 | 0.1181 | 189.3 | 13.2 |
-| `high_fidelity` | 15.77 | **0** | **0** | 0.0 | 0.1176 | 185.1 | 27.8 |
-| `max_fidelity` | **12.57** | **0** | **0** | 0.0 | 0.1273 | 177.3 | 67.0 |
+| baseline (synthpop-py defaults) | 22.08 | 36,092 | 0.6 | 4.5 | 0.1177 | 187.7 | 4.0 |
+| `fast` | 24.22 | **0** | **0** | 0.0 | 0.1181 | 200.4 | 5.4 |
+| `balanced` | 16.69 | **0** | **0** | 0.0 | 0.1181 | 189.3 | 14.0 |
+| `high_fidelity` | 15.77 | **0** | **0** | 0.0 | 0.1176 | 185.1 | 30.6 |
+| `max_fidelity` | **12.57** | **0** | **0** | 0.0 | 0.1273 | 177.3 | 71.7 |
 
 Read this table with three things in mind:
 

@@ -14,12 +14,12 @@ after synthesis are from the first seed's run, executed alone.
 
 | method | S_pMSE mean, seed 2834727 | S_pMSE mean, 5 seeds | median | max | rows with a violation (all seeds) | rulecheck --strict | exact copies per run | copies removed per run | near-copies per 50,000 | near-copies removed per run | DCR 5th pct | DCR median | seconds | peak memory MB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 23.01 ± 0.71 | 56.92 ± 2.92 | 180,461 | FAIL | 0.6 ± 0.9 | not removed | 4.5 ± 3.3 | not removed | 0.1177 ± 0.0010 | 0.2131 ± 0.0003 | 3.6 | 382 |
-| fast | 24.30 | 24.22 ± 0.27 | 26.31 ± 0.27 | 59.38 ± 4.57 | 0 | pass | 0.0 ± 0.0 | 1.6 ± 2.1 | 0.0 ± 0.0 | 9.4 ± 4.7 | 0.1181 ± 0.0007 | 0.2128 ± 0.0001 | 5.0 | 462 |
-| balanced | 16.80 | 16.69 ± 0.09 | 15.30 ± 0.38 | 44.07 ± 5.50 | 0 | pass | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.1181 ± 0.0007 | 0.2130 ± 0.0004 | 13.2 | 658 |
-| high_fidelity | 15.79 | 15.77 ± 0.12 | 12.98 ± 0.56 | 44.51 ± 4.38 | 0 | pass | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.1176 ± 0.0008 | 0.2128 ± 0.0004 | 27.8 | 1135 |
-| max_fidelity | 12.37 | 12.57 ± 0.14 | 9.77 ± 0.55 | 42.61 ± 4.79 | 0 | pass | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.1273 ± 0.0003 | 0.2173 ± 0.0004 | 67.0 | 1528 |
-| rejected: CART proposal calibration (the 8.38 run) | 8.36 | 8.30 ± 0.11 | 5.77 ± 0.18 | 52.40 ± 4.97 | 0 | pass | 55.6 ± 12.7 | not removed | 134.5 ± 9.1 | not removed | 0.1051 ± 0.0010 | 0.2071 ± 0.0006 | 30.8 | 1630 |
+| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 23.01 ± 0.71 | 56.92 ± 2.92 | 180,461 | FAIL | 0.6 ± 0.9 | not removed | 4.5 ± 3.3 | not removed | 0.1177 ± 0.0010 | 0.2131 ± 0.0003 | 4.0 | 405 |
+| fast | 24.30 | 24.22 ± 0.27 | 26.31 ± 0.27 | 59.38 ± 4.57 | 0 | pass | 0.0 ± 0.0 | 1.6 ± 2.1 | 0.0 ± 0.0 | 9.4 ± 4.7 | 0.1181 ± 0.0007 | 0.2128 ± 0.0001 | 5.4 | 611 |
+| balanced | 16.80 | 16.69 ± 0.09 | 15.30 ± 0.38 | 44.07 ± 5.50 | 0 | pass | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.1181 ± 0.0007 | 0.2130 ± 0.0004 | 14.0 | 887 |
+| high_fidelity | 15.79 | 15.77 ± 0.12 | 12.98 ± 0.56 | 44.51 ± 4.38 | 0 | pass | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.1176 ± 0.0008 | 0.2128 ± 0.0004 | 30.6 | 1370 |
+| max_fidelity | 12.37 | 12.57 ± 0.14 | 9.77 ± 0.55 | 42.61 ± 4.79 | 0 | pass | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.1273 ± 0.0003 | 0.2173 ± 0.0004 | 71.7 | 1759 |
+| rejected: CART proposal calibration (the 8.38 run) | 8.36 | 8.30 ± 0.11 | 5.77 ± 0.18 | 52.40 ± 4.97 | 0 | pass | 55.6 ± 12.7 | not removed | 134.5 ± 9.1 | not removed | 0.1051 ± 0.0010 | 0.2071 ± 0.0006 | 32.4 | 1739 |
 
 ## Holdout: fit on half of the original rows
 
@@ -56,68 +56,68 @@ Split seeds 99, 2024, 555.
 
 | method | fit on | seed | S_pMSE mean | S_pMSE vs holdout | rows with a violation | exact matches | DCR 5th pct | seconds (parallel unless first seed, all rows) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline | all rows | 2834727 | 21.924 |  | 35862 | 0 | 0.1164 | 3.62 |
-| fast | all rows | 2834727 | 24.302 |  | 0 | 0 | 0.1179 | 5.02 |
-| balanced | all rows | 2834727 | 16.796 |  | 0 | 0 | 0.118 | 13.18 |
-| high_fidelity | all rows | 2834727 | 15.795 |  | 0 | 0 | 0.1187 | 27.77 |
-| max_fidelity | all rows | 2834727 | 12.371 |  | 0 | 0 | 0.1271 | 66.96 |
-| calibrated_cart | all rows | 2834727 | 8.358 |  | 0 | 39 | 0.1063 | 30.77 |
-| baseline | all rows | 42 | 21.92 |  | 36205 | 1 | 0.118 | 4.73 |
-| fast | all rows | 42 | 24.119 |  | 0 | 0 | 0.1186 | 7.01 |
-| balanced | all rows | 42 | 16.601 |  | 0 | 0 | 0.1181 | 18.85 |
-| high_fidelity | all rows | 42 | 15.581 |  | 0 | 0 | 0.1171 | 41.27 |
-| max_fidelity | all rows | 42 | 12.481 |  | 0 | 0 | 0.1269 | 105.55 |
-| calibrated_cart | all rows | 42 | 8.129 |  | 0 | 65 | 0.1042 | 47.37 |
-| baseline | all rows | 123 | 22.294 |  | 36177 | 2 | 0.119 | 5.01 |
-| fast | all rows | 123 | 24.619 |  | 0 | 0 | 0.1188 | 7.31 |
-| balanced | all rows | 123 | 16.596 |  | 0 | 0 | 0.1172 | 20.27 |
-| high_fidelity | all rows | 123 | 15.778 |  | 0 | 0 | 0.1173 | 43.61 |
-| max_fidelity | all rows | 123 | 12.662 |  | 0 | 0 | 0.1276 | 104.91 |
-| calibrated_cart | all rows | 123 | 8.402 |  | 0 | 47 | 0.1038 | 50.62 |
-| baseline | all rows | 2026 | 22.669 |  | 36073 | 0 | 0.1173 | 5.31 |
-| fast | all rows | 2026 | 24.19 |  | 0 | 0 | 0.1182 | 7.59 |
-| balanced | all rows | 2026 | 16.73 |  | 0 | 0 | 0.1182 | 20.17 |
-| high_fidelity | all rows | 2026 | 15.928 |  | 0 | 0 | 0.1167 | 45.65 |
-| max_fidelity | all rows | 2026 | 12.709 |  | 0 | 0 | 0.1276 | 103.01 |
-| calibrated_cart | all rows | 2026 | 8.269 |  | 0 | 57 | 0.1054 | 51.25 |
-| baseline | all rows | 3407 | 21.572 |  | 36144 | 0 | 0.1179 | 5.21 |
-| fast | all rows | 3407 | 23.866 |  | 0 | 0 | 0.1169 | 7.49 |
-| balanced | all rows | 3407 | 16.737 |  | 0 | 0 | 0.119 | 20.19 |
-| high_fidelity | all rows | 3407 | 15.787 |  | 0 | 0 | 0.118 | 43.12 |
-| max_fidelity | all rows | 3407 | 12.633 |  | 0 | 0 | 0.1273 | 104.6 |
-| calibrated_cart | all rows | 3407 | 8.36 |  | 0 | 70 | 0.1058 | 49.91 |
-| baseline | half, split 1901 | 2834727 | 42.818 | 169.6 | 38423 | 0 | 0.1243 | 5.26 |
-| fast | half, split 1901 | 2834727 | 47.047 | 171.1 | 0 | 0 | 0.1227 | 7.1 |
-| balanced | half, split 1901 | 2834727 | 36.29 | 167.0 | 0 | 0 | 0.1233 | 18.82 |
-| high_fidelity | half, split 1901 | 2834727 | 35.235 | 166.9 | 0 | 0 | 0.1252 | 39.11 |
-| max_fidelity | half, split 1901 | 2834727 | 29.876 | 161.7 | 0 | 0 | 0.1352 | 96.51 |
-| calibrated_cart | half, split 1901 | 2834727 | 19.124 | 294.4 | 0 | 137 | 0.0909 | 49.02 |
-| copy | half, split 1901 | 2834727 | 0.896 | 1034.7 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 7 | 2834727 | 43.49 | 189.2 | 38249 | 1 | 0.1254 | 4.95 |
-| fast | half, split 7 | 2834727 | 48.227 | 196.3 | 0 | 0 | 0.1248 | 6.67 |
-| balanced | half, split 7 | 2834727 | 36.864 | 192.3 | 0 | 0 | 0.1248 | 19.55 |
-| high_fidelity | half, split 7 | 2834727 | 35.688 | 194.6 | 0 | 0 | 0.1258 | 40.77 |
-| max_fidelity | half, split 7 | 2834727 | 29.718 | 174.5 | 0 | 0 | 0.1381 | 101.96 |
-| calibrated_cart | half, split 7 | 2834727 | 21.115 | 316.8 | 0 | 163 | 0.0909 | 51.0 |
-| copy | half, split 7 | 2834727 | 0.986 | 1035.0 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 99 | 2834727 | 42.941 | 192.4 | 37233 | 1 | 0.1269 | 4.98 |
-| fast | half, split 99 | 2834727 | 53.961 | 232.4 | 0 | 0 | 0.1255 | 6.79 |
-| balanced | half, split 99 | 2834727 | 42.728 | 213.8 | 0 | 0 | 0.1249 | 20.07 |
-| high_fidelity | half, split 99 | 2834727 | 36.388 | 192.5 | 0 | 0 | 0.1259 | 42.91 |
-| max_fidelity | half, split 99 | 2834727 | 30.391 | 180.1 | 0 | 0 | 0.1358 | 99.28 |
-| calibrated_cart | half, split 99 | 2834727 | 24.703 | 339.1 | 0 | 145 | 0.0928 | 52.33 |
-| copy | half, split 99 | 2834727 | 0.88 | 1009.4 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 2024 | 2834727 | 45.203 | 207.6 | 38146 | 0 | 0.1253 | 5.39 |
-| fast | half, split 2024 | 2834727 | 48.889 | 202.8 | 0 | 0 | 0.1281 | 7.62 |
-| balanced | half, split 2024 | 2834727 | 38.723 | 194.5 | 0 | 0 | 0.1279 | 20.74 |
-| high_fidelity | half, split 2024 | 2834727 | 36.001 | 193.2 | 0 | 0 | 0.1299 | 39.52 |
-| max_fidelity | half, split 2024 | 2834727 | 30.5 | 193.8 | 0 | 0 | 0.1412 | 88.27 |
-| calibrated_cart | half, split 2024 | 2834727 | 23.651 | 292.6 | 0 | 177 | 0.0925 | 48.41 |
-| copy | half, split 2024 | 2834727 | 1.005 | 996.8 | 0 | 50000 | 0.0 | 0.0 |
-| baseline | half, split 555 | 2834727 | 43.18 | 179.7 | 38190 | 3 | 0.1202 | 4.97 |
-| fast | half, split 555 | 2834727 | 63.908 | 199.2 | 0 | 0 | 0.124 | 6.8 |
-| balanced | half, split 555 | 2834727 | 41.805 | 179.2 | 0 | 0 | 0.1238 | 18.49 |
-| high_fidelity | half, split 555 | 2834727 | 36.82 | 178.1 | 0 | 0 | 0.1234 | 37.61 |
-| max_fidelity | half, split 555 | 2834727 | 29.748 | 176.3 | 0 | 0 | 0.1357 | 73.8 |
-| calibrated_cart | half, split 555 | 2834727 | 25.259 | 324.2 | 0 | 112 | 0.0924 | 41.33 |
-| copy | half, split 555 | 2834727 | 0.922 | 1065.5 | 0 | 50000 | 0.0 | 0.0 |
+| baseline | all rows | 2834727 | 21.924 |  | 35862 | 0 | 0.1164 | 3.96 |
+| fast | all rows | 2834727 | 24.302 |  | 0 | 0 | 0.1179 | 5.38 |
+| balanced | all rows | 2834727 | 16.796 |  | 0 | 0 | 0.118 | 14.02 |
+| high_fidelity | all rows | 2834727 | 15.795 |  | 0 | 0 | 0.1187 | 30.56 |
+| max_fidelity | all rows | 2834727 | 12.371 |  | 0 | 0 | 0.1271 | 71.66 |
+| calibrated_cart | all rows | 2834727 | 8.358 |  | 0 | 39 | 0.1063 | 32.35 |
+| baseline | all rows | 42 | 21.92 |  | 36205 | 1 | 0.118 | 5.27 |
+| fast | all rows | 42 | 24.119 |  | 0 | 0 | 0.1186 | 7.45 |
+| balanced | all rows | 42 | 16.601 |  | 0 | 0 | 0.1181 | 19.41 |
+| high_fidelity | all rows | 42 | 15.581 |  | 0 | 0 | 0.1171 | 43.13 |
+| max_fidelity | all rows | 42 | 12.481 |  | 0 | 0 | 0.1269 | 118.05 |
+| calibrated_cart | all rows | 42 | 8.129 |  | 0 | 65 | 0.1042 | 46.72 |
+| baseline | all rows | 123 | 22.294 |  | 36177 | 2 | 0.119 | 5.55 |
+| fast | all rows | 123 | 24.619 |  | 0 | 0 | 0.1188 | 7.86 |
+| balanced | all rows | 123 | 16.596 |  | 0 | 0 | 0.1172 | 20.63 |
+| high_fidelity | all rows | 123 | 15.778 |  | 0 | 0 | 0.1173 | 48.66 |
+| max_fidelity | all rows | 123 | 12.662 |  | 0 | 0 | 0.1276 | 117.29 |
+| calibrated_cart | all rows | 123 | 8.402 |  | 0 | 47 | 0.1038 | 51.66 |
+| baseline | all rows | 2026 | 22.669 |  | 36073 | 0 | 0.1173 | 5.83 |
+| fast | all rows | 2026 | 24.19 |  | 0 | 0 | 0.1182 | 8.53 |
+| balanced | all rows | 2026 | 16.73 |  | 0 | 0 | 0.1182 | 23.68 |
+| high_fidelity | all rows | 2026 | 15.928 |  | 0 | 0 | 0.1167 | 51.09 |
+| max_fidelity | all rows | 2026 | 12.709 |  | 0 | 0 | 0.1276 | 117.44 |
+| calibrated_cart | all rows | 2026 | 8.269 |  | 0 | 57 | 0.1054 | 50.75 |
+| baseline | all rows | 3407 | 21.572 |  | 36144 | 0 | 0.1179 | 6.08 |
+| fast | all rows | 3407 | 23.866 |  | 0 | 0 | 0.1169 | 8.9 |
+| balanced | all rows | 3407 | 16.737 |  | 0 | 0 | 0.119 | 22.32 |
+| high_fidelity | all rows | 3407 | 15.787 |  | 0 | 0 | 0.118 | 50.44 |
+| max_fidelity | all rows | 3407 | 12.633 |  | 0 | 0 | 0.1273 | 115.46 |
+| calibrated_cart | all rows | 3407 | 8.36 |  | 0 | 70 | 0.1058 | 51.69 |
+| baseline | half, split 1901 | 2834727 | 42.818 | 169.6 | 38423 | 0 | 0.1243 | 6.22 |
+| fast | half, split 1901 | 2834727 | 47.047 | 171.1 | 0 | 0 | 0.1227 | 9.35 |
+| balanced | half, split 1901 | 2834727 | 36.29 | 167.0 | 0 | 0 | 0.1233 | 22.38 |
+| high_fidelity | half, split 1901 | 2834727 | 35.235 | 166.9 | 0 | 0 | 0.1252 | 41.93 |
+| max_fidelity | half, split 1901 | 2834727 | 29.876 | 161.7 | 0 | 0 | 0.1352 | 103.19 |
+| calibrated_cart | half, split 1901 | 2834727 | 19.124 | 294.4 | 0 | 137 | 0.0909 | 47.21 |
+| copy | half, split 1901 | 2834727 | 0.896 | 1034.7 | 0 | 50000 | 0.0 | 0.01 |
+| baseline | half, split 7 | 2834727 | 43.49 | 189.2 | 38249 | 1 | 0.1254 | 5.31 |
+| fast | half, split 7 | 2834727 | 48.227 | 196.3 | 0 | 0 | 0.1248 | 7.23 |
+| balanced | half, split 7 | 2834727 | 36.864 | 192.3 | 0 | 0 | 0.1248 | 19.51 |
+| high_fidelity | half, split 7 | 2834727 | 35.688 | 194.6 | 0 | 0 | 0.1258 | 43.85 |
+| max_fidelity | half, split 7 | 2834727 | 29.718 | 174.5 | 0 | 0 | 0.1381 | 100.83 |
+| calibrated_cart | half, split 7 | 2834727 | 21.115 | 316.8 | 0 | 163 | 0.0909 | 47.85 |
+| copy | half, split 7 | 2834727 | 0.986 | 1035.0 | 0 | 50000 | 0.0 | 0.01 |
+| baseline | half, split 99 | 2834727 | 42.941 | 192.4 | 37233 | 1 | 0.1269 | 5.87 |
+| fast | half, split 99 | 2834727 | 53.961 | 232.4 | 0 | 0 | 0.1255 | 7.8 |
+| balanced | half, split 99 | 2834727 | 42.728 | 213.8 | 0 | 0 | 0.1249 | 19.79 |
+| high_fidelity | half, split 99 | 2834727 | 36.388 | 192.5 | 0 | 0 | 0.1259 | 40.5 |
+| max_fidelity | half, split 99 | 2834727 | 30.391 | 180.1 | 0 | 0 | 0.1358 | 99.65 |
+| calibrated_cart | half, split 99 | 2834727 | 24.703 | 339.1 | 0 | 145 | 0.0928 | 45.59 |
+| copy | half, split 99 | 2834727 | 0.88 | 1009.4 | 0 | 50000 | 0.0 | 0.01 |
+| baseline | half, split 2024 | 2834727 | 45.203 | 207.6 | 38146 | 0 | 0.1253 | 5.37 |
+| fast | half, split 2024 | 2834727 | 48.889 | 202.8 | 0 | 0 | 0.1281 | 7.37 |
+| balanced | half, split 2024 | 2834727 | 38.723 | 194.5 | 0 | 0 | 0.1279 | 19.69 |
+| high_fidelity | half, split 2024 | 2834727 | 36.001 | 193.2 | 0 | 0 | 0.1299 | 40.6 |
+| max_fidelity | half, split 2024 | 2834727 | 30.5 | 193.8 | 0 | 0 | 0.1412 | 92.39 |
+| calibrated_cart | half, split 2024 | 2834727 | 23.651 | 292.6 | 0 | 177 | 0.0925 | 45.91 |
+| copy | half, split 2024 | 2834727 | 1.005 | 996.8 | 0 | 50000 | 0.0 | 0.01 |
+| baseline | half, split 555 | 2834727 | 43.18 | 179.7 | 38190 | 3 | 0.1202 | 5.42 |
+| fast | half, split 555 | 2834727 | 63.908 | 199.2 | 0 | 0 | 0.124 | 7.16 |
+| balanced | half, split 555 | 2834727 | 41.805 | 179.2 | 0 | 0 | 0.1238 | 19.2 |
+| high_fidelity | half, split 555 | 2834727 | 36.82 | 178.1 | 0 | 0 | 0.1234 | 38.05 |
+| max_fidelity | half, split 555 | 2834727 | 29.748 | 176.3 | 0 | 0 | 0.1357 | 78.3 |
+| calibrated_cart | half, split 555 | 2834727 | 25.259 | 324.2 | 0 | 112 | 0.0924 | 37.69 |
+| copy | half, split 555 | 2834727 | 0.922 | 1065.5 | 0 | 50000 | 0.0 | 0.01 |

@@ -14,8 +14,8 @@
    "near-copies removed per run": "not removed",
    "DCR 5th pct": "0.1177 ± 0.0010",
    "DCR median": "0.2131 ± 0.0003",
-   "seconds": "3.6",
-   "peak memory MB": "382"
+   "seconds": "4.0",
+   "peak memory MB": "405"
   },
   {
    "method": "fast",
@@ -31,8 +31,8 @@
    "near-copies removed per run": "9.4 ± 4.7",
    "DCR 5th pct": "0.1181 ± 0.0007",
    "DCR median": "0.2128 ± 0.0001",
-   "seconds": "5.0",
-   "peak memory MB": "462"
+   "seconds": "5.4",
+   "peak memory MB": "611"
   },
   {
    "method": "balanced",
@@ -48,8 +48,8 @@
    "near-copies removed per run": "0.0 ± 0.0",
    "DCR 5th pct": "0.1181 ± 0.0007",
    "DCR median": "0.2130 ± 0.0004",
-   "seconds": "13.2",
-   "peak memory MB": "658"
+   "seconds": "14.0",
+   "peak memory MB": "887"
   },
   {
    "method": "high_fidelity",
@@ -65,8 +65,8 @@
    "near-copies removed per run": "0.0 ± 0.0",
    "DCR 5th pct": "0.1176 ± 0.0008",
    "DCR median": "0.2128 ± 0.0004",
-   "seconds": "27.8",
-   "peak memory MB": "1135"
+   "seconds": "30.6",
+   "peak memory MB": "1370"
   },
   {
    "method": "max_fidelity",
@@ -82,8 +82,8 @@
    "near-copies removed per run": "0.0 ± 0.0",
    "DCR 5th pct": "0.1273 ± 0.0003",
    "DCR median": "0.2173 ± 0.0004",
-   "seconds": "67.0",
-   "peak memory MB": "1528"
+   "seconds": "71.7",
+   "peak memory MB": "1759"
   },
   {
    "method": "rejected: CART proposal calibration (the 8.38 run)",
@@ -99,8 +99,8 @@
    "near-copies removed per run": "not removed",
    "DCR 5th pct": "0.1051 ± 0.0010",
    "DCR median": "0.2071 ± 0.0006",
-   "seconds": "30.8",
-   "peak memory MB": "1630"
+   "seconds": "32.4",
+   "peak memory MB": "1739"
   }
  ],
  "holdout": [

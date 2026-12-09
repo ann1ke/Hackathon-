@@ -1,0 +1,32 @@
+{
+ "code_commit": "267080b0fcb11e4a15c577fdd0fcf8f86bfe3d6f",
+ "code_changed_since_commit": [],
+ "challenge_commit": "574fea69ba9d4bb8278c01946b3b1b8effac9f9d",
+ "input_file": "Synthetic_Homicide.csv",
+ "input_sha256": "92263a43500fbddedeb5683fc2ced40f9728e11728b0ba36cba5bab36723f19b",
+ "rows": 50000,
+ "seeds": [
+  2834727,
+  42,
+  123,
+  2026,
+  3407
+ ],
+ "holdout_splits": [
+  1901,
+  7,
+  99,
+  2024,
+  555
+ ],
+ "python": "3.14.6",
+ "packages": {
+  "synthpop-py": "1.0.0",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+ "command": "python benchmarks/benchmark_modes.py --challenge <onegov3-synthpop-py> --workers 6"
+}
