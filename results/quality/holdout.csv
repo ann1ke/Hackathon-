@@ -1,0 +1,5 @@
+label,split,reference_rows,generated,mean,matches
+original,train,1033,5000,3.9459753090685066,0
+original,test,258,5000,24.40461603136873,0
+derived8,train,1033,5000,1.4896595268086954,5
+derived8,test,258,5000,26.5705654490371,0

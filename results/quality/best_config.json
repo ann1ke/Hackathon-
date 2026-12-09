@@ -1,0 +1,125 @@
+{
+  "label": "derived8",
+  "n": 50000,
+  "seed": 2834727,
+  "config": {
+    "calibration": {
+      "draws": 8,
+      "passes": 7,
+      "bins": 25
+    },
+    "derived": true
+  },
+  "data": "92263a43500fbddedeb5683fc2ced40f9728e11728b0ba36cba5bab36723f19b",
+  "rules": "74a3b96e2f1d493ef4ff3bb543ed125979fb55eb5ada3244104c734817c91eaa",
+  "python": "3.12.16",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "synthpop-py": "1.0.0",
+    "scipy": "1.17.0"
+  },
+  "seconds": 110.41427277600008,
+  "rows": 50000,
+  "order": [
+    "Urban vs rural",
+    "Time of day",
+    "Single vs multiple homicide victims",
+    "Single vs multiple homicide perpetrators",
+    "Type of crimescene",
+    "Type of weapon used",
+    "Context of homicide",
+    "Victim-perpetrator relationship",
+    "Solved vs unsolved homicide",
+    "Gender of victim",
+    "Gender of main perpetrator",
+    "Age of victim",
+    "Age of main perpetrator",
+    "Age difference",
+    "Birthcountry of victim",
+    "Birthcountry of main perpetrator",
+    "Birthcity of main perpetrator",
+    "Date of current crime",
+    "Main evidence type",
+    "Date of previous crime main perpetrator",
+    "Date of release from current crime main perpetrator",
+    "Years prison sentence main perpetrator"
+  ],
+  "enforcement": [
+    {
+      "column": "Age difference",
+      "rules": "2",
+      "invalid_first_draw": 0,
+      "fixed_by_resampling": 0,
+      "fixed_by_fallback": 0,
+      "infeasible": 0,
+      "redraw_rounds": 0
+    },
+    {
+      "column": "Birthcity of main perpetrator",
+      "rules": "1",
+      "invalid_first_draw": 0,
+      "fixed_by_resampling": 0,
+      "fixed_by_fallback": 0,
+      "infeasible": 0,
+      "redraw_rounds": 0
+    },
+    {
+      "column": "Main evidence type",
+      "rules": "6.1, 6.2, 6.3, 6.4",
+      "invalid_first_draw": 82,
+      "fixed_by_resampling": 82,
+      "fixed_by_fallback": 0,
+      "infeasible": 0,
+      "redraw_rounds": 3
+    },
+    {
+      "column": "Date of previous crime main perpetrator",
+      "rules": "3.1",
+      "invalid_first_draw": 119,
+      "fixed_by_resampling": 119,
+      "fixed_by_fallback": 0,
+      "infeasible": 0,
+      "redraw_rounds": 5
+    },
+    {
+      "column": "Date of release from current crime main perpetrator",
+      "rules": "3.2",
+      "invalid_first_draw": 175,
+      "fixed_by_resampling": 175,
+      "fixed_by_fallback": 0,
+      "infeasible": 0,
+      "redraw_rounds": 4
+    },
+    {
+      "column": "Years prison sentence main perpetrator",
+      "rules": "4a, 4b, 5",
+      "invalid_first_draw": 75,
+      "fixed_by_resampling": 4,
+      "fixed_by_fallback": 71,
+      "infeasible": 0,
+      "redraw_rounds": 100
+    }
+  ],
+  "invalid": 0,
+  "counts": {
+    "1": 0,
+    "2": 0,
+    "3.1": 0,
+    "3.2": 0,
+    "4": 0,
+    "5": 0,
+    "6.1": 0,
+    "6.2": 0,
+    "6.3": 0,
+    "6.4": 0
+  },
+  "status": "valid",
+  "mean": 8.382017357031936,
+  "median": 5.768540859222412,
+  "p95": 21.21118278503418,
+  "maximum": 60.03102111816406,
+  "mean_tvd": 0.009202470952749805,
+  "matches": 64
+}

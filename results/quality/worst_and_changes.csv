@@ -1,0 +1,121 @@
+column1,column2,default,original,optimized,enforcement_delta,optimization_delta,ranked_by
+Gender of victim,Birthcountry of victim,58.55825,27.732983,1.5708404,-30.825267,-26.1621426,default
+Birthcountry of victim,Birthcountry of main perpetrator,57.427166,35.876453,0.6897195,-21.550713000000002,-35.186733499999995,default
+Single vs multiple homicide victims,Gender of victim,46.622692,46.622692,0.67931026,0.0,-45.94338174,default
+Solved vs unsolved homicide,Birthcountry of main perpetrator,46.327778,20.54528,0.85029435,-25.782498,-19.694985650000003,default
+Gender of victim,Date of previous crime main perpetrator,44.322994,47.2988,17.52292,2.9758059999999986,-29.77588,default
+Urban vs rural,Age difference,43.967953,53.95262,11.314463,9.984667000000002,-42.63815700000001,default
+Age of victim,Birthcity of main perpetrator,42.34667,34.04833,15.371411,-8.298340000000003,-18.676918999999998,default
+Birthcity of main perpetrator,Years prison sentence main perpetrator,42.241295,40.68165,25.807987,-1.5596450000000033,-14.873662999999997,default
+Solved vs unsolved homicide,Gender of victim,41.7631,41.7631,0.41918033,0.0,-41.34391967,default
+Date of previous crime main perpetrator,Date of release from current crime main perpetrator,41.285942,38.627033,16.247463,-2.6589090000000013,-22.379569999999998,default
+Context of homicide,Years prison sentence main perpetrator,40.90388,36.953976,21.22512,-3.9499040000000036,-15.728855999999997,default
+Age difference,Main evidence type,40.69522,44.541656,14.851518,3.846436000000004,-29.690138000000005,default
+Age of main perpetrator,Birthcity of main perpetrator,40.36239,41.37487,16.778872,1.0124800000000036,-24.595998,default
+Single vs multiple homicide perpetrators,Date of release from current crime main perpetrator,40.238106,38.459885,15.202165,-1.778221000000002,-23.25772,default
+Birthcity of main perpetrator,Date of previous crime main perpetrator,40.105198,36.542355,16.698402,-3.562843000000001,-19.843953,default
+Age difference,Years prison sentence main perpetrator,39.9859,40.617985,20.77815,0.6320849999999965,-19.839834999999997,default
+Type of crimescene,Age difference,39.860683,45.193607,9.072377,5.332923999999998,-36.12123,default
+Victim-perpetrator relationship,Years prison sentence main perpetrator,39.703136,36.55991,22.861559,-3.1432259999999985,-13.698351000000002,default
+Urban vs rural,Birthcountry of main perpetrator,39.057606,49.375633,2.898893,10.318027,-46.47674,default
+Birthcity of main perpetrator,Date of release from current crime main perpetrator,38.91873,34.258244,17.19054,-4.660485999999999,-17.067704,default
+Solved vs unsolved homicide,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,original
+Main evidence type,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,original
+Age difference,Age difference,17.528593,60.774292,5.6522985,43.245699,-55.1219935,original
+Urban vs rural,Age difference,43.967953,53.95262,11.314463,9.984667000000002,-42.63815700000001,original
+Single vs multiple homicide victims,Main evidence type,20.283644,53.243828,31.673176,32.960184,-21.570652,original
+Single vs multiple homicide perpetrators,Age difference,35.998867,51.812138,7.422983,15.813271,-44.389154999999995,original
+Urban vs rural,Birthcountry of main perpetrator,39.057606,49.375633,2.898893,10.318027,-46.47674,original
+Solved vs unsolved homicide,Age difference,28.123383,47.9545,6.7855177,19.831117000000003,-41.1689823,original
+Single vs multiple homicide victims,Age difference,22.520092,47.721317,6.691143,25.201224999999997,-41.030174,original
+Gender of victim,Date of previous crime main perpetrator,44.322994,47.2988,17.52292,2.9758059999999986,-29.77588,original
+Single vs multiple homicide victims,Gender of victim,46.622692,46.622692,0.67931026,0.0,-45.94338174,original
+Type of crimescene,Age difference,39.860683,45.193607,9.072377,5.332923999999998,-36.12123,original
+Age difference,Main evidence type,40.69522,44.541656,14.851518,3.846436000000004,-29.690138000000005,original
+Gender of victim,Birthcity of main perpetrator,36.56772,43.656193,20.912579,7.0884730000000005,-22.743614,original
+Gender of victim,Age difference,25.125168,43.65329,5.768541,18.528122,-37.884749,original
+Context of homicide,Age difference,35.515194,43.15868,9.368506,7.643485999999996,-33.79017399999999,original
+Age difference,Birthcountry of victim,31.185905,42.669304,4.4097958,11.483398999999995,-38.2595082,original
+Single vs multiple homicide victims,Birthcountry of main perpetrator,16.186136,42.143295,1.4037708,25.957159,-40.739524200000005,original
+Solved vs unsolved homicide,Gender of victim,41.7631,41.7631,0.41918033,0.0,-41.34391967,original
+Main evidence type,Date of release from current crime main perpetrator,32.60173,41.46986,20.166348,8.868129999999994,-21.303511999999998,original
+Solved vs unsolved homicide,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,optimized
+Main evidence type,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,optimized
+Single vs multiple homicide victims,Main evidence type,20.283644,53.243828,31.673176,32.960184,-21.570652,optimized
+Main evidence type,Years prison sentence main perpetrator,28.25673,36.76138,30.149666,8.504650000000002,-6.611714000000003,optimized
+Birthcity of main perpetrator,Years prison sentence main perpetrator,42.241295,40.68165,25.807987,-1.5596450000000033,-14.873662999999997,optimized
+Gender of victim,Main evidence type,18.601856,37.986168,25.669989,19.384311999999998,-12.316178999999998,optimized
+Gender of main perpetrator,Main evidence type,22.583075,31.321533,24.708096,8.738457999999998,-6.613436999999998,optimized
+Date of previous crime main perpetrator,Years prison sentence main perpetrator,37.41876,34.172108,23.223963,-3.2466519999999974,-10.948145,optimized
+Victim-perpetrator relationship,Years prison sentence main perpetrator,39.703136,36.55991,22.861559,-3.1432259999999985,-13.698351000000002,optimized
+Birthcountry of victim,Years prison sentence main perpetrator,31.09283,33.75099,21.91294,2.6581600000000023,-11.838050000000003,optimized
+Time of day,Main evidence type,19.478573,40.96418,21.73931,21.485606999999998,-19.22487,optimized
+Single vs multiple homicide perpetrators,Main evidence type,12.751098,27.443674,21.49649,14.692576,-5.947184,optimized
+Context of homicide,Years prison sentence main perpetrator,40.90388,36.953976,21.22512,-3.9499040000000036,-15.728855999999997,optimized
+Age of main perpetrator,Years prison sentence main perpetrator,37.970867,37.29372,21.20189,-0.677146999999998,-16.09183,optimized
+Type of weapon used,Years prison sentence main perpetrator,34.04401,35.821342,21.02003,1.7773320000000012,-14.801312000000003,optimized
+Gender of victim,Birthcity of main perpetrator,36.56772,43.656193,20.912579,7.0884730000000005,-22.743614,optimized
+Gender of main perpetrator,Years prison sentence main perpetrator,33.06286,29.735775,20.86445,-3.3270850000000003,-8.871324999999999,optimized
+Age difference,Years prison sentence main perpetrator,39.9859,40.617985,20.77815,0.6320849999999965,-19.839834999999997,optimized
+Main evidence type,Birthcountry of victim,16.917685,36.33495,20.632416,19.417265,-15.702534,optimized
+Urban vs rural,Main evidence type,16.488548,25.758827,20.607975,9.270278999999999,-5.150852,optimized
+Solved vs unsolved homicide,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,enforcement_delta
+Main evidence type,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,enforcement_delta
+Age difference,Age difference,17.528593,60.774292,5.6522985,43.245699,-55.1219935,enforcement_delta
+Single vs multiple homicide victims,Main evidence type,20.283644,53.243828,31.673176,32.960184,-21.570652,enforcement_delta
+Single vs multiple homicide victims,Birthcountry of main perpetrator,16.186136,42.143295,1.4037708,25.957159,-40.739524200000005,enforcement_delta
+Single vs multiple homicide victims,Age difference,22.520092,47.721317,6.691143,25.201224999999997,-41.030174,enforcement_delta
+Time of day,Main evidence type,19.478573,40.96418,21.73931,21.485606999999998,-19.22487,enforcement_delta
+Birthcountry of victim,Birthcountry of victim,6.8723764,27.695473,0.60199827,20.8230966,-27.09347473,enforcement_delta
+Solved vs unsolved homicide,Age difference,28.123383,47.9545,6.7855177,19.831117000000003,-41.1689823,enforcement_delta
+Main evidence type,Birthcountry of victim,16.917685,36.33495,20.632416,19.417265,-15.702534,enforcement_delta
+Gender of victim,Main evidence type,18.601856,37.986168,25.669989,19.384311999999998,-12.316178999999998,enforcement_delta
+Gender of victim,Age difference,25.125168,43.65329,5.768541,18.528122,-37.884749,enforcement_delta
+Type of weapon used,Main evidence type,19.478968,36.509525,14.484906,17.030556999999998,-22.024618999999994,enforcement_delta
+Single vs multiple homicide perpetrators,Age difference,35.998867,51.812138,7.422983,15.813271,-44.389154999999995,enforcement_delta
+Gender of main perpetrator,Age difference,24.038622,39.08273,6.8666754,15.044107999999998,-32.2160546,enforcement_delta
+Single vs multiple homicide perpetrators,Birthcountry of main perpetrator,7.635398,22.64773,0.6528635,15.012331999999999,-21.9948665,enforcement_delta
+Single vs multiple homicide perpetrators,Main evidence type,12.751098,27.443674,21.49649,14.692576,-5.947184,enforcement_delta
+Birthcountry of main perpetrator,Birthcountry of main perpetrator,0.9811843,14.621053,0.2837903,13.6398687,-14.3372627,enforcement_delta
+Type of crimescene,Main evidence type,23.382435,35.87,16.977703,12.487564999999996,-18.892296999999996,enforcement_delta
+Time of day,Birthcountry of victim,15.891521,27.536936,2.008397,11.645415000000002,-25.528539000000002,enforcement_delta
+Birthcity of main perpetrator,Birthcountry of main perpetrator,17.684462,6.653372,15.3290825,-11.031089999999999,8.675710500000001,optimization_delta
+Birthcity of main perpetrator,Birthcity of main perpetrator,5.714203,7.4064126,13.747164,1.6922096,6.340751399999999,optimization_delta
+Urban vs rural,Urban vs rural,0.490447,0.490447,1.5209545,0.0,1.0305075,optimization_delta
+Time of day,Time of day,0.7147759,0.7147759,1.5101123,0.0,0.7953364,optimization_delta
+Urban vs rural,Single vs multiple homicide victims,0.5285696,0.5285696,1.065138,0.0,0.5365684,optimization_delta
+Urban vs rural,Time of day,0.6294178,0.6294178,1.095275,0.0,0.46585719999999997,optimization_delta
+Single vs multiple homicide victims,Single vs multiple homicide victims,1.4029573,1.4029573,1.7615917,0.0,0.35863440000000013,optimization_delta
+Type of weapon used,Type of weapon used,0.53924984,0.53924984,0.75469095,0.0,0.21544111,optimization_delta
+Single vs multiple homicide victims,Type of crimescene,1.1695229,1.1695229,1.324843,0.0,0.15532009999999996,optimization_delta
+Type of crimescene,Type of crimescene,1.6334767,1.6334767,1.6945038,0.0,0.0610271,optimization_delta
+Time of day,Single vs multiple homicide perpetrators,0.7323186,0.7323186,0.72295326,0.0,-0.00936534,optimization_delta
+Single vs multiple homicide victims,Single vs multiple homicide perpetrators,0.57663363,0.57663363,0.48734766,0.0,-0.08928596999999999,optimization_delta
+Single vs multiple homicide perpetrators,Type of crimescene,1.162947,1.162947,1.0571384,0.0,-0.10580860000000003,optimization_delta
+Time of day,Single vs multiple homicide victims,1.1472856,1.1472856,0.9550588,0.0,-0.19222680000000003,optimization_delta
+Single vs multiple homicide perpetrators,Single vs multiple homicide perpetrators,0.39868864,0.39868864,0.06442141,0.0,-0.33426722999999997,optimization_delta
+Urban vs rural,Single vs multiple homicide perpetrators,1.2864608,1.2864608,0.9430601,0.0,-0.3434007,optimization_delta
+Single vs multiple homicide victims,Context of homicide,1.1828805,1.1828805,0.57403815,0.0,-0.60884235,optimization_delta
+Time of day,Type of crimescene,2.0380037,2.0380037,1.4005466,0.0,-0.6374571,optimization_delta
+Solved vs unsolved homicide,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,optimization_delta
+Main evidence type,Main evidence type,10.304695,60.91591,60.03102,50.611214999999994,-0.8848899999999986,optimization_delta
+Age difference,Age difference,17.528593,60.774292,5.6522985,43.245699,-55.1219935,largest gains
+Urban vs rural,Birthcountry of main perpetrator,39.057606,49.375633,2.898893,10.318027,-46.47674,largest gains
+Single vs multiple homicide victims,Gender of victim,46.622692,46.622692,0.67931026,0.0,-45.94338174,largest gains
+Single vs multiple homicide perpetrators,Age difference,35.998867,51.812138,7.422983,15.813271,-44.389154999999995,largest gains
+Urban vs rural,Age difference,43.967953,53.95262,11.314463,9.984667000000002,-42.63815700000001,largest gains
+Solved vs unsolved homicide,Gender of victim,41.7631,41.7631,0.41918033,0.0,-41.34391967,largest gains
+Solved vs unsolved homicide,Age difference,28.123383,47.9545,6.7855177,19.831117000000003,-41.1689823,largest gains
+Single vs multiple homicide victims,Age difference,22.520092,47.721317,6.691143,25.201224999999997,-41.030174,largest gains
+Single vs multiple homicide victims,Birthcountry of main perpetrator,16.186136,42.143295,1.4037708,25.957159,-40.739524200000005,largest gains
+Age difference,Birthcountry of victim,31.185905,42.669304,4.4097958,11.483398999999995,-38.2595082,largest gains
+Gender of victim,Age difference,25.125168,43.65329,5.768541,18.528122,-37.884749,largest gains
+Type of crimescene,Age difference,39.860683,45.193607,9.072377,5.332923999999998,-36.12123,largest gains
+Birthcountry of victim,Birthcountry of main perpetrator,57.427166,35.876453,0.6897195,-21.550713000000002,-35.186733499999995,largest gains
+Age difference,Birthcountry of main perpetrator,27.835772,37.1528,3.1329772,9.317028,-34.0198228,largest gains
+Context of homicide,Age difference,35.515194,43.15868,9.368506,7.643485999999996,-33.79017399999999,largest gains
+Gender of main perpetrator,Age difference,24.038622,39.08273,6.8666754,15.044107999999998,-32.2160546,largest gains
+Age of victim,Age difference,28.644985,37.04119,5.915735,8.396205000000002,-31.125455000000002,largest gains
+Type of weapon used,Age difference,36.40583,38.990185,8.296102,2.584354999999995,-30.694083,largest gains
+Gender of victim,Birthcountry of main perpetrator,22.683317,32.924137,2.376489,10.240820000000003,-30.547648000000002,largest gains
+Victim-perpetrator relationship,Age difference,35.01451,39.168926,8.650763,4.154415999999998,-30.518163,largest gains
