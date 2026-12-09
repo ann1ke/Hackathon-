@@ -103,24 +103,24 @@ def test_accept_all_only_accepts_rules_without_errors_or_warnings():
     at = check_rules(start(), (
         '[[rules]]\nid = "registration"\nthen = "registration_date >= enrolment_date"\n'
         'target = "registration_date"\n'
-        '[[rules]]\nid = "age"\nthen = "age >= 11 + school_year"\ntarget = "age"\n'  # empty ages: a warning
+        '[[rules]]\nid = "age"\nthen = "age >= 11 + school_year"\ntarget = "age"\n'  # would fill empty ages
         '[[rules]]\nid = "ghost"\nthen = "no_such_column > 1"\n'))
     session = at.session_state["session"]
-    assert session.current("age").report.warning_codes and not session.current("ghost").report.ok
+    assert not session.current("age").report.ok and not session.current("ghost").report.ok
     assert button(at, "Accept all valid rules").label.endswith("(1)")
     button(at, "Accept all valid rules").click().run()
     session = at.session_state["session"]
     assert session.requirement_status("registration") == "approved"
-    assert session.requirement_status("age") == "awaiting_approval"  # still needs its own decision
+    # the data has empty ages: the rule would fill them all in, which no checkbox can accept
+    assert session.requirement_status("age") == "invalid"
     assert session.requirement_status("ghost") == "invalid"
-    assert metrics(at) == {"Approved": "1", "Awaiting approval": "1", "Questions": "0", "Invalid": "1"}
-    # nothing left to accept at once; the rule with a warning is still there, with its own Accept button
+    assert metrics(at) == {"Approved": "1", "Awaiting approval": "0", "Questions": "0", "Invalid": "2"}
     assert button(at, "Accept all valid rules").disabled
     accept = [b for b in at.button if b.label == "Accept"]
-    assert len(accept) == 2 and all(b.disabled for b in accept)  # warning not accepted yet; invalid rule
+    assert len(accept) == 2 and all(b.disabled for b in accept)
+    assert any("Enforcing the rule would leave no empty value" in m.value for m in at.markdown)
     at.checkbox(key=next(c.key for c in at.checkbox if c.label.startswith("I accept the warnings"))).check().run()
-    [b for b in at.button if b.label == "Accept" and not b.disabled][0].click().run()
-    assert at.session_state["session"].requirement_status("age") == "approved"
+    assert all(b.disabled for b in at.button if b.label == "Accept")  # accepting the warnings does not unblock it
 
 
 def test_rule_form_writes_the_toml():
@@ -271,15 +271,14 @@ def test_empty_values_question_is_shown_and_answered_by_option():
     at.radio(key="q_q_empty").set_value(1).run()  # "an empty age is a violation"
     button(at, "Answer").click().run()
     assert len(sent) == calls  # an option is applied without a model call
-    assert metrics(at)["Questions"] == "0" and metrics(at)["Awaiting approval"] == "1"
+    assert metrics(at)["Questions"] == "0" and metrics(at)["Invalid"] == "1"
     assert any("always age >= 11 + school_year" in c.value for c in at.code)
-    # the original data has empty ages, so this choice carries a warning a person must accept
+    # the original data has empty ages: enforcing this choice would fill them all in, so it cannot be approved
     assert button(at, "Accept").disabled
+    assert any("Enforcing the rule would leave no empty value" in m.value for m in at.markdown)
     ack = [c for c in at.checkbox if c.label.startswith("I accept the warnings")]
-    assert ack and "violated_in_original" in ack[0].label
     ack[0].check().run()
-    button(at, "Accept").click().run()
-    assert metrics(at)["Approved"] == "1"
+    assert button(at, "Accept").disabled and metrics(at)["Approved"] == "0"
 
 
 def test_empty_values_question_answered_in_words_goes_to_the_assistant():

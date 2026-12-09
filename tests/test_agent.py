@@ -214,7 +214,12 @@ def test_option_answer_needs_no_model_and_free_text_does(pupils):
     assert len(client.requests) == calls  # no model call
     v = s.current("R2")
     assert v.origin == "option" and v.rule.then == "notna(End) and End >= Start" and v.version == 2
-    assert v.change_vs_previous["tightened"] > 0 and v.change_vs_previous["relaxed"] == 0
+    # the data has empty end dates: enforcing "must be known" would fill them all in, so it cannot be approved
+    errors = [i for i in v.report.issues if i.severity == "error"]
+    assert [i.code for i in errors] == ["fills_empty_values"] and "notna(`End`)" in errors[0].message
+    assert s.requirement_status("R2") == "invalid"
+    with pytest.raises(ApprovalError, match="has errors"):
+        s.approve("R2", "owner", acknowledge=v.report.warning_codes)
 
 
 def test_model_weakening_a_settled_rule_is_flagged(pupils):
@@ -246,8 +251,13 @@ def test_approval_gate_and_strict_export(pupils):
         s.approve("R1", "owner")
     with pytest.raises(IncompleteRuleSetError, match="R2"):
         s.export_toml()
-    s.add_rule("R1", "R1", when="`School type` == 'vmbo'", then="Year <= 4", by="analyst")  # edit voids approval
+    s.add_rule("R1", "R1", when="`School type` == 'vmbo'", then="isna(Year) or Year <= 4.0", target="Year",
+               by="analyst")  # edit voids approval
     assert s.requirement_status("R1") == "awaiting_approval"
+    # a rule that only the rows with an empty steered column break would fill in every empty value: an error
+    s.add_rule("R1", "R1", when="`School type` == 'vmbo'", then="Year <= 4", by="analyst")
+    assert s.requirement_status("R1") == "invalid"
+    assert "fills_empty_values" in [i.code for i in s.current("R1").report.issues if i.severity == "error"]
     s.add_rule("R1", "R1", when="`School type` == 'vmbo'", then="isna(Year) or Year <= 4", target="Year",
                by="analyst")
     s.approve("R1", "owner")

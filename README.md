@@ -144,11 +144,13 @@ The Streamlit application guides data scientists through five steps, from upload
 |---|---|
 | **01 — Data** | Upload a CSV or select the DUO or artificial students example. |
 | **02 — Rules** | Define business rules manually, edit TOML or use the optional AI assistant. |
-| **03 — Approval** | Validate rules, clarify ambiguities and approve, edit or reject individual rules. |
+| **03 — Approval** | Validate rules, clarify ambiguities and approve, edit or reject individual rules. A rule with an error cannot be approved, for example one that would [fill in every empty value](#empty-values-say-what-they-mean) of a column. |
 | **04 — Generation** | Select synthesis mode, sample size and random seed. |
 | **05 — Results** | Compare rule violations, statistical quality and privacy indicators, then export results. |
 
 Users can download the synthetic dataset, approved rule configuration and evaluation reports, including the audit history.
+
+The results screen counts violations "before" and "after" with **the rules approved in that session**. A count can therefore differ from DUO's rulecheck when an approved rule says something else than DUO's rule. If not every rule was approved, the result is labelled as an approved subset and the file names say so (for example `_subset11of12`). To reproduce or investigate a run, keep the approved rules (TOML) or the JSON report: they hold the exact rules that were used.
 
 <!-- Optional: insert actual application screenshots here after uploading them. -->
 
@@ -358,6 +360,23 @@ Expressions are evaluated through a restricted expression implementation rather 
 Missing values follow the package's pandas-based semantics. Users should explicitly specify how missing values affect each rule.
 
 See the complete [DUO rule configuration](examples/homicide/rules.toml), [students rule configuration](examples/students/rules.toml) and [expression implementation](src/synthpop_constraints/expressions.py).
+
+### Empty values: say what they mean
+
+How a rule treats an empty value decides more than it seems. `then = "previous <= current"` is false when `previous` is empty, so without a guard every row with an empty previous date breaks the rule. The engine would then do what it was told and fill in every empty value of that column.
+
+We measured this on DUO's data (`max_fidelity`, 50,000 rows, seed `2834727`, scored with DUO's `scripts/evaluate.py`). The only difference between the two runs is the condition of rule 3.1:
+
+| Rule 3.1 | Baseline rows it flags | Empty previous-crime dates in the result | Mean S_pMSE ↓ |
+|---|---:|---:|---:|
+| `if notna(date_previous) and notna(date_crime)` (DUO's rule) | 302 | 43.6% (original: 43.1%) | 12.37 |
+| `if notna(date_crime)` (an empty previous date is a violation) | 21,918 | 0% | 670.94 |
+
+Both results have 0 rule violations, so the violation count does not show the problem; only the quality does. The 22 column pairs that involve the previous-crime date carry the whole loss; the other pairs barely change.
+
+The validator therefore refuses such a rule (error `fills_empty_values`). If every original row that breaks a rule has an empty value in the column the rule steers, the rule cannot be approved: not in the application, not by the AI assistant and not through `RuleSession.approve`. The message names the column and the fix: add `notna(<column>)` to the condition.
+
+This check needs the original data, so it lives in the validator. A rule file passed straight to `synthesise()` or `constrained_synthesiser()` is not validated this way; there, fitting warns that the original data breaks the rule (`RuleWarning`, with the count). Check a hand-written file first with `rules.check(original)`: it should report 0 for every rule.
 
 ### Generalization beyond DUO's challenge dataset
 
@@ -615,7 +634,8 @@ This repository is a hackathon prototype intended for further testing, review an
 
 - The engine currently focuses on row-level business rules within a single table. Cross-row uniqueness, relational constraints and multi-table synthesis are outside the current scope.
 - Rules depend on a feasible synthesis order. Conflicting dependencies or impossible combinations may prevent synthesis from completing.
-- Original datasets should generally satisfy their declared business rules. Existing violations are reported during fitting.
+- Original datasets should generally satisfy their declared business rules. Existing violations are reported during fitting. A rule that the original data breaks only where the steered column is empty is refused at approval (see [Empty values](#empty-values-say-what-they-mean)); other contradictions are warnings that a person must accept.
+- The application counts violations with the rules approved in the session. Use DUO's `scripts/evaluate.py` on the exported CSV for the official count.
 - Fallback sampling uses observed column values and may weaken some conditional relationships. Its usage is reported.
 - Statistical calibration introduces additional computation and memory usage.
 - Pairwise S_pMSE measures statistical fidelity but does not capture every downstream use case.

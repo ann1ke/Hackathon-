@@ -246,6 +246,23 @@ class Validator:
             report.acts_at = enforcement_column(c, order)
         except (OrderingError, ValueError) as exc:
             issues.append(Issue(severity="error", code="order", message=str(exc)))
+        if report.acts_at is not None and report.violations_in_original:
+            # Every original row that breaks the rule has an empty value in the column the rule steers: the
+            # rule reads "empty" as a violation. Enforcing it would fill in every empty value of that column,
+            # which removes a pattern of the data (and ruins S_pMSE) without anyone having asked for it.
+            empty = self.data[report.acts_at].isna()
+            if bool(empty[mask].all()):
+                n = report.violations_in_original
+                issues.append(Issue(
+                    severity="error", code="fills_empty_values",
+                    message=(f"the rule counts an empty {report.acts_at!r} as a violation: every original row that "
+                             "breaks it has that column empty. Enforcing it would fill in every empty value of the "
+                             f"column. If an empty value is fine, add notna(`{report.acts_at}`) to the condition "
+                             "('if')."),
+                    detail=(f"{n} of {len(self.data)} original rows break the rule, and in all of them "
+                            f"{report.acts_at!r} is empty ({int(empty.sum())} rows have it empty). Enforcing the rule "
+                            f"would leave no empty value in that column. Add notna(`{report.acts_at}`) to the "
+                            "condition ('if') if an empty value is fine.")))
         if report.acts_at is not None:
             share = self.repairable_share(c, report.acts_at)
             report.repairable_at_target = share
