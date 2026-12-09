@@ -58,6 +58,8 @@ These are measured benchmark results, not universal guarantees for arbitrary dat
 
 ## Quick start
 
+For the recommended one-command local setup, see the [README launch instructions](../README.md#run-locally-recommended). The manual setup below is useful for development and benchmark reproduction.
+
 Explore the [hosted public demo](https://synthpop.streamlit.app/) with synthetic examples, or run the full tool locally using the instructions below.
 
 ### Installation

@@ -4,7 +4,7 @@
 
 OneGov AI Hackathon Series, Edition #3 · Challenge 3: Synthetic data rules! · Team Leiden Larpers · 9–10 December 2026
 
-[![Tests](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue)
+[![Tests](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue) [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://synthpop.streamlit.app/)
 
 [Live demo](https://synthpop.streamlit.app/) · [Quick start](#quick-start) · [Results](#results-at-a-glance) · [Add a rule](#add-a-business-rule) · [Jury evidence](#jury-evidence) · [Technical guide](docs/project-guide.md)
 
@@ -39,11 +39,31 @@ Mean S_pMSE fell by 43.6% in this run. All three supported modes had zero violat
 
 ## Quick start
 
-Python 3.11+ and Git are required. The repository includes both example datasets (the artificial students data is generated in code).
+### Run locally (recommended)
 
-```bash
+Install Python 3.11 or newer (3.12 is used in CI) and Git. For a first checkout:
+
+```sh
 git clone https://github.com/ann1ke/Hackathon-.git
 cd Hackathon-
+```
+
+Already cloned? Update your checkout and open a terminal in the folder containing `app.py` and the launchers.
+
+| Platform | First launch and subsequent launches |
+|---|---|
+| macOS / Linux | `sh run.sh` |
+| Windows PowerShell / Command Prompt | `.\run.bat` |
+
+The first launch needs internet access to install the dependencies in a local `.venv`. Later launches reuse that environment and repeat setup when installation settings change. Open the **Local URL** printed in the terminal. Keep the terminal open while using the app; press **Ctrl+C** to stop it.
+
+If you see `No module named 'synthpop_constraints'`, stop the server and use the launcher. It installs and starts Streamlit with the same project Python, even if another Streamlit is installed globally or in Anaconda. If setup fails, resolve the first error shown and rerun the launcher.
+
+Both synthetic examples are available in this repository; no separate challenge checkout is needed to run the app. For independent official evaluation, clone the challenge repository as described in [Reproduce and test](#reproduce-and-test).
+
+### Manual installation (alternative)
+
+```bash
 python -m venv .venv
 ```
 
@@ -55,7 +75,7 @@ python -m pip install -e ".[app]" "synthpop-py==1.0.0"
 python -m streamlit run app.py
 ```
 
-Open [localhost:8501](http://localhost:8501). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose a synthesis mode and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
+Open [localhost:8501](http://localhost:8501). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose Fast, Balanced or Max Fidelity, and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
 
 ## Add a business rule
 
@@ -149,6 +169,8 @@ tests/                      Engine, app and integration tests
 .github/workflows/          Automated lint and tests
 pyproject.toml              Package and dependencies
 requirements.txt            Streamlit Cloud installation
+run.sh, run.bat             One-command local launchers
+launch_app.py               Shared launcher setup and startup
 ```
 
 ## Limitations and responsible use
