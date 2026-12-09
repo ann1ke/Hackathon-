@@ -3,8 +3,8 @@
 
 [meta]
 dataset = "Synthetic_Homicide.csv"
-session = "7bfa6a48f89f"
-exported_at = "2026-12-09T12:47:41+00:00"
+session = "8b6d94508660"
+exported_at = "2026-12-09T13:08:38+00:00"
 data_sha256 = "fc813871e18d26b543d62369ab3c31af5446b78d4865b6370f916b12dab21563"
 
 [[meta.requirements]]
@@ -50,7 +50,7 @@ status = "approved"
 [[meta.requirements]]
 id = "6.3"
 text = "No 'confession' for a homicide by a perpetrator who is not criminally responsible ('Killing by mentally disturbed person (non-family)')."
-status = "needs_clarification"
+status = "approved"
 
 [[meta.requirements]]
 id = "6.4"
@@ -69,7 +69,7 @@ sha256 = "33ffdb9a624ea5d162ca4d4e7c1af534d931e4ba7e0e5fb67eb360e53edb1247"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "2"
@@ -78,7 +78,7 @@ sha256 = "65b09fbb5b01c973a15d8b31624ef300cc494ff0124cb46c89afd2b391d314ab"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "3.1"
@@ -87,7 +87,7 @@ sha256 = "c4a07851267b992a9467ddeffdd92200cd54eda0b667e419c4b879f47133b82c"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "3.2"
@@ -96,7 +96,7 @@ sha256 = "b60bd15856d72d4ec51fd480d5e691d497be9085055f4ab6203102dfe6df449a"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "4a"
@@ -105,7 +105,7 @@ sha256 = "6254ac507cc3a1d7104cbc716b2ae163179c736409fc7f772d967cef178addfb"
 approver = "demo user"
 acknowledged = ["never_fires"]
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "4b"
@@ -114,7 +114,7 @@ sha256 = "9717fab3fa65359e5cce6fc4dd729a41b3f77d2edea0703b03fd0bfe1520fd62"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "5"
@@ -123,7 +123,7 @@ sha256 = "77ddc69d377453c203ba164d90ba1ddf19b0340a9d43559812d7dbe7bd08ecea"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "6.1"
@@ -132,7 +132,7 @@ sha256 = "8fef9ab64f7029b361a56f4856f5d659579d223cc3683da12e41f14243dc0c9e"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "6.2"
@@ -141,7 +141,16 @@ sha256 = "c8e038ec89890afc467d657f6b636622578d1432198d782351cda83ed6eb67cb"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
+
+[[meta.approvals]]
+key = "6.3"
+version = 3
+sha256 = "360766560b91831c9190cf4b9b13979360a456410553520ca0e59dc290d1b97d"
+approver = "demo user"
+acknowledged = []
+note = ""
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "6.4"
@@ -150,7 +159,7 @@ sha256 = "59cbc7f75b89ff3ce4830baf5c7535f1849f4ecb9267744d032f86c798d071e8"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [[meta.approvals]]
 key = "derive:Age difference"
@@ -159,7 +168,7 @@ sha256 = "71e3c2088ad99b720917e674d6f3b221176786eca45b8ff28ab4932298b53023"
 approver = "demo user"
 acknowledged = []
 note = ""
-at = "2026-12-09T12:47:41+00:00"
+at = "2026-12-09T13:08:38+00:00"
 
 [tables]
 
@@ -235,6 +244,13 @@ id = "6.2"
 description = "Solved case with a non-firearm (or empty) weapon: main evidence is not bullets or ballistics"
 if = "`Solved vs unsolved homicide` == 'Solved' and `Type of weapon used` != 'Firearm'"
 then = "`Main evidence type` not in ['bullets', 'ballistics']"
+target = "Main evidence type"
+
+[[rules]]
+id = "6.3"
+description = "Solved case with context 'Killing by mentally disturbed person (non-family)': main evidence is not a confession"
+if = "`Solved vs unsolved homicide` == 'Solved' and `Context of homicide` == 'Killing by mentally disturbed person (non-family)'"
+then = "`Main evidence type` != 'confession'"
 target = "Main evidence type"
 
 [[rules]]

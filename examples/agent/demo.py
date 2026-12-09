@@ -6,8 +6,10 @@
         python examples/agent/demo.py --live           # the same with a local model (no data leaves the machine)
 
 In replay mode the data owner's answers are DUO's documented clarifications (as in the benchmark),
-because a recorded session can only replay the exact same conversation. Approval is always yours,
-unless you pass --yes.
+because a recorded session can only replay the exact same conversation. A follow-up question that the
+documentation does not cover is answered by choosing the option that is DUO's rule: the one that flags
+exactly the same rows as DUO's rulecheck (a real owner knows their own rules). Choosing an option needs
+no model call. Approval is always yours, unless you pass --yes.
 """
 
 from __future__ import annotations
@@ -36,8 +38,25 @@ from synthpop_constraints.agent import (  # noqa: E402
     RuleSession,
     verify_chain,
 )
+from synthpop_constraints.agent.validation import scramble  # noqa: E402
 
 W = 100
+
+
+def rulecheck_option(session: RuleSession, question, datasets: list[pd.DataFrame]) -> int | None:
+    """The option of ``question`` that flags exactly the rows DUO's rulecheck flags for its requirement."""
+    from rulecheck.rules import violations
+
+    target = session.current(question.rule_id).rule.target if question.rule_id and session.current(
+        question.rule_id) else None
+    matches = []
+    for i, opt in enumerate(question.options):
+        c, _ = session.validator.constraint(opt, f"{question.id}-option{i}", target)
+        if c is None:
+            continue
+        if all((c.violations(df) == violations(df)[question.requirement]).all() for df in datasets):
+            matches.append(i)
+    return matches[0] if len(matches) == 1 else None
 
 
 def say(text: str = "", indent: int = 0) -> None:
@@ -112,6 +131,23 @@ def main() -> int:
             answers.append(Answer(question_id=q.id, text=text))
     if answers:
         agent.answer(session, answers, by="data owner")
+    followups = session.open_questions()
+    if followups:
+        say("\n== 2b. Follow-up questions (answered by choosing an option: no model call)")
+        datasets = [orig, baseline, scramble(orig, copies=8, seed=987_654)]
+    for q in followups:
+        say(f"[{q.id}] requirement {q.requirement}: {q.question}", 2)
+        for i, o in enumerate(q.options):
+            say(f"{i}) {o.label}: if {o.when or '(always)'} then {o.then}", 6)
+        if args.live:
+            raw = input("   your choice (option number, or empty to leave it open): ").strip()
+            choice = int(raw) if raw.isdigit() else None
+        else:
+            choice = rulecheck_option(session, q, datasets)
+            say(f"data owner chooses option {choice}: the one that is DUO's rule (same rows as rulecheck)"
+                if choice is not None else "data owner: no option is DUO's rule; the question stays open", 6)
+        if choice is not None:
+            agent.answer(session, [Answer(question_id=q.id, option=choice)], by="data owner")
     for req, claim in session.claims.items():
         say(f"The agent says requirement {req} is not a row-level rule: {claim.reason}", 2)
     print()

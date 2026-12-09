@@ -282,9 +282,14 @@ Synthesis with the agent's rules (50,000 rows, seed 2834727):
 - **Benchmark (simulated approval):** **0 rows that break a DUO rule**, S_pMSE mean / median / max **24.32 / 26.75 /
   58.43**, the same as our hand-written rules.toml. The simulated approval closes the open follow-up question on 6.3
   without an answer.
-- **Demo (`examples/agent/demo.py`, same recording, the real approval gate):** 6.3 is *not* approved while its
-  follow-up question is open, so it is not enforced: 20 rows (0.04%) break 6.3, S_pMSE mean 24.24. Answering the
-  follow-up and approving 6.3 closes this.
+- **Demo (`examples/agent/demo.py`, same recording, the real approval gate):** the data owner answers the 6.3
+  follow-up by choosing an option (no model call). The demo picks the option that is DUO's rule, i.e. the only one
+  that flags the same rows as rulecheck ("empty context with a confession is allowed by 6.3"; 6.4 covers
+  completeness). Then 6.3 is approved and the result is **0 rows that break a DUO rule**, S_pMSE **24.32 / 26.75 /
+  58.43**, the same as the benchmark.
+- **The approval gate at work (unanswered question → rule not approved):** before the demo answered that follow-up,
+  the gate refused to approve 6.3 while its question was open, so 6.3 was not enforced: 20 rows (0.04%) broke 6.3,
+  S_pMSE mean 24.24. A rule does not slip through with an open question.
 
 What we conclude from this run, and what we do not:
 
@@ -295,8 +300,8 @@ What we conclude from this run, and what we do not:
   all fixed by the owner's answers. The price is the owner's time: 10 questions instead of 3.
 - **The review round added nothing in this run** once the agent always asks (11/11 either way, at twice the input
   tokens). One run is not enough to drop it.
-- **Unanswered questions block approval.** The approval gate kept rule 6.3 out until its follow-up is answered,
-  and the demo shows what that costs (20 rows).
+- **Unanswered questions block approval.** The approval gate kept rule 6.3 out until its follow-up was answered
+  (20 rows broke it meanwhile); one option click by the owner closed it.
 - **Guardrails are deterministic.** Validation refused one submission in this run. In earlier, unrecorded
   development runs it caught model drafts with a signed age difference that the original data contradicts
   (Mistral-small) and an unsteered rule 6.4 whose enforcement column could not repair violations (GLM-5.3;
@@ -316,7 +321,7 @@ by the data and dropped** by the evidence check. Nothing is applied without a pe
 
 ```bash
 pip install -e ".[dev]"                                # agent + api extras included in dev
-python examples/agent/demo.py                          # offline: replays the recorded GreenPT session, then synthesises
+python examples/agent/demo.py --yes                    # offline: replays the recorded GreenPT session, then synthesises
 GREENPT_API_KEY=... python examples/agent/demo.py --live   # live: you answer the questions and approve
 python examples/agent/benchmark.py --replay            # offline: recomputes the benchmark from the cassettes
 python -m synthpop_constraints.agent.api --dataset homicide=../onegov3-synthpop-py/data/Synthetic_Homicide.csv \
