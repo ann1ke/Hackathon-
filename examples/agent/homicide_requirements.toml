@@ -1,0 +1,36 @@
+# DUO's business rules in plain language, as input for the rule agent.
+#
+# [requirements]: the text of each rule exactly as in the challenge brief (CHALLENGE.md, "The six
+#   business rules"). This is all the agent gets up front.
+# [owner_answers]: what DUO's data owner says when asked about a rule. Taken from
+#   docs/business-rules.md ("Missing values" column, "Clarifications", and "Rules 6.2 to 6.4
+#   apply to solved cases"). The benchmark gives an answer ONLY for requirements the agent asks
+#   about, so it measures whether the agent finds the real ambiguities.
+# The lookup table of valid cities per country is user knowledge (DUO's list); it is passed as a
+# table, not as data.
+
+[requirements]
+"1" = "The birth city of the main perpetrator lies in the birth country (valid cities per country: lookup table cities_in_country)."
+"2" = "The age difference follows from the ages of victim and main perpetrator."
+"3.1" = "The main perpetrator's previous crime did not take place after the current crime."
+"3.2" = "The release for the current crime is not before the date of that crime."
+"4" = "For a solved case the prison sentence is at most 10 years. For an unsolved case it is empty."
+"5" = "A main perpetrator under 18 gets at most 5 years, unless older than 12 and the relationship with the victim is '(Step)Parent' or 'Other relative'."
+"6.1" = "For an unsolved case the main evidence (Main evidence type) is empty."
+"6.2" = "'bullets' and 'ballistics' are only possible if the weapon is a firearm."
+"6.3" = "No 'confession' for a homicide by a perpetrator who is not criminally responsible ('Killing by mentally disturbed person (non-family)')."
+"6.4" = "'confession' only if all other columns are filled in, except the date of the previous crime, the release date and the sentence."
+"6.5" = "'DNA', 'fingerprints' and 'witnesses' are always allowed."
+
+[owner_answers]
+"1" = "An unknown (empty) birth city is always fine. A known city with an unknown (empty) birth country is a violation. A known city must be in the list for its country."
+"2" = "The age difference is the absolute difference |age of main perpetrator - age of victim|, so it is never negative. An empty age difference is fine. A filled-in age difference while one of the ages is empty is a violation."
+"3.1" = "If either date is empty, the rule does not apply. The same date is fine."
+"3.2" = "If either date is empty, the rule does not apply. The same date is fine."
+"4" = "An empty sentence for a solved case is fine."
+"5" = "Use the values '(Step)Parent' and 'Other relative' exactly as they appear in the column. 'Under 18' and 'older than 12' are strict. If the age or the sentence is empty, the rule does not apply."
+"6.1" = "Empty means missing. The rule applies to every unsolved case."
+"6.2" = "Rules 6.2 to 6.4 apply to solved cases only; for unsolved cases rule 6.1 applies. The labels are lower case, as in the data. An empty weapon does not count as a firearm, so it is a violation."
+"6.3" = "Rules 6.2 to 6.4 apply to solved cases only; for unsolved cases rule 6.1 applies."
+"6.4" = "Rules 6.2 to 6.4 apply to solved cases only. 'All other columns' means every column except the main evidence type itself, the date of the previous crime, the release date and the sentence; the age difference is included. One empty required column with 'confession' is a violation."
+"6.5" = "This is not a constraint: these values are allowed in any case. Nothing has to be enforced."

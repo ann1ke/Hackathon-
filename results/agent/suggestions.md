@@ -1,0 +1,47 @@
+# Suggested rules (C3), reviewed by the agent
+
+Model: {'provider': 'openai-compatible', 'host': 'api.greenpt.ai', 'model': 'glm-5.3', 'temperature': 0.0, 'seed': 2834727, 'recording': 'suggestions.json'}. Candidates come from a deterministic search (no exception in the original data, unlikely by chance); hypotheses come from the model and are kept only if the data supports them. `broken by baseline` = rows of DUO's 50,000-row baseline synthetic data that break it. Nothing here is applied: a person adopts a suggestion and approves it like any rule.
+
+| id | origin | assessment | question for the data owner | rule | support | implied by DUO's rules | broken by baseline | kept |
+|---|---|---|---|---|---:|---|---:|---|
+| c1 | data_search | likely_data_artifact | Is it always true that when the release date of the main perpetrator is missing, the years of prison sentence is also missing? | `if isna(`Date of release from current crime main perpetrator`) then isna(`Years prison sentence main perpetrator`)` | 381 | False | 0 | yes |
+| c2 | data_search | likely_data_artifact | Is it always true that when the years of prison sentence is missing, the release date of the main perpetrator is also missing? | `if isna(`Years prison sentence main perpetrator`) then isna(`Date of release from current crime main perpetrator`)` | 381 | False | 0 | yes |
+| c3 | data_search | redundant | Is it always true that unsolved homicides have no main evidence type recorded? | `if `Solved vs unsolved homicide` == 'Unsolved' then isna(`Main evidence type`)` | 168 | True | 0 | yes |
+| c4 | data_search | redundant | Is it always true that when the birth country of the main perpetrator is missing, the birth city is also missing? | `if isna(`Birthcountry of main perpetrator`) then isna(`Birthcity of main perpetrator`)` | 571 | True | 0 | yes |
+| c5 | data_search | redundant | Is it always true that when the age of the main perpetrator is missing, the age difference is also missing? | `if isna(`Age of main perpetrator`) then isna(`Age difference`)` | 154 | True | 0 | yes |
+| c6 | data_search | redundant | Is it always true that when the main evidence type is missing, the release date of the main perpetrator is also missing? | `if isna(`Main evidence type`) then isna(`Date of release from current crime main perpetrator`)` | 168 | False | 0 | yes |
+| c7 | data_search | redundant | Is it always true that when the main evidence type is missing, the years of prison sentence is also missing? | `if isna(`Main evidence type`) then isna(`Years prison sentence main perpetrator`)` | 168 | False | 0 | yes |
+| c8 | data_search | redundant | Is it always true that unsolved homicides have no release date for the main perpetrator? | `if `Solved vs unsolved homicide` == 'Unsolved' then isna(`Date of release from current crime main perpetrator`)` | 168 | False | 0 | yes |
+| c9 | data_search | redundant | Is it always true that unsolved homicides have no prison sentence recorded? | `if `Solved vs unsolved homicide` == 'Unsolved' then isna(`Years prison sentence main perpetrator`)` | 168 | True | 0 | yes |
+| c10 | data_search | likely_business_rule | Is it always true that solved homicides always have a main evidence type recorded? | `if `Solved vs unsolved homicide` == 'Solved' then notna(`Main evidence type`)` | 1123 | False | 0 | yes |
+| c11 | data_search | redundant | Is it always true that the date of a perpetrator's previous crime is never later than the date of the current crime? | `if notna(`Date of previous crime main perpetrator`) and notna(`Date of current crime`) then `Date of previous crime main perpetrator` <= `Date of current crime`` | 734 | True | 302 | yes |
+| c12 | data_search | redundant | Is it always true that when the age of the victim is missing, the age difference is also missing? | `if isna(`Age of victim`) then isna(`Age difference`)` | 57 | True | 0 | yes |
+| c13 | data_search | redundant | Is it always true that the release date of the main perpetrator is never earlier than the date of the current crime? | `if notna(`Date of current crime`) and notna(`Date of release from current crime main perpetrator`) then `Date of current crime` <= `Date of release from current crime main perpetrator`` | 910 | True | 348 | yes |
+| c14 | data_search | unclear | Is it always true that when the victim is the (step)child of the perpetrator, the context of the homicide is always recorded? | `if `Victim-perpetrator relationship` == '(Step)Child' then notna(`Context of homicide`)` | 74 | False | 28 | yes |
+| h1 | model_hypothesis | unclear | When the victim is the (step)child of the perpetrator, the homicide is classified as a child killing. | `if `Victim-perpetrator relationship` == '(Step)Child' then `Context of homicide` == 'Child killing (family and non-family)'` | 74 | False | 2515 | no: the original data contradicts it |
+| h2 | model_hypothesis | unclear | Solved cases always have a known main perpetrator gender. | `if `Solved vs unsolved homicide` == 'Solved' then notna(`Gender of main perpetrator`)` | 1123 | False | 3201 | no: the original data contradicts it |
+| h3 | model_hypothesis | unclear | Partner killings involve a current or ex-partner. | `if `Context of homicide` == 'Partner killing' then `Victim-perpetrator relationship` in ['Partner', 'Ex-Partner(Wife, Husband, Girlfriend, Boyfriend)']` | 280 | False | 7408 | no: the original data contradicts it |
+| h4 | model_hypothesis | unclear | Nightlife violence happens in the evening or at night. | `if `Context of homicide` == 'Nightlife violence' then `Time of day` in ['Evening (6-12)', 'Night (12-6)']` | 19 | False | 609 | no: the original data contradicts it |
+| h5 | model_hypothesis | unclear | Robbery killings are committed by strangers or slight acquaintances. | `if `Context of homicide` == 'Robbery killing' then `Victim-perpetrator relationship` in ['Perpetrator and victim do not know each other', 'The perpetrator and victim are slightly known to each other (not friends)']` | 68 | False | 2195 | no: the original data contradicts it |
+
+## The model's reasoning
+
+- **c1**: Both fields are populated from the same source: sentencing records. When no sentence was imposed (or is not yet known), neither a sentence length nor a release date exists, so the two missingness patterns travel together. This is a by-product of how the dataset was assembled rather than a domain constraint.
+- **c2**: Mirror image of c1: sentence and release date are both derived from conviction/sentencing records and are missing together. Together c1 and c2 say the two fields are co-missing.
+- **c3**: This is exactly existing rule 6.1 (solved == 'Unsolved' implies evidence is missing). No new information.
+- **c4**: Follows from existing rule 1: the birth city is validated against the cities of the birth country, so a city cannot be present without a country. The missingness is a consequence of that dependency.
+- **c5**: Follows from existing rule 2: age difference is defined as abs(age_perp - age_victim), so it cannot be computed when the perpetrator's age is missing.
+- **c6**: Evidence is missing exactly for unsolved cases (c3/c10), and unsolved cases have no release date (c8, which itself follows from rule 4b plus c1/c2). This candidate is a composition of those facts, not an independent rule.
+- **c7**: Same composition as c6: missing evidence means unsolved (c3/c10), and unsolved cases have no sentence (rule 4b / c9).
+- **c8**: Follows from existing rule 4b (unsolved implies no sentence) combined with candidate c1/c2 (no sentence implies no release date). Substantively it reflects the real domain fact that an unsolved case has no convicted perpetrator to sentence or release, but it adds nothing beyond those rules.
+- **c9**: This is exactly existing rule 4b.
+- **c10**: Together with rule 6.1 this makes evidence presence equivalent to the case being solved. This reflects how the data is collected: a case is marked 'Solved' only when a perpetrator is identified and convicted, and the conviction is always anchored in at least one main evidence type. It is a genuine constraint of the collection process, not a chance pattern.
+- **c11**: This is exactly existing rule 3.1.
+- **c12**: Follows from existing rule 2: age difference is computed from both ages, so it is missing when the victim's age is missing.
+- **c13**: This is exactly existing rule 3.2.
+- **c14**: The evidence is much weaker than the other candidates (p ~ 3e-5, and unconstrained synthesis breaks it in 28 rows). It is plausible that child killings are always given a context label (e.g., 'Child killing (family and non-family)') because they are coded from a dedicated register, but the candidate only asserts non-missingness, not the value. Worth confirming with the owner whether (Step)Child relationships are derived from the context field, which would make this a data-collection artifact rather than a domain rule.
+- **h1**: c14 only shows context is non-missing for (Step)Child relationships; the natural stronger rule is that the context is specifically child killing.
+- **h2**: A case is presumably only marked solved once a perpetrator is identified, so perpetrator attributes should be present.
+- **h3**: The context label 'Partner killing' should correspond to intimate-partner relationships.
+- **h4**: Nightlife-related homicides should not occur in the morning or afternoon slots.
+- **h5**: Robbery killings typically occur between persons not personally acquainted.

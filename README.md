@@ -230,6 +230,104 @@ applied automatically. Examples of new candidates:
 - *'(Step)Child' ⇒ context filled in* (74 rows, p ≈ 3e-5). Synthetic data breaks this 28 times, with or
   without our rules, because it is not in the rule set.
 
+## AI rule assistant (optional; GreenPT)
+
+An optional agent helps a data scientist go from rules **in plain language** to approved rules in this
+engine's format. It drafts rules, checks them with deterministic tools, asks the data owner where the text
+is ambiguous, revises rejected drafts, and reviews candidate rules (C3). A person approves every rule; the
+engine above enforces them. Architecture, privacy measures, HTTP interface and limitations:
+[docs/agent.md](docs/agent.md).
+
+**Where GreenPT is used, and why** (as GreenPT's integration guide asks): only to turn requirement text into
+draft rules, clarification questions and explanations, through GreenPT's OpenAI-compatible EU endpoint
+(model `glm-5.3`, temperature 0, fixed seed). The model **never** sees a data row, never decides whether a
+record is valid and never produces a data value: it gets a privacy-filtered description of the columns, and
+counts below 10 are suppressed. Every prompt and response is in a hash-chained audit log and recorded in
+cassettes, so the runs below can be replayed offline. The model is replaceable: any OpenAI-compatible server
+(also a local one) via `RULE_AGENT_BASE_URL` / `RULE_AGENT_MODEL`; without a model, rules are written, validated,
+approved and exported by hand.
+
+### What it adds, measured
+
+`python examples/agent/benchmark.py` gives the agent DUO's rules **as worded in the challenge brief**
+([examples/agent/homicide_requirements.toml](examples/agent/homicide_requirements.toml)) and compares the
+result with DUO's `rulecheck`. A requirement counts as correct only if the drafted rule flags **exactly** the
+same rows as rulecheck on the original data, DUO's 50,000-row baseline synthetic data and held-out scrambled
+data (each column permuted independently). A simulated data owner answers questions with DUO's documented
+clarifications (docs/business-rules.md), and only the questions the agent asks.
+
+**Scope of these numbers: one model (GreenPT `glm-5.3`), one repeat.** Runs with more repeats and with other
+models were stopped before they finished and are not reported. Read them as one worked example, not as a
+statistical result. Full output: [results/agent/benchmark.md](results/agent/benchmark.md).
+
+The agent **always asks how empty values count**: `submit_rules` refuses a submission unless every requirement
+whose rules use a column that can be empty has a question tagged `empty_values` (or had one answered). This is
+enforced in code, not left to the prompt.
+
+| Condition (glm-5.3, 1 repeat) | Correct (of 11) | Model calls | What happened |
+|---|---:|---:|---|
+| One structured call from the brief, no tools | 7 | 1 | Silently picks interpretations for 1, 2, 6.2, 6.4 |
+| Agent: tools + validation + review round, no answers yet | 7 | 7 | 20 tool calls; 1 submission refused by validation; 10 questions, one per requirement (all but 6.5) |
+| … + data owner answers its questions | **11** | +3 | 1, 2, 6.2 and 6.4 fixed; one follow-up question (6.3) left open |
+| … + owner reviews the drafts at approval | 11 | +0 | Nothing to reject |
+| Ablation: agent without the review round, + answers | 11 | 4 + 3 | Same result with half the input tokens (76k vs 150k) |
+| One structured call given all of DUO's clarifications up front | 11 | 1 | Upper bound on information |
+
+For comparison, the previous run (commit `f105cbb`, same model, before the agent always asked about empty values)
+asked 3 questions and reached 8/11 after the answers; it reached 11/11 only after the owner rejected 1, 2 and 6.2
+at approval.
+
+Synthesis with the agent's rules (50,000 rows, seed 2834727):
+
+- **Benchmark (simulated approval):** **0 rows that break a DUO rule**, S_pMSE mean / median / max **24.32 / 26.75 /
+  58.43**, the same as our hand-written rules.toml. The simulated approval closes the open follow-up question on 6.3
+  without an answer.
+- **Demo (`examples/agent/demo.py`, same recording, the real approval gate):** the data owner answers the 6.3
+  follow-up by choosing an option (no model call). The demo picks the option that is DUO's rule, i.e. the only one
+  that flags the same rows as rulecheck ("empty context with a confession is allowed by 6.3"; 6.4 covers
+  completeness). Then 6.3 is approved and the result is **0 rows that break a DUO rule**, S_pMSE **24.32 / 26.75 /
+  58.43**, the same as the benchmark.
+- **The approval gate at work (unanswered question → rule not approved):** before the demo answered that follow-up,
+  the gate refused to approve 6.3 while its question was open, so 6.3 was not enforced: 20 rows (0.04%) broke 6.3,
+  S_pMSE mean 24.24. A rule does not slip through with an open question.
+
+What we conclude from this run, and what we do not:
+
+- **Writing the expression is not the hard part.** Given complete information, one call drafts all 11 rules
+  correctly. The brief alone is ambiguous (empty values, scope); a one-shot model fills the gaps silently,
+  and its rules still pass the original data, so nothing looks wrong.
+- **Asking about empty values every time closed the gap here.** The four rules the one-shot call got wrong were
+  all fixed by the owner's answers. The price is the owner's time: 10 questions instead of 3.
+- **The review round added nothing in this run** once the agent always asks (11/11 either way, at twice the input
+  tokens). One run is not enough to drop it.
+- **Unanswered questions block approval.** The approval gate kept rule 6.3 out until its follow-up was answered
+  (20 rows broke it meanwhile); one option click by the owner closed it.
+- **Guardrails are deterministic.** Validation refused one submission in this run. In earlier, unrecorded
+  development runs it caught model drafts with a signed age difference that the original data contradicts
+  (Mistral-small) and an unsteered rule 6.4 whose enforcement column could not repair violations (GLM-5.3;
+  the engine reported 383 infeasible rows before we added that check). Wrong label case, unknown columns and
+  type errors are covered by the offline tests.
+
+### Suggested rules with the agent (C3)
+
+`python examples/agent/suggest_with_agent.py` (one GreenPT call;
+[results/agent/suggestions.md](results/agent/suggestions.md)): the 14 candidates of the deterministic search,
+each with its evidence, a plain-language question for the data owner and the model's assessment (e.g.
+*release date and sentence missing together*: likely a data artefact; *solved ⇒ main evidence recorded*:
+likely a business rule). The model also proposed 5 rules from domain knowledge; **all 5 were contradicted
+by the data and dropped** by the evidence check. Nothing is applied without a person adopting and approving it.
+
+### Try it
+
+```bash
+pip install -e ".[dev]"                                # agent + api extras included in dev
+python examples/agent/demo.py --yes                    # offline: replays the recorded GreenPT session, then synthesises
+GREENPT_API_KEY=... python examples/agent/demo.py --live   # live: you answer the questions and approve
+python examples/agent/benchmark.py --replay            # offline: recomputes the benchmark from the cassettes
+python -m synthpop_constraints.agent.api --dataset homicide=../onegov3-synthpop-py/data/Synthetic_Homicide.csv \
+    --tables examples/homicide/rules.toml               # HTTP API for a frontend (see docs/agent.md)
+```
+
 ## Assumptions and limitations
 
 - **Row-level rules only.** Rules that compare rows (sequences, uniqueness) are out of scope, as in issue #332.
@@ -259,10 +357,14 @@ src/synthpop_constraints/
   synthesis.py     constrained_synthesiser, synthesis_plan, enforcement_report
   diagnostics.py   per-column distances, category shares
   suggest.py       candidate rules from data (C3)
+  agent/           optional AI rule assistant: privacy boundary, validator, agent loop, session/approval,
+                   audit log, LLM clients (GreenPT/local/replay), FastAPI app (see docs/agent.md)
 examples/homicide/ DUO's rules as config, experiments, seed benchmark, chart, rule suggestions
 examples/students/ second, artificial dataset (S1)
-tests/             unit tests + exact parity with rulecheck + end-to-end
-results/           outputs of the scripts above
+examples/agent/    rule texts from the brief, agent benchmark, demo, agent-reviewed suggestions
+docs/agent.md      agent architecture, privacy, integration interface, limitations
+tests/             unit tests + exact parity with rulecheck + end-to-end + agent workflow (offline)
+results/           outputs of the scripts above; results/agent/cassettes: recorded GreenPT sessions
 ```
 
 ## Reproduce
@@ -270,7 +372,7 @@ results/           outputs of the scripts above
 ```bash
 # next to a checkout of onegov3-synthpop-py, with its environment (pip install -e ".[dev]")
 pip install -e ".[dev]"
-pytest                                               # 60 tests, incl. row-by-row parity with rulecheck
+pytest                                               # 82 tests, incl. row-by-row parity with rulecheck; offline
 python examples/homicide/run_experiments.py          # all approaches, 50,000 rows, seed 2834727
 python examples/homicide/benchmark_seeds.py --seeds 5
 python examples/homicide/suggest_rules.py
