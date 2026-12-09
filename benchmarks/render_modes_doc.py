@@ -96,11 +96,37 @@ def tokens(runs: list[dict]) -> dict[str, str]:
     return out
 
 
+def official_table(official: list[dict]) -> str:
+    """Per-rule counts of DUO's scripts/evaluate.py at the official seed: baseline and the four modes, one run each."""
+    shown = [o for o in official if o["label"] in ("baseline", "fast", "balanced", "high_fidelity", "max_fidelity")]
+    head = "| Rule (DUO's rulecheck) | " + " | ".join(
+        "baseline (synthpop-py defaults)" if o["label"] == "baseline" else f"`{o['label']}`" for o in shown) + " |"
+    lines = [head, "|---|" + "---:|" * len(shown)]
+    for i, rule in enumerate(shown[0]["rules"]):
+        lines.append(f"| {rule['rule']} {rule['description']} | "
+                     + " | ".join(f"{o['rules'][i]['violations']:,}" for o in shown) + " |")
+    lines.append("| **Rows with at least 1 violation** | "
+                 + " | ".join(f"**{o['rows_with_violation']:,}**" for o in shown) + " |")
+    spmse = [o["spmse"] for o in shown]
+    key = next(k for k in spmse[0] if "mean" in k) if isinstance(spmse[0], dict) else None
+    lines.append("| S_pMSE mean (lower is better) | "
+                 + " | ".join(f"{(s[key] if key else s):.2f}" for s in spmse) + " |")
+    return "\n".join(lines)
+
+
 def extra_tokens() -> dict[str, str]:
     """Numbers of the development experiments and of the second dataset."""
     from experiments import summary
 
     out: dict[str, str] = {}
+    prov = json.loads((ROOT / "results" / "modes" / "provenance.json").read_text())
+    official = json.loads((ROOT / "results" / "modes" / "official_evaluate.json").read_text())
+    dirty = " + local changes" if prov["code_changed_since_commit"] else ""
+    out |= {"prov.commit": prov["code_commit"][:10] + dirty,
+            "prov.challenge": prov["challenge_commit"][:10], "prov.sha256": prov["input_sha256"],
+            "prov.python": prov["python"], "prov.platform": prov["platform"], "prov.command": prov["command"],
+            "prov.packages": ", ".join(f"{k} {v}" for k, v in prov["packages"].items()),
+            "official.table": official_table(official)}
     table = summary(json.loads((ROOT / "results" / "modes" / "experiments.json").read_text()))
     for row in table.itertuples(index=False):
         out |= {f"exp.{row[0]}.official": f"{row[2]:.2f}", f"exp.{row[0]}.holdout": f"{row[3]:.1f}",

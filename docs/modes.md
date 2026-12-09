@@ -29,12 +29,12 @@ Full tables with every run: [results/modes/benchmark.md](../results/modes/benchm
 
 | | S_pMSE mean, seed 2834727 | S_pMSE mean, 5 seeds | violating rows | `rulecheck --strict` | exact copies per 50,000 | near-copies per 50,000 | closest-record distance, 5th pct | S_pMSE on holdout | seconds | peak memory |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 36,092 per run | fails | 0.6 | 4.5 | 0.1177 | 187.7 | 3.6 | 382 MB |
-| `fast` | 24.30 | 24.22 ± 0.27 | 0 | passes | 0.0 | 0.0 | 0.1181 | 200.4 | 5.0 | 462 MB |
-| `balanced` | 16.80 | 16.69 ± 0.09 | 0 | passes | 0.0 | 0.0 | 0.1181 | 189.3 | 13.2 | 658 MB |
-| `high_fidelity` | 15.79 | 15.77 ± 0.12 | 0 | passes | 0.0 | 0.0 | 0.1176 | 185.1 | 27.8 | 1,135 MB |
-| **`max_fidelity`** | **12.37** | **12.57 ± 0.14** | **0** | passes | **0.0** | 0.0 | 0.1273 | 177.3 | 67.0 | 1,528 MB |
-| rejected: CART proposal calibration (the "8.38" run) | 8.36 | 8.30 ± 0.11 | 0 | passes | 55.6 | 134.5 | 0.1051 | 313.4 | 30.8 | 1,630 MB |
+| baseline (synthpop-py defaults, no rules) | 21.92 | 22.08 ± 0.42 | 36,092 per run | fails | 0.6 | 4.5 | 0.1177 | 187.7 | 4.0 | 405 MB |
+| `fast` | 24.30 | 24.22 ± 0.27 | 0 | passes | 0.0 | 0.0 | 0.1181 | 200.4 | 5.4 | 611 MB |
+| `balanced` | 16.80 | 16.69 ± 0.09 | 0 | passes | 0.0 | 0.0 | 0.1181 | 189.3 | 14.0 | 887 MB |
+| `high_fidelity` | 15.79 | 15.77 ± 0.12 | 0 | passes | 0.0 | 0.0 | 0.1176 | 185.1 | 30.6 | 1,370 MB |
+| **`max_fidelity`** | **12.37** | **12.57 ± 0.14** | **0** | passes | **0.0** | 0.0 | 0.1273 | 177.3 | 71.7 | 1,759 MB |
+| rejected: CART proposal calibration (the "8.38" run) | 8.36 | 8.30 ± 0.11 | 0 | passes | 55.6 | 134.5 | 0.1051 | 313.4 | 32.4 | 1,739 MB |
 
 Exact copies: synthetic rows equal to a real row in all columns. Near-copies: rows that differ from a real row in
 exactly one column. Closest-record distance: Gower distance, higher = further from the real records. Holdout: fit on
@@ -181,9 +181,9 @@ the baseline and the rejected configuration are shown as they come.
 ### Cost
 
 Seed 2834727, all rows, each run alone in its own process (a 10-core Mac with 24 GB, one BLAS thread):
-`fast` 5.0 s / 462 MB, `balanced` 13.2 s / 658 MB,
-`high_fidelity` 27.8 s / 1,135 MB, `max_fidelity` 67.0 s /
-1,528 MB (baseline 3.6 s / 382 MB). `max_fidelity` takes about 13 times as
+`fast` 5.4 s / 611 MB, `balanced` 14.0 s / 887 MB,
+`high_fidelity` 30.6 s / 1,370 MB, `max_fidelity` 71.7 s /
+1,759 MB (baseline 4.0 s / 405 MB). `max_fidelity` takes about 13 times as
 long as `fast`. Time and memory grow linearly with n × pool size.
 
 ### Second dataset

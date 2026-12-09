@@ -67,6 +67,10 @@ class _Codes:
         return codes.astype(np.int32)
 
 
+class PoolTooSmallError(ValueError):
+    """Too few generated rows are left to select from once copies of real records are set aside."""
+
+
 class PairwiseCalibrator:
     """Learn one- and two-way reference tables; weight and select rows of a pool to match them.
 
@@ -138,7 +142,8 @@ class PairwiseCalibrator:
             guard_target = np.bincount(guard).astype(float)
             guard_target[0] = 0.0   # copies (and near-copies, when rare) of a real record are never selected
             if guard_target.sum() < n:
-                raise ValueError("the pool holds fewer than n rows that are not (near-)copies of a real record")
+                raise PoolTooSmallError(
+                    "the pool holds fewer than n rows that are not (near-)copies of a real record")
             guard_target *= n / guard_target.sum()
             w[copies] = 0.0
             w *= n / w.sum()

@@ -21,12 +21,37 @@ class OrderingError(ValueError):
     """The rules impose dependencies that no column order can satisfy."""
 
 
+def base_columns(columns: Sequence[str], rules: RuleSet) -> set[str]:
+    """``columns`` with every derived column replaced by the columns it is computed from (recursively).
+
+    A derived column cannot be adjusted to satisfy a rule: its value follows from its inputs. A rule
+    that mentions a derived column is therefore a rule about those inputs.
+    """
+    derived = {d.column: d.columns for d in rules.derivations}
+    out: set[str] = set()
+    todo, seen = list(columns), set()
+    while todo:
+        col = todo.pop()
+        if col in seen:
+            continue
+        seen.add(col)
+        if col in derived:
+            todo += derived[col]
+        else:
+            out.add(col)
+    return out
+
+
 def dependencies(rules: RuleSet) -> dict[str, set[str]]:
     """``{column: columns that must be synthesised before it}``."""
     deps: dict[str, set[str]] = {}
+    derived = {d.column for d in rules.derivations}
     for c in rules.constraints:
-        if c.target is not None:
-            deps.setdefault(c.target, set()).update(set(c.columns) - {c.target})
+        if c.target is not None and c.target not in derived:   # a derived target cannot be adjusted: see below
+            others = set(c.columns) - {c.target}
+            # derived columns that follow from the target come after it; the rule then needs their other inputs
+            after = {col for col in others & derived if c.target in base_columns([col], rules)}
+            deps.setdefault(c.target, set()).update((others - after) | (base_columns(after, rules) - {c.target}))
     for d in rules.derivations:
         deps.setdefault(d.column, set()).update(d.columns)
     return deps
@@ -73,8 +98,12 @@ def _describe_cycle(remaining: list[str], deps: dict[str, set[str]]) -> str:
     return "; ".join(f"{c!r} needs {d}" for c, d in blocked.items())
 
 
-def enforcement_column(constraint: Constraint, order: Sequence[str]) -> str:
+def enforcement_column(constraint: Constraint, order: Sequence[str], rules: RuleSet | None = None) -> str:
     """The column at which ``constraint`` is enforced, given a synthesis order.
+
+    With ``rules``, a derived column is never the enforcement column: its value is computed, so the
+    rule is enforced at the last of the columns it is computed from (and of the rule's other columns).
+    A ``target`` that names a derived column is ignored for the same reason.
 
     :raises OrderingError: if the constraint has a ``target`` that is not the
         last of its columns in ``order``.
@@ -83,8 +112,12 @@ def enforcement_column(constraint: Constraint, order: Sequence[str]) -> str:
     missing = [c for c in constraint.columns if c not in position]
     if missing:
         raise OrderingError(f"constraint {constraint.id}: columns {missing} are not synthesised")
-    last = max(constraint.columns, key=position.__getitem__)
-    if constraint.target is not None and constraint.target != last:
+    derived = {d.column for d in rules.derivations} if rules is not None else set()
+    columns = base_columns(constraint.columns, rules) if derived else set(constraint.columns)
+    if not columns:
+        raise OrderingError(f"constraint {constraint.id} only involves columns that are computed from constants")
+    last = max(columns, key=position.__getitem__)
+    if constraint.target is not None and constraint.target not in derived and constraint.target != last:
         raise OrderingError(
             f"constraint {constraint.id} targets {constraint.target!r}, but {last!r} is synthesised after it. "
             "Use plan_column_order() or put the target after the rule's other columns."
@@ -96,5 +129,5 @@ def assign_constraints(rules: RuleSet, order: Sequence[str]) -> dict[str, list[C
     """``{column: constraints enforced when that column is synthesised}``."""
     out: dict[str, list[Constraint]] = {}
     for c in rules.constraints:
-        out.setdefault(enforcement_column(c, order), []).append(c)
+        out.setdefault(enforcement_column(c, order, rules), []).append(c)
     return out

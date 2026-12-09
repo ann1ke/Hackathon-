@@ -29,10 +29,13 @@ A web interface that connects everything: pick data, write rules (by hand or wit
 them, generate synthetic data and download the results.
 
 ```bash
-# Python 3.11+, with synthpop-py installed (e.g. pip install -e ../synthpop-py)
-pip install -e ".[app]"
+# Python 3.11+. The DUO example in the app reads DUO's dataset from the challenge repository:
+git clone https://github.com/govtechnl/onegov3-synthpop-py ../onegov3-synthpop-py   # or set ONEGOV3_REPO to a checkout
+pip install -e ".[app]"              # installs synthpop-py 1.0.0 and Streamlit (tested from 1.63 to 1.68)
 streamlit run app.py                 # opens http://localhost:8501 (served on this machine only)
 ```
+
+Without that checkout the app still works with your own CSV and with the artificial students example.
 
 The app greets you by your first name (kept only in the browser session: never saved, logged, exported or sent
 to the AI; approvals are recorded as "data owner") and then guides you through five steps, shown at the top:
@@ -81,7 +84,86 @@ report["rows_with_violation"], report["quality"]["mean"]       # violations and 
 an invalid rule, an unknown mode) raises `SynthesisInputError` with a message for people. New modes are added with
 `register_mode(name, run, label=..., description=...)`; the app lists them without changes.
 
+<!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
 ## Result at the official settings (50,000 rows, seed 2834727)
+
+One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
+input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
+`scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
+`python -m rulecheck <file> --strict` exits with 0 for every mode.
+
+| Rule (DUO's rulecheck) | baseline (synthpop-py defaults) | `fast` | `balanced` | `high_fidelity` | `max_fidelity` |
+|---|---:|---:|---:|---:|---:|
+| 1 Birth city lies in birth country | 297 | 0 | 0 | 0 | 0 |
+| 2 Age difference matches both ages | 35,499 | 0 | 0 | 0 | 0 |
+| 3.1 Previous crime not after current crime | 302 | 0 | 0 | 0 | 0 |
+| 3.2 Release not before current crime | 348 | 0 | 0 | 0 | 0 |
+| 4 Max 10 years; empty if unsolved | 0 | 0 | 0 | 0 | 0 |
+| 5 Minors max 5 years, with exception | 124 | 0 | 0 | 0 | 0 |
+| 6.1 No evidence if unsolved | 0 | 0 | 0 | 0 | 0 |
+| 6.2 Bullets/ballistics only with firearm | 0 | 0 | 0 | 0 | 0 |
+| 6.3 No confession if mentally disturbed | 15 | 0 | 0 | 0 | 0 |
+| 6.4 Confession only if record complete | 210 | 0 | 0 | 0 | 0 |
+| **Rows with at least 1 violation** | **35,862** | **0** | **0** | **0** | **0** |
+| S_pMSE mean (lower is better) | 21.92 | 24.30 | 16.80 | 15.79 | 12.37 |
+
+| Provenance | |
+|---|---|
+| Code | commit `267080b0fc` of this repository; challenge repository at `574fea69ba` |
+| Input | `data/Synthetic_Homicide.csv`, SHA-256 `92263a43500fbddedeb5683fc2ced40f9728e11728b0ba36cba5bab36723f19b` |
+| Environment | Python 3.14.6; synthpop-py 1.0.0, pandas 3.1.2, scikit-learn 1.9.1, numpy 2.5.5, scipy 1.18.1 |
+| Platform | macOS-26.6.2-arm64-arm-64bit-Mach-O |
+| Command | `python benchmarks/benchmark_modes.py --challenge <onegov3-synthpop-py> --workers 6` |
+
+**About the baseline.** DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
+reports 35,935 violating rows and S_pMSE 22.41 for the same seed. On our machine DUO's unmodified
+`scripts/baseline.py`, in a fresh environment with synthpop-py 1.0.0 from PyPI, gives the baseline shown above. We
+have not established which difference in platform or packages causes this; DUO's docs say to expect small
+differences between environments. Compare each mode with the baseline of the same run, as this table does, and not
+with a baseline from another machine.
+
+## Modes: quality against cost
+
+`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns
+`(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered
+there with `register_mode`, so the app lists them. **No mode returns an exact copy of a real record**: such rows are
+replaced by newly generated ones. Near-copies (one column differs from a real record) are replaced too when they are
+rare, as on DUO's data. The report and the app show the privacy results (copies removed, near-copies, distance to
+the closest real record).
+
+`fast` is the engine described below. The other modes let it generate a larger pool of rule-valid rows and keep the
+rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a guard that
+keeps the distance to real records where the engine has it. `max_fidelity` builds half of its pool with smoother
+trees, which makes it both more accurate and further from the real records.
+
+| 50,000 rows, 5 seeds | S_pMSE mean | violating rows | exact copies | near-copies per 50,000 | closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| baseline (synthpop-py defaults) | 22.08 | 36,092 | 0.6 | 4.5 | 0.1177 | 187.7 | 4.0 |
+| `fast` | 24.22 | **0** | **0** | 0.0 | 0.1181 | 200.4 | 5.4 |
+| `balanced` | 16.69 | **0** | **0** | 0.0 | 0.1181 | 189.3 | 14.0 |
+| `high_fidelity` | 15.77 | **0** | **0** | 0.0 | 0.1176 | 185.1 | 30.6 |
+| `max_fidelity` | **12.57** | **0** | **0** | 0.0 | 0.1273 | 177.3 | 71.7 |
+
+Read this table with three things in mind:
+
+- **The selection step uses the one- and two-way tables of the original data,** the same kind of table S_pMSE
+  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
+- **Near-copies** are removed only where copies and near-copies are rare (at most 1% of the rows); on data with few
+  or coarse columns they are counted and reported instead.
+- **These are signals, not a privacy guarantee.**
+
+A configuration with a lower official score (8.30) exists and stays **rejected**: it makes
+55.6 exact copies per 50,000 rows and is 56% worse than `fast` on unseen data. What each
+mode does, the evidence, what worked and what did not, and the limitations are in [docs/modes.md](docs/modes.md);
+all runs are in [results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
+
+<!-- modes:end -->
+
+## Earlier run of the first engine (historical)
+
+This is the first engine (now the `fast` mode) as measured on 8 December, before exact copies were removed and
+before the other modes existed. It is kept because it also shows the 'discard violating rows' alternative. For
+current numbers use the table above.
 
 Measured with DUO's `scripts/evaluate.py` (rulecheck + pairwise S_pMSE). The full table is in
 [results/official_comparison.md](results/official_comparison.md).
@@ -110,44 +192,6 @@ The baseline numbers differ slightly from DUO's [docs/baseline.md](https://githu
 
 A visual comparison is in [results/chart.html](results/chart.html).
 
-<!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
-## Modes: quality against cost
-
-`synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns
-`(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered
-there with `register_mode`, so the app lists them. **No mode returns an exact copy of a real record**: such rows are
-replaced by newly generated ones. Near-copies (one column differs from a real record) are replaced too when they are
-rare, as on DUO's data. The report and the app show the privacy results (copies removed, near-copies, distance to
-the closest real record).
-
-`fast` is the engine described below. The other modes let it generate a larger pool of rule-valid rows and keep the
-rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a guard that
-keeps the distance to real records where the engine has it. `max_fidelity` builds half of its pool with smoother
-trees, which makes it both more accurate and further from the real records.
-
-| 50,000 rows, 5 seeds | S_pMSE mean | violating rows | exact copies | near-copies per 50,000 | closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | seconds |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| baseline (synthpop-py defaults) | 22.08 | 36,092 | 0.6 | 4.5 | 0.1177 | 187.7 | 3.6 |
-| `fast` | 24.22 | **0** | **0** | 0.0 | 0.1181 | 200.4 | 5.0 |
-| `balanced` | 16.69 | **0** | **0** | 0.0 | 0.1181 | 189.3 | 13.2 |
-| `high_fidelity` | 15.77 | **0** | **0** | 0.0 | 0.1176 | 185.1 | 27.8 |
-| `max_fidelity` | **12.57** | **0** | **0** | 0.0 | 0.1273 | 177.3 | 67.0 |
-
-Read this table with three things in mind:
-
-- **The selection step uses the one- and two-way tables of the original data,** the same kind of table S_pMSE
-  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
-- **Near-copies** are removed only where copies and near-copies are rare (at most 1% of the rows); on data with few
-  or coarse columns they are counted and reported instead.
-- **These are signals, not a privacy guarantee.**
-
-A configuration with a lower official score (8.30) exists and stays **rejected**: it makes
-55.6 exact copies per 50,000 rows and is 56% worse than `fast` on unseen data. What each
-mode does, the evidence, what worked and what did not, and the limitations are in [docs/modes.md](docs/modes.md);
-all runs are in [results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
-
-<!-- modes:end -->
-
 ## How it works
 
 ```
@@ -173,7 +217,13 @@ rules.toml ──► RuleSet ──► plan_column_order ──► Synthesiser(c
    3. if that fails, a **fallback** picks a valid value among the column's observed values, weighted by
       frequency. It keeps the base method's decision on missing versus present where possible;
    4. if no observed value is valid, the row is **infeasible**. It is reported, never hidden: the method warns
-      (default) or raises (`on_infeasible="raise"`).
+      (default) or raises (`on_infeasible="raise"`). `synthesise()` raises in every mode, `fast` included: it
+      returns no data rather than rows that break a rule.
+
+   A **derived column is never adjusted**: its value is computed. A rule that mentions a derived column (say
+   `margin >= 0` with `margin = x - y`) is enforced on the last of the columns it is computed from, with the
+   derived value computed there to judge the rule. The final check in `synthesise()` also verifies every derived
+   column against its formula (`report["derivations"]`); a wrong derived value counts as a row with a violation.
 
    Every step is counted in `enforcement_report(synth)`. In the official run, 945 rows broke a rule at the
    first draw: 853 were fixed by redrawing, 92 sentences (0.18% of rows) by the fallback; 0 rows were infeasible.
@@ -430,7 +480,8 @@ python -m synthpop_constraints.agent.api --dataset homicide=../onegov3-synthpop-
 - **A rule acts at one column**, its `target`, once its other columns are known. Rules that span columns before
   and after their target need a different order (what we do for 6.4) or a split into parts; both are supported
   and measured above. The engine does not look ahead: an earlier choice can leave no valid value later. Such
-  rows are counted as *infeasible* and reported (0 for DUO's rules), never silently kept or dropped.
+  rows are counted as *infeasible* and reported (0 for DUO's rules), never silently kept or dropped; `synthesise()`
+  then stops with an error instead of returning data.
 - **The fallback** draws from observed values of the column, not from new ones. With DUO's rules it is
   used for 92 of 50,000 sentence values (minors in CART leaves that only hold adult sentences). This loses some
   of the conditional structure for those rows; the count is always in the report.
@@ -470,7 +521,7 @@ results/           outputs of the scripts above; results/agent/cassettes: record
 ```bash
 # next to a checkout of onegov3-synthpop-py, with its environment (pip install -e ".[dev]")
 pip install -e ".[dev]"
-pytest                                               # 129 tests, incl. row-by-row parity with rulecheck; offline
+pytest                                               # all tests, incl. row-by-row parity with rulecheck; offline
 python examples/homicide/run_experiments.py          # all approaches, 50,000 rows, seed 2834727
 python examples/homicide/benchmark_seeds.py --seeds 5
 python examples/homicide/suggest_rules.py
