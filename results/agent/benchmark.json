@@ -1,0 +1,1095 @@
+[
+ {
+  "model": "glm-5.3",
+  "repeat": 1,
+  "condition": "one_shot",
+  "info": {
+   "llm_calls": 1,
+   "seconds": 0.0,
+   "prompt_tokens": 2868,
+   "completion_tokens": 3786
+  },
+  "scores": [
+   {
+    "requirement": "1",
+    "status": "wrong",
+    "mismatch_rows": 2043,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 2043
+   },
+   {
+    "requirement": "2",
+    "status": "wrong",
+    "mismatch_rows": 5294,
+    "diff_original": 576,
+    "diff_baseline": 3271,
+    "diff_heldout": 1447
+   },
+   {
+    "requirement": "3.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.2",
+    "status": "wrong",
+    "mismatch_rows": 89,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 89
+   },
+   {
+    "requirement": "6.3",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.4",
+    "status": "wrong",
+    "mismatch_rows": 11,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 11
+   },
+   {
+    "requirement": "6.5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   }
+  ]
+ },
+ {
+  "model": "glm-5.3",
+  "repeat": 1,
+  "condition": "one_shot+docs",
+  "info": {
+   "llm_calls": 1,
+   "seconds": 0.0,
+   "prompt_tokens": 3302,
+   "completion_tokens": 3646
+  },
+  "scores": [
+   {
+    "requirement": "1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.3",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   }
+  ]
+ },
+ {
+  "model": "glm-5.3",
+  "repeat": 1,
+  "condition": "agent",
+  "info": {
+   "llm_calls": 7,
+   "tool_calls": 20,
+   "accepted": true,
+   "rejected_submissions": 1,
+   "seconds": 0.9,
+   "prompt_tokens": 63452,
+   "completion_tokens": 13799,
+   "questions": [
+    [
+     "4",
+     "For a solved case, must the prison sentence be filled in, or may it be empty as long as it is not more than 10 years?"
+    ],
+    [
+     "6.4",
+     "Which columns count as 'all other columns' that must be filled in for a confession?"
+    ],
+    [
+     "5",
+     "When the victim-perpetrator relationship is empty, does the family-relationship exception in the under-18 rule apply or not?"
+    ]
+   ],
+   "not_enforceable": [
+    "6.5"
+   ]
+  },
+  "scores": [
+   {
+    "requirement": "1",
+    "status": "wrong",
+    "mismatch_rows": 2043,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 2043
+   },
+   {
+    "requirement": "2",
+    "status": "wrong",
+    "mismatch_rows": 1370,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 1370
+   },
+   {
+    "requirement": "3.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.2",
+    "status": "wrong",
+    "mismatch_rows": 89,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 89
+   },
+   {
+    "requirement": "6.3",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.4",
+    "status": "wrong",
+    "mismatch_rows": 11,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 11
+   },
+   {
+    "requirement": "6.5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   }
+  ],
+  "rules": {
+   "1": [
+    {
+     "id": "1",
+     "requirement": "1",
+     "when": "notna(`Birthcity of main perpetrator`) and notna(`Birthcountry of main perpetrator`)",
+     "then": "`Birthcity of main perpetrator` in cities_in_country[`Birthcountry of main perpetrator`]",
+     "target": "Birthcity of main perpetrator"
+    }
+   ],
+   "2": [
+    {
+     "id": "2",
+     "requirement": "2",
+     "when": "all_notna(`Age difference`, `Age of victim`, `Age of main perpetrator`)",
+     "then": "`Age difference` == abs(`Age of main perpetrator` - `Age of victim`)",
+     "target": "Age difference"
+    }
+   ],
+   "3.1": [
+    {
+     "id": "3.1",
+     "requirement": "3.1",
+     "when": "notna(`Date of previous crime main perpetrator`)",
+     "then": "`Date of previous crime main perpetrator` <= `Date of current crime`",
+     "target": "Date of previous crime main perpetrator"
+    }
+   ],
+   "3.2": [
+    {
+     "id": "3.2",
+     "requirement": "3.2",
+     "when": "notna(`Date of release from current crime main perpetrator`)",
+     "then": "`Date of release from current crime main perpetrator` >= `Date of current crime`",
+     "target": "Date of release from current crime main perpetrator"
+    }
+   ],
+   "4": [
+    {
+     "id": "4a",
+     "requirement": "4",
+     "when": "`Solved vs unsolved homicide` == 'Solved' and notna(`Years prison sentence main perpetrator`)",
+     "then": "`Years prison sentence main perpetrator` <= 10",
+     "target": "Years prison sentence main perpetrator"
+    },
+    {
+     "id": "4b",
+     "requirement": "4",
+     "when": "`Solved vs unsolved homicide` == 'Unsolved'",
+     "then": "isna(`Years prison sentence main perpetrator`)",
+     "target": "Years prison sentence main perpetrator"
+    }
+   ],
+   "5": [
+    {
+     "id": "5",
+     "requirement": "5",
+     "when": "notna(`Age of main perpetrator`) and `Age of main perpetrator` < 18 and not (`Age of main perpetrator` > 12 and `Victim-perpetrator relationship` in ['(Step)Parent', 'Other relative']) and notna(`Years prison sentence main perpetrator`)",
+     "then": "`Years prison sentence main perpetrator` <= 5",
+     "target": "Years prison sentence main perpetrator"
+    }
+   ],
+   "6.1": [
+    {
+     "id": "6.1",
+     "requirement": "6.1",
+     "when": "`Solved vs unsolved homicide` == 'Unsolved'",
+     "then": "isna(`Main evidence type`)",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.2": [
+    {
+     "id": "6.2",
+     "requirement": "6.2",
+     "when": "`Main evidence type` in ['bullets', 'ballistics']",
+     "then": "`Type of weapon used` == 'Firearm'",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.3": [
+    {
+     "id": "6.3",
+     "requirement": "6.3",
+     "when": "`Context of homicide` == 'Killing by mentally disturbed person (non-family)'",
+     "then": "`Main evidence type` != 'confession'",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.4": [
+    {
+     "id": "6.4",
+     "requirement": "6.4",
+     "when": "`Main evidence type` == 'confession'",
+     "then": "all_notna(`Urban vs rural`, `Time of day`, `Single vs multiple homicide victims`, `Single vs multiple homicide perpetrators`, `Type of crimescene`, `Type of weapon used`, `Context of homicide`, `Victim-perpetrator relationship`, `Solved vs unsolved homicide`, `Gender of victim`, `Gender of main perpetrator`, `Age of victim`, `Age of main perpetrator`, `Age difference`, `Birthcountry of victim`, `Birthcity of main perpetrator`, `Birthcountry of main perpetrator`, `Date of current crime`)",
+     "target": "Main evidence type"
+    }
+   ]
+  }
+ },
+ {
+  "model": "glm-5.3",
+  "repeat": 1,
+  "condition": "agent+owner",
+  "info": {
+   "asked_about": [
+    "4",
+    "5",
+    "6.4"
+   ],
+   "llm_calls": 3,
+   "tool_calls": 5,
+   "accepted": true,
+   "seconds": 0.2,
+   "prompt_tokens": 55643,
+   "completion_tokens": 3984,
+   "follow_up_questions": []
+  },
+  "scores": [
+   {
+    "requirement": "1",
+    "status": "wrong",
+    "mismatch_rows": 2043,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 2043
+   },
+   {
+    "requirement": "2",
+    "status": "wrong",
+    "mismatch_rows": 1370,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 1370
+   },
+   {
+    "requirement": "3.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.2",
+    "status": "wrong",
+    "mismatch_rows": 89,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 89
+   },
+   {
+    "requirement": "6.3",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   }
+  ],
+  "rules": {
+   "1": [
+    {
+     "id": "1",
+     "requirement": "1",
+     "when": "notna(`Birthcity of main perpetrator`) and notna(`Birthcountry of main perpetrator`)",
+     "then": "`Birthcity of main perpetrator` in cities_in_country[`Birthcountry of main perpetrator`]",
+     "target": "Birthcity of main perpetrator"
+    }
+   ],
+   "2": [
+    {
+     "id": "2",
+     "requirement": "2",
+     "when": "all_notna(`Age difference`, `Age of victim`, `Age of main perpetrator`)",
+     "then": "`Age difference` == abs(`Age of main perpetrator` - `Age of victim`)",
+     "target": "Age difference"
+    }
+   ],
+   "3.1": [
+    {
+     "id": "3.1",
+     "requirement": "3.1",
+     "when": "notna(`Date of previous crime main perpetrator`)",
+     "then": "`Date of previous crime main perpetrator` <= `Date of current crime`",
+     "target": "Date of previous crime main perpetrator"
+    }
+   ],
+   "3.2": [
+    {
+     "id": "3.2",
+     "requirement": "3.2",
+     "when": "notna(`Date of release from current crime main perpetrator`)",
+     "then": "`Date of release from current crime main perpetrator` >= `Date of current crime`",
+     "target": "Date of release from current crime main perpetrator"
+    }
+   ],
+   "4": [
+    {
+     "id": "4a",
+     "requirement": "4",
+     "when": "`Solved vs unsolved homicide` == 'Solved' and notna(`Years prison sentence main perpetrator`)",
+     "then": "`Years prison sentence main perpetrator` <= 10",
+     "target": "Years prison sentence main perpetrator"
+    },
+    {
+     "id": "4b",
+     "requirement": "4",
+     "when": "`Solved vs unsolved homicide` == 'Unsolved'",
+     "then": "isna(`Years prison sentence main perpetrator`)",
+     "target": "Years prison sentence main perpetrator"
+    }
+   ],
+   "5": [
+    {
+     "id": "5",
+     "requirement": "5",
+     "when": "notna(`Age of main perpetrator`) and `Age of main perpetrator` < 18 and not (`Age of main perpetrator` > 12 and `Victim-perpetrator relationship` in ['(Step)Parent', 'Other relative']) and notna(`Years prison sentence main perpetrator`)",
+     "then": "`Years prison sentence main perpetrator` <= 5",
+     "target": "Years prison sentence main perpetrator"
+    }
+   ],
+   "6.1": [
+    {
+     "id": "6.1",
+     "requirement": "6.1",
+     "when": "`Solved vs unsolved homicide` == 'Unsolved'",
+     "then": "isna(`Main evidence type`)",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.2": [
+    {
+     "id": "6.2",
+     "requirement": "6.2",
+     "when": "`Main evidence type` in ['bullets', 'ballistics']",
+     "then": "`Type of weapon used` == 'Firearm'",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.3": [
+    {
+     "id": "6.3",
+     "requirement": "6.3",
+     "when": "`Context of homicide` == 'Killing by mentally disturbed person (non-family)'",
+     "then": "`Main evidence type` != 'confession'",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.4": [
+    {
+     "id": "6.4",
+     "requirement": "6.4",
+     "when": "`Solved vs unsolved homicide` == 'Solved' and `Main evidence type` == 'confession'",
+     "then": "all_notna(`Urban vs rural`, `Time of day`, `Single vs multiple homicide victims`, `Single vs multiple homicide perpetrators`, `Type of crimescene`, `Type of weapon used`, `Context of homicide`, `Victim-perpetrator relationship`, `Solved vs unsolved homicide`, `Gender of victim`, `Gender of main perpetrator`, `Age of victim`, `Age of main perpetrator`, `Age difference`, `Birthcountry of victim`, `Birthcity of main perpetrator`, `Birthcountry of main perpetrator`, `Date of current crime`)",
+     "target": "Main evidence type"
+    }
+   ]
+  }
+ },
+ {
+  "model": "glm-5.3",
+  "repeat": 1,
+  "condition": "agent+owner+review",
+  "info": {
+   "rejected": [
+    "1",
+    "2",
+    "6.2"
+   ],
+   "llm_calls": 2,
+   "tool_calls": 4,
+   "seconds": 0.2,
+   "prompt_tokens": 42378,
+   "completion_tokens": 1511
+  },
+  "scores": [
+   {
+    "requirement": "1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.3",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   }
+  ],
+  "rules": {
+   "1": [
+    {
+     "id": "1",
+     "requirement": "1",
+     "when": "notna(`Birthcity of main perpetrator`)",
+     "then": "notna(`Birthcountry of main perpetrator`) and `Birthcity of main perpetrator` in cities_in_country[`Birthcountry of main perpetrator`]",
+     "target": "Birthcity of main perpetrator"
+    }
+   ],
+   "2": [
+    {
+     "id": "2",
+     "requirement": "2",
+     "when": "notna(`Age difference`)",
+     "then": "all_notna(`Age of victim`, `Age of main perpetrator`) and `Age difference` == abs(`Age of main perpetrator` - `Age of victim`)",
+     "target": "Age difference"
+    }
+   ],
+   "3.1": [
+    {
+     "id": "3.1",
+     "requirement": "3.1",
+     "when": "notna(`Date of previous crime main perpetrator`)",
+     "then": "`Date of previous crime main perpetrator` <= `Date of current crime`",
+     "target": "Date of previous crime main perpetrator"
+    }
+   ],
+   "3.2": [
+    {
+     "id": "3.2",
+     "requirement": "3.2",
+     "when": "notna(`Date of release from current crime main perpetrator`)",
+     "then": "`Date of release from current crime main perpetrator` >= `Date of current crime`",
+     "target": "Date of release from current crime main perpetrator"
+    }
+   ],
+   "4": [
+    {
+     "id": "4a",
+     "requirement": "4",
+     "when": "`Solved vs unsolved homicide` == 'Solved' and notna(`Years prison sentence main perpetrator`)",
+     "then": "`Years prison sentence main perpetrator` <= 10",
+     "target": "Years prison sentence main perpetrator"
+    },
+    {
+     "id": "4b",
+     "requirement": "4",
+     "when": "`Solved vs unsolved homicide` == 'Unsolved'",
+     "then": "isna(`Years prison sentence main perpetrator`)",
+     "target": "Years prison sentence main perpetrator"
+    }
+   ],
+   "5": [
+    {
+     "id": "5",
+     "requirement": "5",
+     "when": "notna(`Age of main perpetrator`) and `Age of main perpetrator` < 18 and not (`Age of main perpetrator` > 12 and `Victim-perpetrator relationship` in ['(Step)Parent', 'Other relative']) and notna(`Years prison sentence main perpetrator`)",
+     "then": "`Years prison sentence main perpetrator` <= 5",
+     "target": "Years prison sentence main perpetrator"
+    }
+   ],
+   "6.1": [
+    {
+     "id": "6.1",
+     "requirement": "6.1",
+     "when": "`Solved vs unsolved homicide` == 'Unsolved'",
+     "then": "isna(`Main evidence type`)",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.2": [
+    {
+     "id": "6.2",
+     "requirement": "6.2",
+     "when": "`Solved vs unsolved homicide` == 'Solved' and `Main evidence type` in ['bullets', 'ballistics']",
+     "then": "`Type of weapon used` == 'Firearm'",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.3": [
+    {
+     "id": "6.3",
+     "requirement": "6.3",
+     "when": "`Context of homicide` == 'Killing by mentally disturbed person (non-family)'",
+     "then": "`Main evidence type` != 'confession'",
+     "target": "Main evidence type"
+    }
+   ],
+   "6.4": [
+    {
+     "id": "6.4",
+     "requirement": "6.4",
+     "when": "`Solved vs unsolved homicide` == 'Solved' and `Main evidence type` == 'confession'",
+     "then": "all_notna(`Urban vs rural`, `Time of day`, `Single vs multiple homicide victims`, `Single vs multiple homicide perpetrators`, `Type of crimescene`, `Type of weapon used`, `Context of homicide`, `Victim-perpetrator relationship`, `Solved vs unsolved homicide`, `Gender of victim`, `Gender of main perpetrator`, `Age of victim`, `Age of main perpetrator`, `Age difference`, `Birthcountry of victim`, `Birthcity of main perpetrator`, `Birthcountry of main perpetrator`, `Date of current crime`)",
+     "target": "Main evidence type"
+    }
+   ]
+  },
+  "synthesis": {
+   "seconds": 4.5,
+   "violating_rows": 0,
+   "violations": {
+    "1": 0,
+    "2": 0,
+    "3.1": 0,
+    "3.2": 0,
+    "4": 0,
+    "5": 0,
+    "6.1": 0,
+    "6.2": 0,
+    "6.3": 0,
+    "6.4": 0
+   },
+   "spmse": {
+    "pairs": 253,
+    "mean": 24.32,
+    "median": 26.75,
+    "p90": 39.831,
+    "max": 58.426
+   },
+   "derived": [
+    "Age difference"
+   ],
+   "n_rules": 11
+  }
+ },
+ {
+  "model": "glm-5.3",
+  "repeat": 1,
+  "condition": "agent (no review)",
+  "info": {
+   "llm_calls": 6,
+   "tool_calls": 22,
+   "accepted": true,
+   "rejected_submissions": 0,
+   "seconds": 0.4,
+   "prompt_tokens": 46774,
+   "completion_tokens": 8854,
+   "questions": [
+    [
+     "4",
+     "Must a solved case always have a (non-empty) prison sentence, or may the sentence be empty for a solved case?"
+    ],
+    [
+     "5",
+     "For a perpetrator aged 13-17 with a missing victim-perpetrator relationship, does the exception (no 5-year limit) apply?"
+    ],
+    [
+     "1",
+     "If the birth city is filled but the birth country is empty, should that row be flagged?"
+    ]
+   ],
+   "not_enforceable": [
+    "6.5"
+   ]
+  },
+  "scores": [
+   {
+    "requirement": "1",
+    "status": "wrong",
+    "mismatch_rows": 2043,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 2043
+   },
+   {
+    "requirement": "2",
+    "status": "wrong",
+    "mismatch_rows": 1370,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 1370
+   },
+   {
+    "requirement": "3.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "4",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.2",
+    "status": "wrong",
+    "mismatch_rows": 89,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 89
+   },
+   {
+    "requirement": "6.3",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.4",
+    "status": "wrong",
+    "mismatch_rows": 11,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 11
+   },
+   {
+    "requirement": "6.5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   }
+  ]
+ },
+ {
+  "model": "glm-5.3",
+  "repeat": 1,
+  "condition": "agent+owner (no review)",
+  "info": {
+   "asked_about": [
+    "1",
+    "4",
+    "5"
+   ],
+   "llm_calls": 4,
+   "tool_calls": 4,
+   "accepted": true,
+   "seconds": 0.3,
+   "prompt_tokens": 50329,
+   "completion_tokens": 2825,
+   "follow_up_questions": []
+  },
+  "scores": [
+   {
+    "requirement": "1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "2",
+    "status": "wrong",
+    "mismatch_rows": 1370,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 1370
+   },
+   {
+    "requirement": "3.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "3.2",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "4",
+    "status": "wrong",
+    "mismatch_rows": 959,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 959
+   },
+   {
+    "requirement": "5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.1",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.2",
+    "status": "wrong",
+    "mismatch_rows": 89,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 89
+   },
+   {
+    "requirement": "6.3",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   },
+   {
+    "requirement": "6.4",
+    "status": "wrong",
+    "mismatch_rows": 11,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 11
+   },
+   {
+    "requirement": "6.5",
+    "status": "correct",
+    "mismatch_rows": 0,
+    "diff_original": 0,
+    "diff_baseline": 0,
+    "diff_heldout": 0
+   }
+  ]
+ }
+]
