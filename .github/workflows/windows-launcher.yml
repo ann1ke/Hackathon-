@@ -1,0 +1,42 @@
+name: Windows launcher
+on:
+  pull_request:
+    paths:
+      - run.bat
+      - launch_app.py
+      - pyproject.toml
+      - .github/workflows/windows-launcher.yml
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install through the launcher and check the app
+        shell: pwsh
+        run: |
+          .\run.bat --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -c "from streamlit.testing.v1 import AppTest; app = AppTest.from_file('app.py').run(timeout=60); assert not app.exception, app.exception"
+      - name: Start the server using the installed environment
+        shell: pwsh
+        run: |
+          $stamp = (Get-Item .venv/.app-install).LastWriteTimeUtc
+          $server = Start-Process cmd.exe -ArgumentList '/c run.bat --server.headless=true --server.port=8509' -PassThru
+          try {
+            for ($i = 0; $i -lt 60; $i++) {
+              if ($server.HasExited) { throw "Launcher exited before startup" }
+              try { $health = Invoke-RestMethod http://localhost:8509/_stcore/health -TimeoutSec 2 } catch { $health = $null }
+              if ($health -eq 'ok') { break }
+              Start-Sleep 1
+            }
+            if ($health -ne 'ok') { throw "Streamlit did not become healthy" }
+            if ((Get-Item .venv/.app-install).LastWriteTimeUtc -ne $stamp) { throw "Second launch reinstalled the app" }
+          } finally {
+            if (!$server.HasExited) { taskkill /PID $server.Id /T /F }
+          }
