@@ -536,6 +536,9 @@ The benchmark uses DUO's evaluation tooling and records the environment, input d
 ### Additional experiments
 
 ```bash
+# Sweep the number of redraw rounds (trade-off)
+python benchmarks/rounds_sweep.py --challenge ../onegov3-synthpop-py
+
 # Compare synthesis approaches
 python examples/homicide/run_experiments.py
 

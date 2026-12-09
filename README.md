@@ -136,6 +136,27 @@ Constraints are applied during sequential synthesis using `column_order`, `speci
 
 The optional [AI rule assistant](docs/agent.md) uses GreenPT or an OpenAI-compatible provider to draft and clarify rules. Human approval and deterministic validation are required. Dataset rows are not sent to the model; avoid entering sensitive text in requirements. The [recorded agent benchmark](results/agent/benchmark.md) improved from 7/11 correct one-shot interpretations to 11/11 after simulated owner clarification; one-shot with all clarifications also achieved 11/11 (one model, one recorded repeat).
 
+## Trade-offs, measured
+
+### How many redraw rounds?
+
+A value that breaks a rule is redrawn from the same CART leaf, at most `max_attempts` times (default 100). What is still invalid then gets the **fallback**: an observed value of the column that is valid for that row, drawn with its original frequency. Redraws keep the model's conditional distribution; the fallback ignores the other columns. Sweep on DUO's data (`fast` engine, 50,000 rows, seed `2834727`, DUO's rulecheck and S_pMSE):
+
+| Max redraw rounds | Fixed by redraws | Fixed by fallback | Infeasible | Violating rows | S_pMSE mean | Seconds |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 991 | 0 | 0 | 24.22 | 8.4 |
+| 1 | 720 | 260 | 0 | 0 | 24.35 | 8.0 |
+| 10 | 858 | 92 | 0 | 0 | 24.35 | 8.2 |
+| 50 | 863 | 87 | 0 | 0 | 24.35 | 8.3 |
+| **100 (default)** | 863 | 87 | 0 | 0 | 24.35 | 9.3 |
+| 500 | 863 | 87 | 0 | 0 | 24.36 | 13.1 |
+
+- **Every setting reaches 0 violations and 0 infeasible rows;** the rounds decide *how* a value is fixed, not *whether*.
+- **10 rounds fix 90% of the invalid values with the model;** after 50 nothing changes. 87 values never get a valid draw from their leaf, so they always need the fallback, and the report counts them.
+- **Pairwise S_pMSE hardly reacts** (24.22 to 24.36): only about 2% of the rows are touched and the fallback keeps one-way shares. S_pMSE scores pairs of columns, so it cannot see whether a fallback value fits the rest of the row. We keep the default at 100: values stay as close to the model as possible, for about one second extra. The cost of the rules on S_pMSE (22.41 to 24.34 in `fast`) therefore does not come from the fallback; the calibrated modes recover it and more (12.35).
+
+[Full sweep](results/rounds/sweep.md) · `python benchmarks/rounds_sweep.py --challenge ../onegov3-synthpop-py`
+
 ## Jury evidence
 
 [Official judging criteria](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/judging-criteria.md). The following links map our implementation to the requirements, not an official jury assessment.
@@ -146,7 +167,7 @@ The optional [AI rule assistant](docs/agent.md) uses GreenPT or an OpenAI-compat
 | M2 — per-rule before/after counts | [Per-rule table](#result-at-the-official-settings-50000-rows-seed-2834727), [official evaluation](results/modes/official_evaluate.md), [parity tests](tests/test_homicide.py) |
 | M3 — measured statistical utility | [Benchmark](results/modes/benchmark.md), [quality diagnostics](results/quality/) |
 | M4 — open source and rule authoring | [Licence](LICENSE), [how to add a rule](#add-a-business-rule) |
-| S1–S4 — reuse, quality, integration, trade-offs | [Students](examples/students/), [mode analysis](docs/modes.md), [integration](src/synthpop_constraints/synthesis.py) |
+| S1–S4 — reuse, quality, integration, trade-offs | [Students](examples/students/), [mode analysis](docs/modes.md), [redraw-rounds sweep](#how-many-redraw-rounds), [integration](src/synthpop_constraints/synthesis.py) |
 | C1–C4 — comparisons, visualization, rule discovery, tests/docs | [Experiments](results/modes/experiments.md), [dashboard](results/quality/dashboard.html), [suggestions](results/candidate_rules.md), [tests](tests/) |
 
 ## Reproduce and test
