@@ -1,0 +1,2 @@
+# For hosts that install from requirements.txt (Streamlit Community Cloud): this package plus the app's extras.
+.[app]
