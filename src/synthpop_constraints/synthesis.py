@@ -123,6 +123,23 @@ def constrained_synthesiser(
                        default_syn_method=default_syn_method, special_syn_method=methods)
 
 
+def merge_enforcement(reports: Sequence[Sequence[Mapping[str, Any]]]) -> list[dict[str, Any]]:
+    """Add up enforcement reports (records of :func:`enforcement_report`) of several engines or batches.
+
+    Counts are summed per column; ``redraw_rounds`` is the largest number of rounds any of them used.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    for report in reports:
+        for row in report:
+            total = out.setdefault(row["column"], {**row, **{k: 0 for k in row if k not in ("column", "rules")}})
+            for key, value in row.items():
+                if key == "redraw_rounds":
+                    total[key] = max(total[key], value)
+                elif key not in ("column", "rules"):
+                    total[key] += value
+    return list(out.values())
+
+
 def enforcement_report(synthesiser: Synthesiser) -> pd.DataFrame:
     """What the rule-aware methods did during the last ``generate``: one row per column.
 

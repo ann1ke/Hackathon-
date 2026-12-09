@@ -118,6 +118,33 @@ def one(args) -> dict:
     return out
 
 
+def provenance(args) -> dict:
+    """What produced the numbers: code and input identity, package versions, platform and command."""
+    import hashlib
+    import platform
+    from importlib.metadata import version
+
+    def git(*cmd: str, cwd: Path = ROOT) -> str:
+        return subprocess.run(["git", *cmd], cwd=cwd, capture_output=True, text=True).stdout.strip()
+
+    data = Path(args.challenge) / "data" / "Synthetic_Homicide.csv"
+    changed = [line for line in git("status", "--porcelain").splitlines()
+               if not line[3:].startswith(("results/", "docs/modes.md", "README.md"))]
+    return {
+        "code_commit": git("rev-parse", "HEAD"),
+        "code_changed_since_commit": changed,   # empty: the numbers come from exactly that commit
+        "challenge_commit": git("rev-parse", "HEAD", cwd=Path(args.challenge)),
+        "input_file": data.name,
+        "input_sha256": hashlib.sha256(data.read_bytes()).hexdigest(),
+        "rows": args.n, "seeds": SEEDS, "holdout_splits": SPLITS,
+        "python": platform.python_version(),
+        "packages": {p: version(p) for p in ("synthpop-py", "pandas", "scikit-learn", "numpy", "scipy")},
+        "platform": platform.platform(),
+        "command": "python benchmarks/benchmark_modes.py " + " ".join(
+            a if a != args.challenge else "<onegov3-synthpop-py>" for a in sys.argv[1:]),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--challenge", default=os.environ.get("ONEGOV3_REPO", str(ROOT.parent / "onegov3-synthpop-py")))
@@ -157,6 +184,7 @@ def main() -> int:
 
     alone = [j for j in jobs if j[1] == SEEDS[0] and j[2] is None]   # one at a time: clean time and memory
     args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "provenance.json").write_text(json.dumps(provenance(args), indent=1), encoding="utf-8")
     kept = {j[0]: args.out / f"{j[0]}_n{args.n}_seed{SEEDS[0]}.csv" for j in alone}
     runs = [launch(j, kept[j[0]]) | {"ran_alone": True} for j in alone]
     # DUO's own script on the written CSVs (first file = reference), as a participant would run it

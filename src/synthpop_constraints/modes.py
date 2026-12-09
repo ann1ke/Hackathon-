@@ -22,7 +22,7 @@ import pandas as pd
 from .api import register_mode
 from .calibration import PairwiseCalibrator
 from .rules import RuleSet
-from .synthesis import constrained_synthesiser, enforcement_report, synthesis_plan
+from .synthesis import constrained_synthesiser, enforcement_report, merge_enforcement, synthesis_plan
 
 __all__ = ["MODES", "Profile", "run_profile"]
 
@@ -94,17 +94,12 @@ def run_profile(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None,
         raise ValueError("oversample must be at least 1")
     columns = list(data.columns)
     t0 = time.perf_counter()
-    engine = _engine(data, rules, seed, profile).fit(data)
+    # one engine, or one per leaf size: equal parts of the pool from engines with different leaf sizes
+    variants = [replace(profile, leaf=leaf) for leaf in profile.pool_leaves] or [profile]
+    engines = [_engine(data, rules, seed, variant).fit(data) for variant in variants]
     t1 = time.perf_counter()
-    if profile.pool_leaves:   # equal parts of the pool from engines with different leaf sizes
-        share = -(-n * profile.oversample // len(profile.pool_leaves))
-        parts = []
-        for leaf in profile.pool_leaves:
-            engine = _engine(data, rules, seed, replace(profile, leaf=leaf)).fit(data)
-            parts.append(engine.generate(share)[columns])
-        pool = pd.concat(parts, ignore_index=True)
-    else:
-        pool = engine.generate(n * profile.oversample)[columns]
+    share = -(-n * profile.oversample // len(engines))
+    pool = pd.concat([engine.generate(share)[columns] for engine in engines], ignore_index=True)
     t2 = time.perf_counter()
     selection: dict[str, Any] | None = None
     if profile.oversample > 1:
@@ -119,10 +114,13 @@ def run_profile(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None,
     return synthetic, {
         "profile": asdict(profile),
         "seconds": {"fit": round(t1 - t0, 2), "generate": round(t2 - t1, 2), "select": round(t3 - t2, 2)},
-        "column_order": list(engine.column_order_),
+        "column_order": list(engines[0].column_order_),
+        "engines": len(engines),
+        "pool_rows": len(pool),
         "moved_columns": plan["moved_columns"],
         "constraints_at": plan["constraints_at"],
-        "enforcement": enforcement_report(engine).to_dict("records"),
+        # counts over the whole pool, added up over every engine that contributed to it
+        "enforcement": merge_enforcement([enforcement_report(e).to_dict("records") for e in engines]),
         "selection": selection,
     }
 

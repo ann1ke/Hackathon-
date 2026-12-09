@@ -269,3 +269,22 @@ def test_a_misspelt_key_is_refused_instead_of_changing_the_rule():
     with pytest.raises(h.AppError, match=r"derivation #1: unknown keys \['formula'\]"):
         h.parse_rules_text("[[derive]]\ncolumn = 'x'\nexpression = 'a + b'\nformula = 'a + b'\n")
     assert h.parse_rules_text(text.replace("when", "if"))["rules"][0]["if"] == "kind == 'a'"
+
+
+def test_each_provider_has_its_own_key_and_environment_variable(monkeypatch):
+    pytest.importorskip("openai")
+    """A key typed for one provider must never be sent to the other provider's endpoint."""
+    assert h.KEY_FIELDS["greenpt"] != h.KEY_FIELDS["local"] and h.KEY_ENV["greenpt"] != h.KEY_ENV["local"]
+    monkeypatch.setenv("GREENPT_API_KEY", "greenpt-secret")
+    monkeypatch.delenv("RULE_AGENT_LOCAL_API_KEY", raising=False)
+    local = h.make_client("local", "", "some-model", "http://localhost:11434/v1")
+    assert local._client.api_key != "greenpt-secret" and "localhost" in str(local._client.base_url)
+    typed = h.make_client("local", "typed-for-local", "some-model", "http://localhost:11434/v1")
+    assert typed._client.api_key == "typed-for-local"
+
+
+def test_coverage_label_says_which_rules_the_zero_covers():
+    assert h.coverage_label({"total": 3, "approved": 3, "not_approved": []}).startswith("All 3 rules")
+    assert h.coverage_label({"total": 10, "approved": 9, "not_approved": ["4a"]}) == \
+        "Approved subset: 9 of 10 rules enforced"
+    assert h.coverage_label({"total": 2, "approved": 0, "not_approved": ["a", "b"]}).startswith("No rules evaluated")

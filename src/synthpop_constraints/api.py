@@ -45,7 +45,7 @@ from .methods import InfeasibleRowsError
 from .ordering import OrderingError
 from .privacy import disclosive_rows, privacy_report
 from .rules import RuleSet
-from .synthesis import constrained_synthesiser, enforcement_report, synthesis_plan
+from .synthesis import constrained_synthesiser, enforcement_report, merge_enforcement, synthesis_plan
 
 ModeRun = Callable[[pd.DataFrame, RuleSet, int, "int | None"], "tuple[pd.DataFrame, dict[str, Any]]"]
 
@@ -228,7 +228,8 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
     :returns: ``(synthetic_df, report)``. The report is JSON-serialisable: mode, rows, seed, seconds,
         violations per rule (in the synthetic and in the original data), quality (S_pMSE), privacy
         (exact copies, near-copies, distance to the closest real record), warnings raised during
-        synthesis, and mode-specific ``details``.
+        synthesis, mode-specific ``details`` (its enforcement counts cover the first batch of rows), and
+        ``replacement``: the rows generated to replace copies, with their own enforcement counts.
     :raises SynthesisInputError: with a message for people (missing column, invalid rule, bad setting).
     """
     ruleset = load_rules(rules)
@@ -239,9 +240,17 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
         try:
             synthetic, details = _MODES[mode].run(data, ruleset, n, seed)
             rng = np.random.default_rng(seed)   # seeds for replacement rows: reproducible with the same seed
-            synthetic, replaced = remove_exact_copies(
-                data, synthetic,
-                lambda rows, _: _MODES[mode].run(data, ruleset, rows, int(rng.integers(2**31)))[0])
+            batches: list[dict[str, Any]] = []   # replacement batches keep their own counters
+
+            def regenerate(rows: int, _: int) -> pd.DataFrame:
+                extra, extra_details = _MODES[mode].run(data, ruleset, rows, int(rng.integers(2**31)))
+                batches.append({"rows": len(extra), "enforcement": extra_details.get("enforcement", [])})
+                return extra
+
+            synthetic, replaced = remove_exact_copies(data, synthetic, regenerate)
+            # details["enforcement"] counts the first batch; rows generated to replace copies are counted here
+            replacement = {"batches": len(batches), "rows_generated": sum(b["rows"] for b in batches),
+                           "enforcement": merge_enforcement([b["enforcement"] for b in batches])}
         except OrderingError as exc:
             raise SynthesisInputError(f"the rules cannot be applied in any column order: {exc}") from exc
         except PoolTooSmallError as exc:
@@ -270,6 +279,7 @@ def synthesise(data: pd.DataFrame, rules: RuleSet | Mapping[str, Any] | str | Pa
         **evaluate(data, synthetic, ruleset),
         "warnings": messages,
         "details": details,
+        "replacement": replacement,
     }
     report["privacy"] |= replaced
     return synthetic, _jsonable(report)

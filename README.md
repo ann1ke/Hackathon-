@@ -29,10 +29,13 @@ A web interface that connects everything: pick data, write rules (by hand or wit
 them, generate synthetic data and download the results.
 
 ```bash
-# Python 3.11+, with synthpop-py installed (e.g. pip install -e ../synthpop-py)
-pip install -e ".[app]"
+# Python 3.11+. The DUO example in the app reads DUO's dataset from the challenge repository:
+git clone https://github.com/govtechnl/onegov3-synthpop-py ../onegov3-synthpop-py   # or set ONEGOV3_REPO to a checkout
+pip install -e ".[app]"              # installs synthpop-py 1.0.0 and Streamlit (tested from 1.63 to 1.68)
 streamlit run app.py                 # opens http://localhost:8501 (served on this machine only)
 ```
+
+Without that checkout the app still works with your own CSV and with the artificial students example.
 
 The app greets you by your first name (kept only in the browser session: never saved, logged, exported or sent
 to the AI; approvals are recorded as "data owner") and then guides you through five steps, shown at the top:
@@ -81,35 +84,6 @@ report["rows_with_violation"], report["quality"]["mean"]       # violations and 
 an invalid rule, an unknown mode) raises `SynthesisInputError` with a message for people. New modes are added with
 `register_mode(name, run, label=..., description=...)`; the app lists them without changes.
 
-## Result at the official settings (50,000 rows, seed 2834727)
-
-Measured with DUO's `scripts/evaluate.py` (rulecheck + pairwise S_pMSE). The full table is in
-[results/official_comparison.md](results/official_comparison.md).
-
-| Rule | baseline (synthpop-py defaults) | **rules during synthesis (ours)** | discard violating rows |
-|---|---:|---:|---:|
-| 1 Birth city lies in birth country | 297 | **0** | 0 |
-| 2 Age difference matches both ages | 35,499 | **0** | 0 |
-| 3.1 Previous crime not after current crime | 302 | **0** | 0 |
-| 3.2 Release not before current crime | 348 | **0** | 0 |
-| 4 Max 10 years; empty if unsolved | 0 | **0** | 0 |
-| 5 Minors max 5 years, with exception | 124 | **0** | 0 |
-| 6.1 No evidence if unsolved | 0 | **0** | 0 |
-| 6.2 Bullets/ballistics only with firearm | 0 | **0** | 0 |
-| 6.3 No confession if mentally disturbed | 15 | **0** | 0 |
-| 6.4 Confession only if record complete | 210 | **0** | 0 |
-| **Rows with at least 1 violation** | 35,862 (71.7%) | **0** | 0 |
-| S_pMSE mean / median / max (lower is better) | 21.92 / 23.55 / 54.86 | **24.32 / 26.75 / 58.43** | 114.89 / 51.51 / 1775.63 |
-
-`python -m rulecheck results/enforce_n50000_seed2834727.csv --strict` exits with 0. Our baseline file is
-byte-identical to the one `scripts/baseline.py` writes. The run takes 4.4 s, against 4.1 s for the baseline; 100,000 rows take 7.4 s.
-
-Environment: Python 3.12.16, synthpop-py 1.0.0, pandas 3.1.2, scikit-learn 1.9.1, numpy 2.5.5.
-The baseline numbers differ slightly from DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
-(for example 35,862 against 35,935 violating rows). DUO's docs say to expect this with other package versions.
-
-A visual comparison is in [results/chart.html](results/chart.html).
-
 <!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
 ## Modes: quality against cost
 
@@ -147,6 +121,39 @@ mode does, the evidence, what worked and what did not, and the limitations are i
 all runs are in [results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
 
 <!-- modes:end -->
+
+## Earlier run of the first engine (historical)
+
+This is the first engine (now the `fast` mode) as measured on 8 December, before exact copies were removed and
+before the other modes existed. It is kept because it also shows the 'discard violating rows' alternative. For
+current numbers use the table above.
+
+Measured with DUO's `scripts/evaluate.py` (rulecheck + pairwise S_pMSE). The full table is in
+[results/official_comparison.md](results/official_comparison.md).
+
+| Rule | baseline (synthpop-py defaults) | **rules during synthesis (ours)** | discard violating rows |
+|---|---:|---:|---:|
+| 1 Birth city lies in birth country | 297 | **0** | 0 |
+| 2 Age difference matches both ages | 35,499 | **0** | 0 |
+| 3.1 Previous crime not after current crime | 302 | **0** | 0 |
+| 3.2 Release not before current crime | 348 | **0** | 0 |
+| 4 Max 10 years; empty if unsolved | 0 | **0** | 0 |
+| 5 Minors max 5 years, with exception | 124 | **0** | 0 |
+| 6.1 No evidence if unsolved | 0 | **0** | 0 |
+| 6.2 Bullets/ballistics only with firearm | 0 | **0** | 0 |
+| 6.3 No confession if mentally disturbed | 15 | **0** | 0 |
+| 6.4 Confession only if record complete | 210 | **0** | 0 |
+| **Rows with at least 1 violation** | 35,862 (71.7%) | **0** | 0 |
+| S_pMSE mean / median / max (lower is better) | 21.92 / 23.55 / 54.86 | **24.32 / 26.75 / 58.43** | 114.89 / 51.51 / 1775.63 |
+
+`python -m rulecheck results/enforce_n50000_seed2834727.csv --strict` exits with 0. Our baseline file is
+byte-identical to the one `scripts/baseline.py` writes. The run takes 4.4 s, against 4.1 s for the baseline; 100,000 rows take 7.4 s.
+
+Environment: Python 3.12.16, synthpop-py 1.0.0, pandas 3.1.2, scikit-learn 1.9.1, numpy 2.5.5.
+The baseline numbers differ slightly from DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
+(for example 35,862 against 35,935 violating rows). DUO's docs say to expect this with other package versions.
+
+A visual comparison is in [results/chart.html](results/chart.html).
 
 ## How it works
 
@@ -477,7 +484,7 @@ results/           outputs of the scripts above; results/agent/cassettes: record
 ```bash
 # next to a checkout of onegov3-synthpop-py, with its environment (pip install -e ".[dev]")
 pip install -e ".[dev]"
-pytest                                               # 129 tests, incl. row-by-row parity with rulecheck; offline
+pytest                                               # all tests, incl. row-by-row parity with rulecheck; offline
 python examples/homicide/run_experiments.py          # all approaches, 50,000 rows, seed 2834727
 python examples/homicide/benchmark_seeds.py --seeds 5
 python examples/homicide/suggest_rules.py

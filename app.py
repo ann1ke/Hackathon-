@@ -32,14 +32,15 @@ STEPS = ("Data", "Rules", "Check and approve", "Generate", "Results")
 BY = "data owner"
 
 # Streamlit forgets a widget's value when its page is not shown; re-assigning keeps it for this session.
-PERSIST = ("method", "provider", "base_url", "model", "api_key", "share_labels", "rules_toml", "reqs", "tables",
-           "mode", "rows", "seed", "compare")
+PERSIST = ("method", "provider", "base_url", "model", *h.KEY_FIELDS.values(), "share_labels", "rules_toml", "reqs",
+           "tables", "mode", "rows", "seed", "compare")
 for _key in PERSIST:
     if _key in ss:
         ss[_key] = ss[_key]
 for _key, _value in {"step": 0, "method": "manual", "provider": "greenpt", "share_labels": False,
                      "base_url": os.environ.get("RULE_AGENT_BASE_URL", "http://localhost:11434/v1"),
-                     "model": os.environ.get("RULE_AGENT_MODEL", h.DEFAULT_MODEL), "api_key": "",
+                     "model": os.environ.get("RULE_AGENT_MODEL", h.DEFAULT_MODEL),
+                     **dict.fromkeys(h.KEY_FIELDS.values(), ""),
                      "mode": "fast", "rows": 5_000, "seed": 2834727, "compare": True}.items():
     ss.setdefault(_key, _value)
 
@@ -93,8 +94,18 @@ def reset_agent() -> None:
     ss.pop("agent", None)
 
 
+def server_changed() -> None:
+    """A key typed for one server is never sent to another: a new URL starts without a typed key."""
+    ss[h.KEY_FIELDS["local"]] = ""
+    reset_agent()
+
+
+def typed_keys() -> tuple[str, ...]:
+    return tuple(ss.get(field, "") for field in h.KEY_FIELDS.values())
+
+
 def fail(exc: BaseException, prefix: str = "") -> None:
-    msg = h.safe_error(exc, (ss.get("api_key", ""),))
+    msg = h.safe_error(exc, typed_keys())
     st.error(prefix + msg if prefix else msg[:1].upper() + msg[1:])
 
 
@@ -325,11 +336,15 @@ def rules_with_ai() -> None:
         provider = st.radio("Model", list(h.PROVIDERS), format_func=h.PROVIDERS.get, key="provider",
                             on_change=reset_agent, horizontal=True)
         if provider == "local":
-            st.text_input("Server URL", key="base_url", on_change=reset_agent)
+            st.text_input("Server URL", key="base_url", on_change=server_changed,
+                          help="Changing the URL clears the key typed below.")
         st.text_input("Model name", key="model", on_change=reset_agent)
-        st.text_input("API key", type="password", key="api_key", on_change=reset_agent,
-                      placeholder="using GREENPT_API_KEY" if os.environ.get("GREENPT_API_KEY") else "paste your key",
-                      help="Only kept in memory for this browser session. Never stored, logged or exported.")
+        key_env = h.KEY_ENV[provider]   # each provider has its own field: a key never follows a provider switch
+        st.text_input(f"API key for {h.PROVIDERS[provider]}", type="password", key=h.KEY_FIELDS[provider],
+                      on_change=reset_agent,
+                      placeholder=f"using {key_env}" if os.environ.get(key_env) else "paste your key",
+                      help="Only used for this provider, and only kept in memory for this browser session. "
+                           "Never stored, logged or exported.")
         st.checkbox("Also share category labels that occur in at least 10 rows", key="share_labels",
                     on_change=reset_rules,
                     help="Helps the assistant spell values exactly. Rare labels and free text are never shared.")
@@ -346,7 +361,7 @@ def draft_with_ai() -> None:
             ss.session = RuleSession(ss.data, dataset_name=ss.data_name, tables=tables, aliases=aliases,
                                      policy=h.privacy_policy(ss.share_labels))
         if "agent" not in ss:
-            ss.agent = RuleAgent(h.make_client(ss.provider, ss.api_key, ss.model, ss.base_url))
+            ss.agent = RuleAgent(h.make_client(ss.provider, ss[h.KEY_FIELDS[ss.provider]], ss.model, ss.base_url))
         new = h.add_new_requirements(ss.session, items, BY)
         with st.spinner(f"The assistant drafts and checks {len(new) or 'the open'} rules..."):
             turn = ss.agent.draft(ss.session)
@@ -554,12 +569,15 @@ def page_generate() -> None:
         fail(exc)
         return
     n_rules = len(rules.constraints) + len(rules.derivations)
-    st.markdown(f"**{n_rules} approved rules** will be enforced.")
-    unresolved = session.unresolved()
-    if unresolved:
-        st.warning(f"{len(unresolved)} rules are not approved and will not be enforced: {', '.join(unresolved)}")
+    coverage = h.rule_coverage(session)
+    st.markdown(f"**{h.coverage_label(coverage)}.**")
+    unresolved = coverage["not_approved"]
+    if unresolved and n_rules:
+        st.warning(f"{len(unresolved)} rules are not approved and will not be enforced or checked: "
+                   f"{', '.join(unresolved)}. The result will be labelled as an approved subset.")
     if not n_rules:
-        st.warning("No approved rules yet: the result would be plain synthpop-py. Go back to approve rules first.")
+        st.warning("No approved rules yet: the result would be plain synthpop-py and no rule would be evaluated. "
+                   "Go back to approve rules first.")
 
     modes = available_modes()  # modes registered later appear here without changes to the app
     if ss.mode not in modes:
@@ -589,13 +607,13 @@ def page_generate() -> None:
                              spmse_mean=report["quality"]["mean"])
         ai = ss.method == "ai"
         settings = {"dataset": ss.data_name, "original_rows": len(ss.data), "columns": list(map(str, ss.data.columns)),
-                    "mode": ss.mode, "rows": rows, "seed": seed, "approver": BY,
+                    "mode": ss.mode, "rows": rows, "seed": seed, "approver": BY, "rule_coverage": coverage,
                     "assistant": (f"{h.PROVIDERS[ss.provider]} · {ss.agent.client.describe()}"
                                   if ai and ss.get("agent") else "off (rules written by hand)"),
                     "privacy": ("names and types" + (" + frequent labels" if ss.share_labels else "")) if ai
                     else "no AI"}
         full = h.build_report(session, report, before, settings, session.export_spec(strict=False))
-        ss.results = {"synthetic": synthetic, "report": report, "before": before,
+        ss.results = {"synthetic": synthetic, "report": report, "before": before, "coverage": coverage,
                       "rules_toml": session.export_toml(strict=False), "full": full}
         ss.step = 5
         st.rerun()
@@ -628,10 +646,21 @@ def page_results() -> None:
     st.header(f"{ss.name}, your synthetic data is ready")
     st.caption(f"{report['mode_label']} mode · {report['rows']:,} rows · seed {report['seed']} · "
                f"{report['seconds']} seconds")
+    coverage = res["coverage"]
+    failed = report["rows_with_violation"] > 0   # the final check on the generated rows
+    if not coverage["approved"]:
+        note("No rules evaluated: no rule was approved, so this is plain synthpop-py output.")
+    elif coverage["not_approved"]:
+        note(f"{h.coverage_label(coverage)}. Not enforced and not checked: {', '.join(coverage['not_approved'])}.")
     k = st.columns(3)
-    k[0].metric("Rows with a rule violation", f"{report['rows_with_violation']:,}",
-                delta=(f"{report['rows_with_violation'] - before['rows_with_violation']:,} vs no rules"
-                       if before else None), delta_color="inverse")
+    if coverage["approved"]:
+        k[0].metric("Rows with a rule violation", f"{report['rows_with_violation']:,}",
+                    delta=(f"{report['rows_with_violation'] - before['rows_with_violation']:,} vs no rules"
+                           if before else None), delta_color="inverse",
+                    help=f"Checked against the {coverage['approved']} approved rules "
+                         f"(of {coverage['total']} in this session), including derived columns.")
+    else:
+        k[0].metric("Rows with a rule violation", "no rules evaluated")
     k[1].metric("Quality: S_pMSE mean", report["quality"]["mean"],
                 delta=round(report["quality"]["mean"] - before["quality"]["mean"], 2) if before else None,
                 delta_color="inverse", help="Pairwise S_pMSE between original and synthetic data. Lower is better.")
@@ -674,8 +703,14 @@ def page_results() -> None:
     st.subheader("Downloads")
     d = st.columns(4)
     stem = f"synthetic_{report['mode']}_n{report['rows']}_seed{report['seed']}"
-    d[0].download_button("Synthetic data (CSV)", res["synthetic"].to_csv(index=False), f"{stem}.csv", "text/csv",
-                         type="primary", width="stretch")
+    if coverage["approved"] and coverage["not_approved"]:
+        stem += f"_subset{coverage['approved']}of{coverage['total']}"
+    if failed:   # never offer data that fails its own final check; the reports stay available as diagnostics
+        st.error(f"{report['rows_with_violation']:,} generated rows break an approved rule, so the synthetic data "
+                 "is not offered for download. The reports below show which rules and how often.")
+    else:
+        d[0].download_button("Synthetic data (CSV)", res["synthetic"].to_csv(index=False), f"{stem}.csv",
+                             "text/csv", type="primary", width="stretch")
     d[1].download_button("Approved rules (TOML)", res["rules_toml"], "approved_rules.toml", "application/toml",
                          width="stretch")
     d[2].download_button("Report + audit log (JSON)", h.to_json(res["full"]), f"{stem}_report.json",

@@ -525,6 +525,28 @@ DEFAULT_MODEL = "glm-5.3"
 PROVIDERS = {"greenpt": "GreenPT (EU-hosted)", "local": "Local model (OpenAI-compatible, e.g. Ollama)"}
 
 
+# One typed key per provider, each with its own environment variable: a key typed for one destination is
+# never used for another.
+KEY_FIELDS = {"greenpt": "api_key_greenpt", "local": "api_key_local"}
+KEY_ENV = {"greenpt": "GREENPT_API_KEY", "local": "RULE_AGENT_LOCAL_API_KEY"}
+
+
+def rule_coverage(session: RuleSession) -> dict[str, Any]:
+    """Which of the session's rules a run enforces and checks: the approved ones."""
+    status = {r: session.requirement_status(r) for r in session.requirements}
+    return {"total": len(status), "approved": sum(s == "approved" for s in status.values()),
+            "not_approved": [r for r, s in status.items() if s != "approved"]}
+
+
+def coverage_label(coverage: Mapping[str, Any]) -> str:
+    approved, total = coverage["approved"], coverage["total"]
+    if not approved:
+        return "No rules evaluated (no approved rules)"
+    if approved == total:
+        return f"All {total} rules approved and enforced"
+    return f"Approved subset: {approved} of {total} rules enforced"
+
+
 def make_client(provider: str, api_key: str = "", model: str = "", base_url: str = ""):
     """An OpenAI-compatible client for the agent. A key typed in the app is used for this client only:
     it is passed through a temporary environment variable that is removed at once, never written anywhere."""
@@ -536,7 +558,7 @@ def make_client(provider: str, api_key: str = "", model: str = "", base_url: str
         raise AppError("give the URL of the local model server, e.g. http://localhost:11434/v1")
     model = model.strip() or os.environ.get("RULE_AGENT_MODEL", DEFAULT_MODEL)
     # never send the GreenPT key to another server: a local server has its own (optional) variable
-    key_env = "GREENPT_API_KEY" if provider == "greenpt" else "RULE_AGENT_LOCAL_API_KEY"
+    key_env = KEY_ENV[provider]
     temp_env = None
     try:
         with _KEY_LOCK:
@@ -651,8 +673,13 @@ def report_markdown(full: Mapping[str, Any]) -> str:
     lines = [f"# Synthesis report: {s.get('dataset', '')}", "",
              f"- Mode: {syn['mode_label']} · rows: {syn['rows']:,} · seed: {syn['seed']} · time: {syn['seconds']} s",
              f"- Original data: {syn['original_rows']:,} rows · rule assistant: {s.get('assistant', 'off')}",
-             f"- Approved by: {s.get('approver', '')} · audit log intact: {full['audit_log']['chain_valid']}", "",
-             "## Rule violations", ""]
+             f"- Approved by: {s.get('approver', '')} · audit log intact: {full['audit_log']['chain_valid']}"]
+    coverage = s.get("rule_coverage")
+    if coverage:
+        lines.append(f"- Rules: {coverage_label(coverage)}"
+                     + (f" · not enforced and not checked: {', '.join(coverage['not_approved'])}"
+                        if coverage["approved"] and coverage["not_approved"] else ""))
+    lines += ["", "## Rule violations", ""]
     head = "| Rule | Description | Original |" + (" Before (no rules) |" if before else "") + " After (with rules) |"
     lines += [head, "|---|---|---:|" + ("---:|" if before else "") + "---:|"]
     orig = {r["rule"]: r["violations"] for r in syn["violations_in_original"]}
@@ -663,9 +690,17 @@ def report_markdown(full: Mapping[str, Any]) -> str:
             cells.append(f"{prior.get(r['rule'], 0):,}")
         cells.append(f"{r['violations']:,}")
         lines.append("| " + " | ".join(cells) + " |")
-    lines += ["", "Rows with at least one violation: "
-              + (f"{before['rows_with_violation']:,} before → " if before else "")
-              + f"{syn['rows_with_violation']:,} after.", "",
+    prior = {x["column"]: x["mismatches"] for x in (before or {}).get("derivations", [])}
+    for d in syn.get("derivations", []):   # derived columns checked against their formulas
+        cells = [f"derive:{d['column']}", d.get("description") or f"{d['column']} = {d['expression']}", "–"]
+        if before:
+            cells.append(f"{prior.get(d['column'], 0):,}")
+        cells.append(f"{d['mismatches']:,}")
+        lines.append("| " + " | ".join(cells) + " |")
+    lines += ["", ("No rules evaluated." if coverage and not coverage["approved"] else
+                   "Rows with at least one violation (approved rules only): "
+                   + (f"{before['rows_with_violation']:,} before → " if before else "")
+                   + f"{syn['rows_with_violation']:,} after."), "",
               "## Quality (pairwise S_pMSE, lower is better)", "",
               "| | mean | median | max |", "|---|---:|---:|---:|"]
     if before:

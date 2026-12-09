@@ -1,3 +1,27 @@
+## Result at the official settings (50,000 rows, seed 2834727)
+
+One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
+input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
+`scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
+`python -m rulecheck <file> --strict` exits with 0 for every mode.
+
+@@official.table@@
+
+| Provenance | |
+|---|---|
+| Code | commit `@@prov.commit@@` of this repository; challenge repository at `@@prov.challenge@@` |
+| Input | `data/Synthetic_Homicide.csv`, SHA-256 `@@prov.sha256@@` |
+| Environment | Python @@prov.python@@; @@prov.packages@@ |
+| Platform | @@prov.platform@@ |
+| Command | `@@prov.command@@` |
+
+**About the baseline.** DUO's [docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)
+reports 35,935 violating rows and S_pMSE 22.41 for the same seed. On our machine DUO's unmodified
+`scripts/baseline.py`, in a fresh environment with synthpop-py 1.0.0 from PyPI, gives the baseline shown above. We
+have not established which difference in platform or packages causes this; DUO's docs say to expect small
+differences between environments. Compare each mode with the baseline of the same run, as this table does, and not
+with a baseline from another machine.
+
 ## Modes: quality against cost
 
 `synthesise(data, rules, mode="fast" | "balanced" | "high_fidelity" | "max_fidelity", n=None, seed=None)` returns

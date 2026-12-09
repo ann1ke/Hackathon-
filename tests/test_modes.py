@@ -146,3 +146,29 @@ def test_privacy_signals():
     assert dist == pytest.approx([0.0, 0.25, 0.0, 0.5])
     summary = privacy_summary(syn, real, real.iloc[:1])
     assert summary["exact_match_rate_train"] == 0.5 and 0 <= summary["share_closer_to_train"] <= 1
+
+
+def test_enforcement_counts_cover_every_engine_and_replacement_batches(data, rules):
+    from synthpop_constraints.synthesis import merge_enforcement
+
+    a = [{"column": "x", "rules": "r", "invalid_first_draw": 3, "fixed_by_resampling": 2, "fixed_by_fallback": 1,
+          "infeasible": 0, "redraw_rounds": 4}]
+    b = [{**a[0], "invalid_first_draw": 5, "fixed_by_resampling": 5, "fixed_by_fallback": 0, "redraw_rounds": 2}]
+    assert merge_enforcement([a, b]) == [{"column": "x", "rules": "r", "invalid_first_draw": 8,
+                                          "fixed_by_resampling": 7, "fixed_by_fallback": 1, "infeasible": 0,
+                                          "redraw_rounds": 4}]
+    assert merge_enforcement([]) == []
+
+    wide = data.assign(**{f"noise{i}": np.random.default_rng(i).normal(size=len(data)) for i in range(3)})
+    _, mixed = synthesise(wide, rules, mode="max_fidelity", n=300, seed=5)
+    _, single = synthesise(wide, rules, mode="high_fidelity", n=300, seed=5)
+    assert mixed["details"]["engines"] == 2 and single["details"]["engines"] == 1
+    assert mixed["details"]["pool_rows"] == 300 * MODES["max_fidelity"].oversample
+    assert mixed["replacement"] == {"batches": 0, "rows_generated": 0, "enforcement": []}
+
+    coarse = data.assign(start=data["start"].round(-1), end=data["end"].round(-1),             # copies are common
+                         score=data["score"].round())
+    _, report = synthesise(coarse, rules, mode="fast", n=300, seed=5)
+    assert report["privacy"]["exact_copies_removed"] > 0
+    assert report["replacement"]["batches"] == report["privacy"]["replacement_rounds"] > 0
+    assert report["replacement"]["rows_generated"] > 0

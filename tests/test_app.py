@@ -13,6 +13,7 @@ pytest.importorskip("pydantic")
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
+import app_helpers as h  # noqa: E402
 from synthpop_constraints.agent import ChatResponse, RuleAgent, ScriptedClient, ToolCall  # noqa: E402
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
@@ -292,3 +293,63 @@ def test_empty_values_question_answered_in_words_goes_to_the_assistant():
     assert len(sent) > calls and "An unknown age should count as a violation." in sent[-1]
     assert metrics(at)["Questions"] == "0"
     assert any("always age >= 11 + school_year" in c.value for c in at.code)
+
+
+# --- review findings: what the zero covers, keys per provider, misspelt keys ---------------------------
+
+def texts(at: AppTest) -> str:
+    return " ".join(str(x.value) for kind in ("markdown", "caption", "warning", "error", "info", "html")
+                    for x in at.get(kind))
+
+
+def test_a_run_without_approved_rules_says_no_rules_evaluated():
+    at = check_rules(start())
+    generate(at)                                     # nothing approved: plain synthpop-py
+    assert metrics(at)["Rows with a rule violation"] == "no rules evaluated"
+    assert "No rules evaluated" in texts(at)
+    res = at.session_state["results"]
+    assert res["full"]["settings"]["rule_coverage"]["approved"] == 0
+    assert "No rules evaluated" in h.report_markdown(res["full"])
+
+
+def test_a_partial_run_is_labelled_as_an_approved_subset():
+    at = check_rules(start())
+    button(at, "Accept all valid rules").click().run()
+    coverage = h.rule_coverage(at.session_state["session"])
+    assert 0 < coverage["approved"] < coverage["total"]          # a rule with a warning needs its own decision
+    generate(at)
+    label = f"Approved subset: {coverage['approved']} of {coverage['total']} rules enforced"
+    assert label in texts(at) and all(r in texts(at) for r in coverage["not_approved"])
+    assert metrics(at)["Rows with a rule violation"] == "0"
+    res = at.session_state["results"]
+    assert res["full"]["settings"]["rule_coverage"] == coverage and label in h.report_markdown(res["full"])
+
+
+def test_data_that_fails_the_final_check_is_not_offered_for_download():
+    at = check_rules(start())
+    button(at, "Accept all valid rules").click().run()
+    generate(at)
+    at.session_state["results"]["report"]["rows_with_violation"] = 7     # as if a mode returned bad rows
+    at.run()
+    assert "not offered for download" in texts(at)
+    labels = {d.label for d in at.get("download_button")}
+    assert "Synthetic data (CSV)" not in labels and "Report (Markdown)" in labels
+
+
+def test_a_typed_key_does_not_follow_a_provider_switch():
+    at = start(ai=True)
+    at.text_input(key="api_key_greenpt").input("key-for-greenpt").run()
+    at.radio(key="provider").set_value("local").run()
+    assert at.session_state["api_key_local"] == ""                      # the other provider starts empty
+    assert at.text_input(key="api_key_local").value == ""
+    at.text_input(key="api_key_local").input("key-for-local").run()
+    at.text_input(key="base_url").input("http://other-host:8000/v1").run()
+    assert at.session_state["api_key_local"] == ""                      # a new server never gets the old key
+    at.radio(key="provider").set_value("greenpt").run()
+    assert at.session_state["api_key_greenpt"] == "key-for-greenpt"     # each provider keeps its own
+
+
+def test_a_misspelt_key_in_the_editor_is_an_error_not_an_unconditional_rule():
+    at = check_rules(start(), '[[rules]]\nid = "r"\nwhen = "school_year > 3"\nthen = "age >= 14"\n')
+    assert not at.exception and "unknown keys ['when']" in at.error[0].value
+    assert "session" not in at.session_state and headers(at)[0].startswith(f"{NAME}, which rules")
