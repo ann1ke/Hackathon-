@@ -395,3 +395,23 @@ def test_duo_example_with_label_sharing_off_drafts_with_ai():
     labels = {str(v) for c in data.columns if not pd.api.types.is_numeric_dtype(data[c]) for v in data[c].dropna()}
     hidden = {v for v in labels if len(v) >= 4 and v.casefold() not in permitted}
     assert len(hidden) > 5 and not [v for v in hidden if v.casefold() in text]
+
+
+def test_public_demo_mode_has_no_upload_no_local_server_and_caps_rows(monkeypatch):
+    monkeypatch.setattr(h, "DEMO", True)
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    at.text_input(key="name_input").input(NAME)
+    button(at, "Get started").click().run()
+    assert not at.get("file_uploader")
+    assert "only uses the synthetic example data" in texts(at)
+    at.button(key="ex_students").click().run()
+    button(at, "Continue").click().run()
+    at.radio(key="method").set_value("ai").run()
+    assert at.radio(key="provider").options == [h.PROVIDERS["greenpt"]]
+    at.radio(key="method").set_value("manual").run()
+    check_rules(at)
+    button(at, "Continue to generate").click().run()
+    at.number_input(key="rows").set_value(50_000).run()          # Fast allows the official size
+    at.selectbox(key="mode").set_value("max_fidelity").run()     # a slow mode is capped
+    assert at.number_input(key="rows").value == h.DEMO_MAX_ROWS_OTHER
+    assert "Public demo." in texts(at)

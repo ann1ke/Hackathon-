@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import os
+import threading
 
 import altair as alt
 import pandas as pd
@@ -140,6 +141,12 @@ def nav(back: int | None = None, forward: int | None = None, label: str = "Conti
     return right
 
 
+@st.cache_resource
+def heavy_job_lock() -> threading.Lock:
+    """One lock for the whole server (shared by all sessions)."""
+    return threading.Lock()
+
+
 @st.cache_data(show_spinner="Loading the example...")
 def load_example(key: str) -> pd.DataFrame:
     return h.EXAMPLES[key].loader()
@@ -201,9 +208,14 @@ def page_welcome() -> None:
 
 def page_data() -> None:
     st.header(f"Hi {ss.name}, which data would you like to use?")
-    st.caption("Your data stays on this computer. It is never sent to the AI.")
-    upload = st.file_uploader("Upload your CSV file", type=["csv"],
-                              help="A CSV file with a header row and at least 10 rows.")
+    if h.DEMO:   # the public demo only works with the synthetic examples: no one's real data reaches it
+        st.caption("This public demo runs on a shared server and only uses the synthetic example data. "
+                   "To use your own data, run the app on your own computer (see the README).")
+        upload = None
+    else:
+        st.caption("Your data stays on this computer. It is never sent to the AI.")
+        upload = st.file_uploader("Upload your CSV file", type=["csv"],
+                                  help="A CSV file with a header row and at least 10 rows.")
     if upload is not None and ss.get("upload_id") != upload.file_id:
         try:
             select_data(h.read_csv(upload.getvalue()), upload.name, None)
@@ -211,7 +223,7 @@ def page_data() -> None:
         except Exception as exc:  # noqa: BLE001 - shown to the user
             fail(exc, "This file can't be used: ")
 
-    st.markdown("**Or use an example**")
+    st.markdown("**Choose an example**" if h.DEMO else "**Or use an example**")
     for col, (key, example) in zip(st.columns(len(h.EXAMPLES)), h.EXAMPLES.items(), strict=True):
         with col.container(border=True, height="stretch"):
             st.markdown(f"**{example.title}**")
@@ -333,7 +345,10 @@ def rules_with_ai() -> None:
         st.text_area("Tables and aliases (TOML)", key="tables", height=200, label_visibility="collapsed")
         st.caption("Your own knowledge, such as the final school year per school type. Not data.")
     with st.expander("Assistant settings"):
-        provider = st.radio("Model", list(h.PROVIDERS), format_func=h.PROVIDERS.get, key="provider",
+        providers = ["greenpt"] if h.DEMO else list(h.PROVIDERS)   # the demo never calls a URL a visitor types
+        if ss.provider not in providers:
+            ss.provider = providers[0]
+        provider = st.radio("Model", providers, format_func=h.PROVIDERS.get, key="provider",
                             on_change=reset_agent, horizontal=True)
         if provider == "local":
             st.text_input("Server URL", key="base_url", on_change=server_changed,
@@ -342,7 +357,7 @@ def rules_with_ai() -> None:
         key_env = h.KEY_ENV[provider]   # each provider has its own field: a key never follows a provider switch
         st.text_input(f"API key for {h.PROVIDERS[provider]}", type="password", key=h.KEY_FIELDS[provider],
                       on_change=reset_agent,
-                      placeholder=f"using {key_env}" if os.environ.get(key_env) else "paste your key",
+                      placeholder=f"using {key_env}" if os.environ.get(key_env) and not h.DEMO else "paste your key",
                       help="Only used for this provider, and only kept in memory for this browser session. "
                            "Never stored, logged or exported.")
         st.checkbox("Also share category labels that occur in at least 10 rows", key="share_labels",
@@ -585,13 +600,23 @@ def page_generate() -> None:
     with st.container(border=True):
         c = st.columns([1.6, 1, 1])
         c[0].selectbox("Mode", list(modes), key="mode", format_func=lambda k: modes[k].label)
-        c[1].number_input("Rows", min_value=100, max_value=200_000, step=1_000, key="rows")
+        limit = h.max_rows(ss.mode)
+        if ss.rows > limit:
+            ss.rows = limit
+        c[1].number_input("Rows", min_value=100, max_value=limit, step=1_000, key="rows",
+                          help=f"At most {limit:,} rows in this mode in the public demo." if h.DEMO else None)
         c[2].number_input("Seed", min_value=0, step=1, key="seed", help="The same seed gives the same result.")
         st.caption(modes[ss.mode].description)
         st.checkbox("Also generate without rules, to compare before and after", key="compare")
 
     rows, seed = int(ss.rows), int(ss.seed)
     if nav(back=3).button(f"Generate {rows:,} rows with {n_rules} approved rules", type="primary", width="stretch"):
+        # the public demo runs one slow-mode job at a time, so one visitor cannot exhaust the shared server
+        lock = heavy_job_lock() if h.DEMO and ss.mode != "fast" else None
+        if lock is not None and not lock.acquire(blocking=False):
+            st.warning("Someone else is generating data in a slow mode right now. Try again in a minute, "
+                       "or use the Fast mode.")
+            return
         try:
             with st.spinner("Generating your synthetic data. This can take up to a minute..."):
                 synthetic, report = synthesise(ss.data, rules, mode=ss.mode, n=rows, seed=seed)
@@ -602,6 +627,9 @@ def page_generate() -> None:
         except Exception as exc:  # noqa: BLE001
             fail(exc)
             return
+        finally:
+            if lock is not None:
+                lock.release()
         session.audit.record("synthesised", BY, mode=ss.mode, rows=rows, seed=seed, rules=report["rules"],
                              rows_with_violation=report["rows_with_violation"],
                              spmse_mean=report["quality"]["mean"])
@@ -747,3 +775,9 @@ if ss.step:
     step_indicator(ss.step)
 with st.container(key=f"page-{ss.step}"):  # a new container per step, so the gentle fade-in runs on each step
     (page_welcome, page_data, page_rules, page_review, page_generate, page_results)[ss.step]()
+if h.DEMO:
+    st.divider()
+    st.caption("**Public demo.** Only synthetic example data, no uploads, nothing is stored: everything is gone when "
+               "you close this tab. Hosted on Streamlit Community Cloud (United States). Do not enter personal "
+               "data. [Privacy notice](https://github.com/ann1ke/Hackathon-/blob/main/PRIVACY.md) · "
+               "[Source code (EUPL-1.2)](https://github.com/ann1ke/Hackathon-)")
