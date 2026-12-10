@@ -8,7 +8,7 @@ OneGov AI Hackathon Series, Edition #3 · Challenge 3: Synthetic data rules! · 
 
 [![Tests](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ann1ke/Hackathon-/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue) [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://synthpop.streamlit.app/)
 
-[Live demo](https://synthpop.streamlit.app/) · [Quick start](#quick-start) · [Results](#results-at-a-glance) · [Add a rule](#add-a-business-rule) · [Jury evidence](#jury-evidence) · [Technical guide](docs/project-guide.md)
+[Live demo](https://synthpop.streamlit.app/) · [Quick start](#quick-start) · [Workflow](#application-walkthrough) · [Results](#results-at-a-glance) · [Add a rule](#add-a-business-rule) · [Jury evidence](#jury-evidence) · [Technical guide](docs/project-guide.md)
 
 ## Try the tool
 
@@ -52,7 +52,7 @@ Official settings (50,000 rows, seed `2834727`), scored with DUO's own `scripts/
 | Mean S_pMSE (lower is better) | 22.41 | 24.34 | 12.35 | **8.12** |
 | Median / max S_pMSE | 23.38 / 58.56 | 26.91 / 60.82 | 9.23 / 36.50 | **5.45 / 28.45** |
 
-¹ Hybrid was added later and measured in a separate run on another machine, same seed and row count ([results/modes/hybrid_runs.json](results/modes/hybrid_runs.json)); DUO's `rulecheck --strict` passes on its output. The other columns come from one matched run.
+¹ Hybrid was added later and measured in a separate run on another machine, same seed and row count ([results/modes/hybrid_runs.json](results/modes/hybrid_runs.json), [official Hybrid evaluation](results/modes/official_evaluate_hybrid.json)); DUO's `rulecheck --strict` passes on its output. The other columns come from one matched run.
 
 Mean S_pMSE fell by 45% with Max fidelity. The Hybrid mode goes lower still: 8.12 at this seed on our own machine and 7.99 in a paired run on GitHub Actions, where Max fidelity scored 12.46 ([results/hybrid_pool.csv](results/hybrid_pool.csv)), also with zero violations and no copies of real records. It pays for that with a holdout score about 7% worse than Max fidelity, so part of the gain is fit to this sample ([docs/modes.md](docs/modes.md)). All three supported modes had zero violations; the fast mode costs +1.9 mean S_pMSE against the baseline. These are recorded experimental results, not guarantees on arbitrary data. The separate lower-scoring calibrated CART experiment was rejected because of copying and poor holdout performance. Per rule, before and after: [table below](#result-at-the-official-settings-50000-rows-seed-2834727).
 
