@@ -57,6 +57,43 @@ def max_rows(mode: str, demo: bool | None = None) -> int:
     return DEMO_MAX_ROWS.get(mode, DEMO_MAX_ROWS_OTHER) if demo else MAX_ROWS
 
 
+def demo_limit_note() -> str:
+    """The row limit of the public demo, in words (only shown there)."""
+    more = "".join(f", and {limit:,} in {mode.replace('_', ' ').capitalize()}" for mode, limit in DEMO_MAX_ROWS.items()
+                   if limit != DEMO_MAX_ROWS_OTHER)
+    return (f"**Public demo limit.** At most {DEMO_MAX_ROWS_OTHER:,} generated rows per run{more}. "
+            "Run the app on your own computer to generate more.")
+
+
+# Seconds per generated cell (row x column), from the benchmark on DUO's data (50,000 rows x 22 columns;
+# results/modes/benchmark.md, hybrid = max_fidelity x the paired ratio). A rough guide, not a promise.
+SECONDS_PER_CELL = {"fast": 11e-6, "hybrid": 274e-6, "max_fidelity": 137e-6}
+BASELINE_SECONDS_PER_CELL = 7.5e-6   # plain synthpop-py, for "compare before and after"
+FIXED_SECONDS = 2.0                  # fitting and the final checks
+
+
+def estimated_seconds(mode: str, rows: int, columns: int, compare: bool = False) -> float | None:
+    """Roughly how long generating takes; ``None`` for a mode that was never timed."""
+    if mode not in SECONDS_PER_CELL:
+        return None
+    cells = rows * columns
+    return FIXED_SECONDS + cells * (SECONDS_PER_CELL[mode] + (BASELINE_SECONDS_PER_CELL if compare else 0.0))
+
+
+def duration_label(seconds: float | None) -> str:
+    """'under 10 seconds', 'about 40 seconds', 'about 3 minutes'."""
+    if seconds is None:
+        return "not measured"
+    if seconds < 10:
+        return "under 10 seconds"
+    if seconds < 55:
+        return f"about {int(round(seconds, -1))} seconds"
+    minutes = seconds / 60
+    if minutes < 1.25:
+        return "about 1 minute"
+    return f"about {minutes:.0f} minutes" if minutes >= 3 else f"about {round(minutes * 2) / 2:g} minutes"
+
+
 class AppError(ValueError):
     """An error with a message meant for the person using the app."""
 
@@ -229,6 +266,32 @@ def listed_rules(text: str) -> list[dict[str, str]]:
             out.append({"id": f"derive:{d.get('column')}", "description": str(d.get("description", "")),
                         "rule": f"{d.get('column')} = {d.get('expression')}"})
     return out
+
+
+_BLOCK_HEADER = re.compile(r"^\s*\[")
+
+
+def remove_rule(text: str, rule_id: str) -> str:
+    """The TOML text without the ``[[rules]]`` block with this id (or the ``[[derive]]`` block ``derive:<column>``).
+
+    Everything else, comments included, stays as it is. Unknown ids leave the text unchanged."""
+    lines = text.splitlines(keepends=True)
+    starts = [i for i, line in enumerate(lines) if _BLOCK_HEADER.match(line)] + [len(lines)]
+    for start, end in zip(starts, starts[1:], strict=False):
+        kind = lines[start].strip()
+        if kind not in ("[[rules]]", "[[derive]]"):
+            continue
+        while end > start + 1 and (not lines[end - 1].strip() or lines[end - 1].lstrip().startswith("#")):
+            end -= 1          # comments and blank lines after the block belong to what follows
+        try:
+            block = tomllib.loads("".join(lines[start:end]))
+        except tomllib.TOMLDecodeError:
+            continue
+        found = (str(block["rules"][0].get("id")) if kind == "[[rules]]"
+                 else f"derive:{block['derive'][0].get('column')}")
+        if found == rule_id:
+            return "".join(lines[:start] + lines[end:])
+    return text
 
 
 # --- the rule form (no AI): picks from dropdowns become a TOML block ---------------------------
@@ -581,8 +644,8 @@ def make_client(provider: str, api_key: str = "", model: str = "", base_url: str
         if provider != "greenpt":
             raise AppError("the public demo only supports GreenPT")
         if not api_key.strip():
-            raise AppError("the public demo has no API key of its own: paste your own GreenPT key under "
-                           "'Assistant settings', or run the app locally")
+            raise AppError("the public demo has no API key of its own: paste your own GreenPT key in the "
+                           "key field, or run the app locally")
     if provider == "greenpt":
         base_url = GREENPT_BASE_URL
     elif not base_url.strip():
@@ -604,7 +667,7 @@ def make_client(provider: str, api_key: str = "", model: str = "", base_url: str
     except ImportError as exc:
         raise AppError('the AI assistant needs the "openai" package: pip install -e ".[app]"') from exc
     except RuntimeError as exc:
-        raise AppError(f"no API key: paste it in the password field or set {key_env} before starting "
+        raise AppError(f"no API key: paste it in the key field or set {key_env} before starting "
                        "the app") from exc
 
 

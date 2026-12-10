@@ -49,9 +49,9 @@ def start(ai: bool = False) -> AppTest:
     at.button(key="ex_students").click().run()
     assert metrics(at)["Columns"] == "10"
     button(at, "Continue").click().run()
+    assert headers(at)[0].startswith(f"{NAME}, how would you like")      # first the choice: own rules or AI
+    at.button(key="choose_ai" if ai else "choose_manual").click().run()
     assert headers(at)[0].startswith(f"{NAME}, which rules")
-    if ai:
-        at.radio(key="method").set_value("ai").run()
     return at
 
 
@@ -63,7 +63,16 @@ def check_rules(at: AppTest, toml: str | None = None) -> AppTest:
     return at
 
 
+def decide_rest(at: AppTest) -> AppTest:
+    """Reject every rule that has no decision yet (as a person would, one by one, on the review page)."""
+    session = at.session_state["session"]
+    for req in session.unresolved():
+        session.decide(req, "rejected", by="data owner", reason="not needed in this test")
+    return at.run()
+
+
 def generate(at: AppTest, rows: int = 1000, mode: str | None = None) -> AppTest:
+    decide_rest(at)
     button(at, "Continue to generate").click().run()
     if mode:
         at.selectbox(key="mode").set_value(mode).run()
@@ -96,6 +105,7 @@ def test_choices_stay_visible_as_orange_buttons():
     assert chosen.label == "Selected ✓" and chosen.disabled
     assert all(b.label == "Use this example" for b in at.button if b.key.startswith("ex_") and b.key != "ex_students")
     button(at, "Continue").click().run()
+    at.button(key="choose_manual").click().run()
     check_rules(at)
     assert not [b for b in at.button if b.label == "Accepted ✓"]
     button(at, "Accept all valid rules").click().run()
@@ -111,12 +121,23 @@ def test_welcome_needs_a_first_name():
 def test_manual_rules_review_and_synthesis():
     at = check_rules(start())
     assert metrics(at)["Awaiting approval"] == "9" and metrics(at)["Approved"] == "0"
-    # nothing can be generated with rules before a person approves them
-    button(at, "Continue to generate").click().run()
-    assert button(at, "Generate").label.endswith("with 0 approved rules")
-    button(at, "Back").click().run()
+    # every rule needs its own decision before the next step opens
+    assert button(at, "Continue to generate").disabled
+    assert "9 of 9 still need a decision" in texts(at)
     button(at, "Accept all valid rules").click().run()
     assert int(metrics(at)["Approved"]) >= 7
+    session = at.session_state["session"]
+    left = session.unresolved()
+    assert left and button(at, "Continue to generate").disabled      # the rules with a warning are still open
+    for req in left:                                                  # reject them one by one, with a reason
+        for v in session.current_versions(req):
+            at.text_input(key=f"rr_{v.key}_{v.version}").input("not needed").run()
+            at.button(key=f"rj_{v.key}_{v.version}").click().run()
+    assert not at.session_state["session"].unresolved()
+    assert any("Every rule has a decision" in x.value for x in at.success)
+    assert not button(at, "Continue to generate").disabled
+    at.button(key=f"reopen_{left[0]}").click().run()                  # a decision can be taken back
+    assert at.session_state["session"].unresolved() == [left[0]] and button(at, "Continue to generate").disabled
     generate(at)
     assert metrics(at)["Rows with a rule violation"] == "0"
     assert headers(at)[0] == f"{NAME}, your synthetic data is ready"
@@ -181,8 +202,13 @@ def test_rule_form_writes_the_toml():
 def test_mode_list_shows_registered_modes_and_hybrid_runs():
     at = check_rules(start())
     button(at, "Accept all valid rules").click().run()
+    decide_rest(at)
     button(at, "Continue to generate").click().run()
     assert list(at.selectbox(key="mode").options) == ["Fast", "Hybrid", "Max fidelity"]
+    shown = texts(at)
+    assert "Estimated time for 5,000 rows" in shown and "**Hybrid**  \nabout 20 seconds" in shown
+    assert "**Fast** (selected)  \nunder 10 seconds" in shown
+    assert "Public demo limit" not in shown                          # only the public demo has a row limit
     button(at, "Back").click().run()
     generate(at, mode="hybrid")
     m = metrics(at)
@@ -407,7 +433,7 @@ def test_duo_example_with_label_sharing_off_drafts_with_ai():
     button(at, "Get started").click().run()
     at.button(key="ex_duo").click().run()
     button(at, "Continue").click().run()
-    at.radio(key="method").set_value("ai").run()
+    at.button(key="choose_ai").click().run()
     assert at.session_state["share_labels"] is False and at.session_state["reqs"].strip()   # the defaults
     at.session_state["agent"] = RuleAgent(ScriptedClient(model))
     button(at, "Draft rules with AI").click().run()
@@ -435,12 +461,47 @@ def test_public_demo_mode_has_no_upload_no_local_server_and_caps_rows(monkeypatc
     assert "only uses the synthetic example data" in texts(at)
     at.button(key="ex_students").click().run()
     button(at, "Continue").click().run()
-    at.radio(key="method").set_value("ai").run()
+    at.button(key="choose_ai").click().run()
     assert at.radio(key="provider").options == [h.PROVIDERS["greenpt"]]
-    at.radio(key="method").set_value("manual").run()
+    assert "limit" not in texts(at).lower()                       # the row limit is only told where rows are chosen
+    at.button(key="change_method").click().run()
+    at.button(key="choose_manual").click().run()
     check_rules(at)
+    decide_rest(at)
     button(at, "Continue to generate").click().run()
+    assert "Public demo limit." in texts(at) and "At most 10,000 generated rows" in texts(at)
     at.number_input(key="rows").set_value(50_000).run()          # Fast allows the official size
     at.selectbox(key="mode").set_value("max_fidelity").run()     # a slow mode is capped
     assert at.number_input(key="rows").value == h.DEMO_MAX_ROWS_OTHER
     assert "Public demo." in texts(at)
+
+
+def test_the_method_choice_says_that_no_ai_handles_the_data_and_ai_asks_for_the_key(monkeypatch):
+    monkeypatch.delenv("GREENPT_API_KEY", raising=False)
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    at.text_input(key="name_input").input(NAME)
+    button(at, "Get started").click().run()
+    at.button(key="ex_students").click().run()
+    button(at, "Continue").click().run()
+    assert "No AI handles your data." in texts(at)
+    assert {b.label for b in at.button} >= {"Write my own rules", "Use the AI assistant"}
+    at.button(key="choose_ai").click().run()
+    key = at.text_input(key="api_key_greenpt")                       # asked for at once, not inside the settings
+    assert "(required)" in key.label and "Without a key the assistant cannot draft rules" in texts(at)
+    key.input("a-key").run()
+    assert "Without a key" not in texts(at)
+    at.button(key="change_method").click().run()
+    assert headers(at)[0].startswith(f"{NAME}, how would you like")
+
+
+def test_a_listed_rule_is_removed_with_its_cross():
+    at = start()
+    before = h.listed_rules(at.session_state["rules_toml"])
+    gone = before[1]["id"]
+    assert at.button(key=f"rm_{gone}").label == "×"
+    at.button(key=f"rm_{gone}").click().run()
+    after = h.listed_rules(at.session_state["rules_toml"])
+    assert [r["id"] for r in after] == [r["id"] for r in before if r["id"] != gone]
+    assert not [b for b in at.button if b.key == f"rm_{gone}"]
+    check_rules(at)
+    assert gone not in at.session_state["session"].requirements
