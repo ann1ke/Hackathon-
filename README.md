@@ -228,6 +228,8 @@ pyproject.toml              Package and dependencies
 requirements.txt            Streamlit Cloud installation
 run.sh, run.bat             One-command local launchers
 launch_app.py               Shared launcher setup and startup
+LICENSE, NOTICE.md          EUPL-1.2 licence and attribution
+PRIVACY.md                  Privacy notice for the hosted demo
 ```
 
 ## Limitations and responsible use
