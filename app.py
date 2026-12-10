@@ -181,6 +181,7 @@ def load_example(key: str) -> pd.DataFrame:
 def select_data(data: pd.DataFrame, name: str, example_key: str | None) -> None:
     """Use this dataset; start the rule texts from the example's rules, or from a short template."""
     ss.data, ss.data_name, ss.example_key = data, name, example_key
+    ss.data_check = h.check_columns(data)   # warnings only: the data is used as it is
     reset_rules()
     example = h.EXAMPLES.get(example_key) if example_key else None
     ss.rules_toml = (h.rules_template(data, example=False) + "\n" + example.rules_file.read_text()) if example \
@@ -237,6 +238,21 @@ def page_welcome() -> None:
 
 # --- 1. data ------------------------------------------------------------------------------------
 
+def data_check_box() -> None:
+    """Format warnings about the columns. They never block anything and the data is not changed."""
+    problems = ss.get("data_check") or []
+    with st.container(border=True):
+        st.markdown("**Data check**")
+        if not problems:
+            st.caption("No format problems found.")
+            return
+        st.caption(f"{len(problems)} of {len(ss.data.columns)} columns have a format that can make the synthetic "
+                   "data slow, wrong or risky. You can continue: nothing is changed or removed.")
+        table = pd.DataFrame(problems)
+        table["problem"] = table["problem"] + ". " + table["why"]
+        st.dataframe(table[["column", "problem", "suggestion"]], hide_index=True, width="stretch")
+
+
 def page_data() -> None:
     st.header(f"Hi {ss.name}, which data would you like to use?")
     if h.DEMO:   # the public demo only works with the synthetic examples: no one's real data reaches it
@@ -280,6 +296,7 @@ def page_data() -> None:
             m[2].metric("Empty cells", f"{data.isna().mean().mean():.0%}")
             with st.expander("Preview the first rows"):
                 st.dataframe(data.head(20), width="stretch")
+        data_check_box()
     nav(forward=2, disabled=data is None)
 
 
@@ -746,7 +763,9 @@ def page_generate() -> None:
                 lock.release()
         session.audit.record("synthesised", BY, mode=ss.mode, rows=rows, seed=seed, rules=report["rules"],
                              rows_with_violation=report["rows_with_violation"],
-                             spmse_mean=report["quality"]["mean"])
+                             spmse_mean=report["quality"]["mean"],
+                             data_check=[{"column": c["column"], "problem": c["problem"]}
+                                         for c in ss.get("data_check") or []])
         ai = ss.method == "ai"
         settings = {"dataset": ss.data_name, "original_rows": len(ss.data), "columns": list(map(str, ss.data.columns)),
                     "mode": ss.mode, "rows": rows, "seed": seed, "approver": BY, "rule_coverage": coverage,
@@ -754,7 +773,8 @@ def page_generate() -> None:
                                   if ai and ss.get("agent") else "off (rules written by hand)"),
                     "privacy": ("names and types" + (" + frequent labels" if ss.share_labels else "")) if ai
                     else "no AI"}
-        full = h.build_report(session, report, before, settings, session.export_spec(strict=False))
+        full = h.build_report(session, report, before, settings, session.export_spec(strict=False),
+                              ss.get("data_check"))
         ss.results = {"synthetic": synthetic, "report": report, "before": before, "coverage": coverage,
                       "rules_toml": session.export_toml(strict=False), "full": full}
         ss.step = 5

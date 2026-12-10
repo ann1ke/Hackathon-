@@ -187,6 +187,77 @@ def read_csv(file: bytes | io.IOBase | str | Path) -> pd.DataFrame:
     return data
 
 
+# --- data check: column formats that make synthesis slow, wrong or risky (warnings only) -------
+
+_TIME = r"(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?"
+_ISO_DATE = re.compile(rf"^\d{{4}}[-/]\d{{1,2}}[-/]\d{{1,2}}{_TIME}$")
+_LOCAL_DATE = re.compile(rf"^(\d{{1,2}})[-/.](\d{{1,2}})[-/.](?:\d{{4}}|\d{{2}}){_TIME}$")
+_TEXT_NUMBER = re.compile(r"^(?:[€$£]|EUR|USD)?\s*[-+]?\d{1,3}(?:[., ]?\d{3})*(?:[.,]\d+)?\s*(?:%|[€$£]|EUR|USD)?$",
+                          re.IGNORECASE)
+_YES_NO = {"yes": True, "y": True, "true": True, "t": True, "1": True, "ja": True, "j": True,
+           "no": False, "n": False, "false": False, "f": False, "0": False, "nee": False}
+_DATE_WHY = ("Dates are treated as categories: slow, and dates come out inconsistent (for example a discharge "
+             "before an admission).")
+_DATE_FIX = "Convert them to numbers (for example days since a fixed date) before uploading."
+CHECK_SHARE = 0.95       # a column 'looks like' dates or numbers when this share of its values does
+CHECK_SAMPLE = 5_000     # values looked at per column
+
+
+def _column_problem(series: pd.Series, rows: int) -> tuple[str, str, str] | None:
+    """(problem, why, suggestion) for one column, or None. Messages never quote a value of the data."""
+    present = series.dropna()
+    if len(present) < 0.05 * rows:
+        return ("Almost empty", f"{1 - len(present) / rows:.0%} of the values are missing. Adds nothing; costs time.",
+                "Consider removing it.")
+    if present.nunique() == 1:
+        return "Constant", "Every value is the same. Adds nothing; costs time.", "Consider removing it."
+    if pd.api.types.is_numeric_dtype(series) or pd.api.types.is_datetime64_any_dtype(series):
+        return None   # numbers (and true/false) are what synthpop-py handles best
+    text = present.astype(str).str.strip()
+    if len(text) > CHECK_SAMPLE:
+        text = text.sample(CHECK_SAMPLE, random_state=0)
+    if text.str.match(_ISO_DATE).mean() >= CHECK_SHARE:
+        return "Dates stored as text (year-month-day)", _DATE_WHY, _DATE_FIX
+    parts = text.str.extract(_LOCAL_DATE)
+    if parts[0].notna().mean() >= CHECK_SHARE:
+        first, second = (pd.to_numeric(parts[i]).max() > 12 for i in (0, 1))
+        order = ("the order is clear: day first" if first and not second else
+                 "the order is clear: month first" if second and not first else
+                 "the order is mixed or invalid" if first else
+                 "the order is ambiguous: no value has a day above 12, so day and month cannot be told apart")
+        return f"Dates stored as text ({order})", _DATE_WHY, _DATE_FIX
+    if text.str.match(_TEXT_NUMBER).mean() >= CHECK_SHARE:
+        return ("Numbers stored as text", "Treated as categories instead of numbers (for example because of a "
+                "currency sign, a percent sign or a decimal comma).",
+                "Store plain numbers (1234.56) before uploading.")
+    meanings = text.str.casefold().map(_YES_NO)
+    if meanings.notna().all() and text.nunique() > meanings.nunique():
+        return ("Inconsistent yes/no", f"{text.nunique()} spellings of yes and no are split into separate "
+                "categories.", "Use one spelling for yes and one for no.")
+    distinct = present.nunique()
+    if text.str.len().median() > 40 and distinct > max(20, 0.1 * rows):
+        return "Free text", "synthpop-py does not support free text.", "Remove it, or replace it by categories."
+    if distinct >= 0.9 * rows:
+        return ("ID-like column", "Almost every row has its own value. Slow, adds nothing, and can identify "
+                "people.", "Consider removing it.")
+    return None
+
+
+def check_columns(df: pd.DataFrame) -> list[dict[str, str]]:
+    """Warnings about column formats that make synthesis slow, wrong or risky. Nothing is changed.
+
+    One entry per column with a problem: ``{"column", "problem", "why", "suggestion"}``. Text columns are
+    checked for dates, numbers, yes/no spellings, free text and identifiers; every column for being
+    constant or almost empty. The messages hold counts and shares only, never a value of the data.
+    """
+    out = []
+    for column in df.columns:
+        found = _column_problem(df[column], len(df))
+        if found:
+            out.append({"column": str(column), "problem": found[0], "why": found[1], "suggestion": found[2]})
+    return out
+
+
 # --- rules as TOML (no AI) ---------------------------------------------------------------------
 
 RULES_HEADER = """\
@@ -747,11 +818,13 @@ def privacy_table(report: Mapping[str, Any], before: Mapping[str, Any] | None) -
 # --- report and downloads ----------------------------------------------------------------------
 
 def build_report(session: RuleSession, report: Mapping[str, Any], before: Mapping[str, Any] | None,
-                 settings: Mapping[str, Any], rules_spec: Mapping[str, Any]) -> dict[str, Any]:
+                 settings: Mapping[str, Any], rules_spec: Mapping[str, Any],
+                 data_check: list[dict[str, str]] | None = None) -> dict[str, Any]:
     """Everything needed to reproduce and audit a run. Contains no data rows and no API key."""
     events = session.audit.events
     return {
         "settings": dict(settings),
+        "data_check": list(data_check or []),   # format warnings about the uploaded columns (check_columns)
         "requirements": [{"id": r.id, "text": r.text, "status": session.requirement_status(r.id)}
                          for r in session.requirements.values()],
         "approved_rules": dict(rules_spec),
@@ -808,7 +881,11 @@ def report_markdown(full: Mapping[str, Any]) -> str:
                   "|---|" + "---:|" * (len(table.columns) - 1)]
         lines += ["| " + " | ".join(str(v) for v in row) + " |" for row in table.itertuples(index=False)]
         lines += ["", PRIVACY_NOTE, ""]
-    lines += ["## Requirements", ""]
+    lines += ["## Data check", ""]
+    checks = full.get("data_check", [])
+    lines += [f"- **{c['column']}**: {c['problem']}. {c['why']} {c['suggestion']}" for c in checks] \
+        or ["No format problems found."]
+    lines += ["", "## Requirements", ""]
     lines += [f"- **{r['id']}** ({r['status']}): {r['text']}" for r in full["requirements"]]
     lines += ["", f"The full audit log ({len(full['audit_log']['events'])} hash-chained events) is in the JSON report."]
     return "\n".join(lines) + "\n"
