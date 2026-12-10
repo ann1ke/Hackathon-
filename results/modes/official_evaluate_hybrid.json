@@ -1,0 +1,77 @@
+[
+  {
+    "label": "hybrid",
+    "rows": 50000,
+    "rules": [
+      {
+        "rule": "1",
+        "description": "Birth city lies in birth country",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "2",
+        "description": "Age difference matches both ages",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "3.1",
+        "description": "Previous crime not after current crime",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "3.2",
+        "description": "Release not before current crime",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "4",
+        "description": "Max 10 years; empty if unsolved",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "5",
+        "description": "Minors max 5 years, with exception",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "6.1",
+        "description": "No evidence if unsolved",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "6.2",
+        "description": "Bullets/ballistics only with firearm",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "6.3",
+        "description": "No confession if mentally disturbed",
+        "violations": 0,
+        "percentage": 0.0
+      },
+      {
+        "rule": "6.4",
+        "description": "Confession only if record complete",
+        "violations": 0,
+        "percentage": 0.0
+      }
+    ],
+    "rows_with_violation": 0,
+    "percentage_rows_with_violation": 0.0,
+    "spmse": {
+      "pairs": 253,
+      "mean": 8.124,
+      "median": 5.449,
+      "p90": 20.195,
+      "max": 28.45
+    }
+  }
+]

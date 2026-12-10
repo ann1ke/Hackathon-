@@ -23,7 +23,7 @@ baseline was 21.92), so always compare each mode with the baseline of the same r
 
 ## Modes: quality against cost
 
-`synthesise(data, rules, mode="fast" | "balanced" | "max_fidelity", n=None, seed=None)` returns
+`synthesise(data, rules, mode="fast" | "hybrid" | "max_fidelity", n=None, seed=None)` returns
 `(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered
 there with `register_mode`, so the app lists them. **No mode returns an exact copy of a real record**: such rows are
 replaced by newly generated ones. Near-copies (one column differs from a real record) are replaced too when they are
@@ -33,19 +33,26 @@ the closest real record).
 `fast` is the core constraint-aware engine. The other modes let it generate a larger pool of rule-valid rows and keep the
 rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a guard that
 keeps the distance to real records where the engine has it. `max_fidelity` builds half of its pool with smoother
-trees, which makes it both more accurate and further from the real records.
+trees, which makes it both more accurate and further from the real records. `hybrid` builds a quarter of the same
+pool with calibrated trees: the lowest S_pMSE against the original data, at about @@pair.slow@@ times the time, and
+about @@pair.hold_worse@@% worse than `max_fidelity` on unseen data.
 
 | 50,000 rows, 5 seeds | S_pMSE mean | violating rows | exact copies | near-copies per 50,000 | closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | seconds |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | baseline (synthpop-py defaults) | @@baseline.mean0@@ | @@baseline.viol@@ | @@baseline.exact@@ | @@baseline.near@@ | @@baseline.p05@@ | @@baseline.hold0@@ | @@baseline.sec@@ |
 | `fast` | @@fast.mean0@@ | **0** | **0** | @@fast.near@@ | @@fast.p05@@ | @@fast.hold0@@ | @@fast.sec@@ |
-| `balanced` | @@balanced.mean0@@ | **0** | **0** | @@balanced.near@@ | @@balanced.p05@@ | @@balanced.hold0@@ | @@balanced.sec@@ |
-| `max_fidelity` | **@@max_fidelity.mean0@@** | **0** | **0** | @@max_fidelity.near@@ | @@max_fidelity.p05@@ | @@max_fidelity.hold0@@ | @@max_fidelity.sec@@ |
+| `hybrid` | **@@hybrid.mean0@@** | **0** | **0** | @@hybrid.near@@ | @@hybrid.p05@@ | @@hybrid.hold0@@ | ≈ @@hybrid.sec_est@@ |
+| `max_fidelity` | @@max_fidelity.mean0@@ | **0** | **0** | @@max_fidelity.near@@ | @@max_fidelity.p05@@ | **@@max_fidelity.hold0@@** | @@max_fidelity.sec@@ |
+
+The `hybrid` row was measured in a separate run on another machine (`results/modes/hybrid_runs.json`); the paired
+comparison with `max_fidelity` on one runner is in [results/hybrid_pool.csv](results/hybrid_pool.csv)
+(S_pMSE @@pair.hybrid.full@@ against @@pair.mf.full@@, holdout @@pair.hybrid.hold@@ against @@pair.mf.hold@@).
 
 Read this table with three things in mind:
 
 - **The selection step uses the one- and two-way tables of the original data,** the same kind of table S_pMSE
-  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
+  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting:
+  `max_fidelity` is the best there, and `hybrid` buys part of its lower official score with a worse holdout score.
 - **Near-copies** are removed only where copies and near-copies are rare (at most 1% of the rows); on data with few
   or coarse columns they are counted and reported instead.
 - **These are signals, not a privacy guarantee.**

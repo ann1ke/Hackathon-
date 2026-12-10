@@ -1,4 +1,4 @@
-"""Fill docs/templates/modes.template.md (-> docs/modes.md) and the README block with the numbers of runs.json."""
+"""Fill docs/templates/modes.template.md (-> docs/modes.md) and the README block with the numbers of the runs."""
 
 from __future__ import annotations
 
@@ -62,6 +62,10 @@ def tokens(runs: list[dict]) -> dict[str, str]:
         g = d[(d["method"] == method) & (d["split"].isna() == full)]
         return float(g[column].mean())
 
+    if "hybrid.mem" in out:   # hybrid was timed on another machine: max_fidelity's time x the paired ratio
+        pair = pd.read_csv(ROOT / "results" / "hybrid_pool.csv")
+        pair = pair[pair["split"] == "full"].groupby("percent")["seconds"].mean()
+        out["hybrid.sec_est"] = f"{float(out['max_fidelity.sec']) * pair[25] / pair[0]:.0f}"
     h_fast = mean("fast", "holdout_spmse_mean", False)
     h_cc = mean("calibrated_cart", "holdout_spmse_mean", False)
     first_fast = d[(d["method"] == "fast") & d["split"].isna()].iloc[0]
@@ -69,7 +73,7 @@ def tokens(runs: list[dict]) -> dict[str, str]:
     if (d["method"] == "max_fidelity").any():
         first_mf = d[(d["method"] == "max_fidelity") & d["split"].isna()].iloc[0]
         by_split = d[d["split"].notna()].pivot_table(index="split", columns="method", values="holdout_spmse_mean")
-        modes = d[d["method"].isin(["fast", "balanced", "max_fidelity"])]
+        modes = d[d["method"].isin(["fast", "hybrid", "max_fidelity"])]
         out |= {
             "mf_slow": f"{first_mf['seconds'] / first_fast['seconds']:.0f}",
             "mf_hold_wins_base": str(int((by_split["max_fidelity"] < by_split["baseline"]).sum())),
@@ -85,7 +89,8 @@ def tokens(runs: list[dict]) -> dict[str, str]:
 
 def official_table(official: list[dict]) -> str:
     """Per-rule counts of DUO's scripts/evaluate.py at the official seed: baseline and the three modes, one run each."""
-    shown = [o for o in official if o["label"] in ("baseline", "fast", "balanced", "max_fidelity")]
+    order = ("baseline", "fast", "hybrid", "max_fidelity")
+    shown = sorted((o for o in official if o["label"] in order), key=lambda o: order.index(o["label"]))
     head = "| Rule (DUO's rulecheck) | " + " | ".join(
         "baseline (synthpop-py defaults)" if o["label"] == "baseline" else f"`{o['label']}`" for o in shown) + " |"
     lines = [head, "|---|" + "---:|" * len(shown)]
@@ -101,6 +106,32 @@ def official_table(official: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def all_runs() -> list[dict]:
+    """The benchmark runs plus the later runs of ``hybrid``; the retired ``balanced`` mode is left out."""
+    runs = json.loads((ROOT / "results" / "modes" / "runs.json").read_text())
+    runs = [r for r in runs if r["method"] != "balanced"]
+    return runs + json.loads((ROOT / "results" / "modes" / "hybrid_runs.json").read_text())
+
+
+def paired_tokens() -> dict[str, str]:
+    """results/hybrid_pool.csv: ``max_fidelity`` (0%) and ``hybrid`` (25% calibrated rows) on the same runner."""
+    d = pd.read_csv(ROOT / "results" / "hybrid_pool.csv")
+    full, half = d[d["split"] == "full"], d[d["split"] != "full"]
+    out: dict[str, str] = {}
+    for percent, name in ((0, "mf"), (10, "p10"), (25, "hybrid")):
+        f, h = full[full["percent"] == percent], half[half["percent"] == percent]
+        out |= {f"pair.{name}.full": f"{f['full_or_train'].mean():.2f}",
+                f"pair.{name}.train": f"{h['full_or_train'].mean():.1f}",
+                f"pair.{name}.hold": f"{h['holdout'].mean():.1f}", f"pair.{name}.sec": f"{f['seconds'].mean():.0f}"}
+    hold = half.pivot(index="split", columns="percent", values="holdout")
+    ratio = full[full["percent"] == 25]["seconds"].mean() / full[full["percent"] == 0]["seconds"].mean()
+    out |= {"pair.hold_worse": f"{100 * (hold[25].mean() / hold[0].mean() - 1):.0f}",
+            "pair.hold_worse_splits": str(int((hold[25] > hold[0]).sum())), "pair.splits": str(len(hold)),
+            "pair.slow": f"{ratio:.1f}", "pair.runs": str(len(d)),
+            "pair.bad": str(int(d[["copies", "violations"]].to_numpy().sum()))}
+    return out
+
+
 def extra_tokens() -> dict[str, str]:
     """Numbers of the development experiments and of the second dataset."""
     from experiments import summary
@@ -108,6 +139,8 @@ def extra_tokens() -> dict[str, str]:
     out: dict[str, str] = {}
     prov = json.loads((ROOT / "results" / "modes" / "provenance.json").read_text())
     official = json.loads((ROOT / "results" / "modes" / "official_evaluate.json").read_text())
+    official += json.loads((ROOT / "results" / "modes" / "official_evaluate_hybrid.json").read_text())
+    out |= paired_tokens()
     dirty = " + local changes" if prov["code_changed_since_commit"] else ""
     out |= {"prov.commit": prov["code_commit"][:10] + dirty,
             "prov.challenge": prov["challenge_commit"][:10], "prov.sha256": prov["input_sha256"],
@@ -132,7 +165,10 @@ def extra_tokens() -> dict[str, str]:
 
 
 def main() -> int:
-    runs = json.loads((ROOT / "results" / "modes" / "runs.json").read_text())
+    from report_modes import write_report
+
+    runs = all_runs()
+    write_report(runs, ROOT / "results" / "modes")   # benchmark.md with the same runs as this document
     values = tokens(runs) | extra_tokens()
     template = (ROOT / "docs" / "templates" / "modes.template.md").read_text(encoding="utf-8")
     missing = sorted({t for t in re.findall(r"@@([\w.]+)@@", template) if t not in values})

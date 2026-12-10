@@ -1,4 +1,6 @@
-"""The balanced and max_fidelity modes (through the shared synthesise()), the calibrator, privacy signals."""
+"""The hybrid and max_fidelity modes (through the shared synthesise()), the calibrator, privacy signals."""
+
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -34,12 +36,12 @@ def rules():
 def test_modes_are_registered_in_the_shared_api():
     modes = available_modes()
     assert list(modes)[0] == "fast"                       # the default stays the first
-    assert list(modes) == ["fast", "balanced", "max_fidelity"]
+    assert list(modes) == ["fast", "hybrid", "max_fidelity"]
     assert set(MODES) == set(modes) - {"fast"}
-    assert modes["max_fidelity"].label == "Max fidelity" and modes["balanced"].description
+    assert modes["max_fidelity"].label == "Max fidelity" and modes["hybrid"].description
 
 
-@pytest.mark.parametrize("mode", ["fast", "balanced", "max_fidelity"])
+@pytest.mark.parametrize("mode", ["fast", "hybrid", "max_fidelity"])
 def test_every_mode_follows_the_rules(data, rules, mode):
     syn, report = synthesise(data, rules, mode=mode, n=1000, seed=1)
     assert syn.shape == (1000, data.shape[1]) and list(syn.columns) == list(data.columns)
@@ -60,8 +62,8 @@ def test_fast_is_the_plain_engine_without_its_copies(data, rules):
 
 
 def test_same_seed_same_data_and_default_n(data, rules):
-    a, _ = synthesise(data, rules, mode="balanced", seed=5)
-    b, _ = synthesise(data, rules, mode="balanced", seed=5)
+    a, _ = synthesise(data, rules, mode="hybrid", seed=5)
+    b, _ = synthesise(data, rules, mode="hybrid", seed=5)
     assert len(a) == len(data)
     pd.testing.assert_frame_equal(a, b)
 
@@ -161,8 +163,9 @@ def test_enforcement_counts_cover_every_engine_and_replacement_batches(data, rul
 
     wide = data.assign(**{f"noise{i}": np.random.default_rng(i).normal(size=len(data)) for i in range(3)})
     _, mixed = synthesise(wide, rules, mode="max_fidelity", n=300, seed=5)
-    _, single = synthesise(wide, rules, mode="balanced", n=300, seed=5)
-    assert mixed["details"]["engines"] == 2 and single["details"]["engines"] == 1
+    _, hybrid = synthesise(wide, rules, mode="hybrid", n=300, seed=5)
+    assert mixed["details"]["engines"] == 2 and hybrid["details"]["engines"] == 3   # + the calibrated engine
+    assert hybrid["details"]["pool_rows"] == mixed["details"]["pool_rows"]          # same pool size
     assert mixed["details"]["pool_rows"] == 300 * MODES["max_fidelity"].oversample
     assert mixed["replacement"] == {"batches": 0, "rows_generated": 0, "enforcement": []}
 
@@ -172,3 +175,16 @@ def test_enforcement_counts_cover_every_engine_and_replacement_batches(data, rul
     assert report["privacy"]["exact_copies_removed"] > 0
     assert report["replacement"]["batches"] == report["privacy"]["replacement_rounds"] > 0
     assert report["replacement"]["rows_generated"] > 0
+
+
+def test_hybrid_replaces_a_quarter_of_the_pool_with_calibrated_rows(data, rules):
+    assert MODES["hybrid"] == replace(MODES["max_fidelity"], calibrated_percent=25)
+    syn, details = run_profile(data, rules, 500, 4, MODES["hybrid"])
+    assert details["engines"] == 3 and details["pool_rows"] == 500 * 8      # the pool is not larger
+    assert len(syn) == 500 and not rules.violations(syn).any().any()
+    odd, odd_details = run_profile(data, rules, 333, 4, replace(MODES["hybrid"], oversample=3, calibrated_percent=10))
+    assert odd_details["pool_rows"] == 999 and len(odd) == 333             # shares add up when they do not divide
+    with pytest.raises(ValueError, match="calibrated_percent"):
+        run_profile(data, rules, 100, 1, replace(MODES["hybrid"], calibrated_percent=100))
+    with pytest.raises(ValueError, match="selection step"):
+        run_profile(data, rules, 100, 1, Profile(calibrated_percent=25))

@@ -46,7 +46,7 @@ def demo_mode(env: Mapping[str, str] | None = None, root: Path = ROOT) -> bool:
 
 DEMO = demo_mode()
 # In the demo, rows are capped so one visitor cannot exhaust the shared server (Max fidelity at 50,000 rows
-# takes ~150 s and ~0.9 GB; Fast at 50,000 rows ~15 s and ~0.3 GB).
+# takes ~150 s and ~0.9 GB, Hybrid about twice as long; Fast at 50,000 rows ~15 s and ~0.3 GB).
 DEMO_MAX_ROWS = {"fast": 50_000}
 DEMO_MAX_ROWS_OTHER = 10_000
 MAX_ROWS = 200_000

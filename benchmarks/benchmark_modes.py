@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEEDS = [2834727, 42, 123, 2026, 3407]
 SPLITS = [1901, 7, 99, 2024, 555]
 UNTOUCHED_SPLITS = [99, 2024, 555]   # never used while choosing the mode settings
-METHODS = ["baseline", "fast", "balanced", "max_fidelity", "calibrated_cart"]
+METHODS = ["baseline", "fast", "hybrid", "max_fidelity", "calibrated_cart"]
 
 
 def one(args) -> dict:
