@@ -52,6 +52,11 @@ st.html(f"""<style>
 @keyframes page-in {{from {{opacity: 0; transform: translateY(6px);}} to {{opacity: 1; transform: none;}}}}
 [class*="st-key-page-"] {{animation: page-in .35s ease-out both;}}
 .st-key-scroll-top {{display: none;}}
+/* a choice that was made stays visible: "Selected" example and "Accepted" rules are filled orange buttons */
+[class*="st-key-accepted_"] button, [class*="st-key-ex_"] button:disabled {{
+    background: {ACCENT} !important; border-color: {ACCENT} !important; color: #FFFFFF !important;
+    opacity: 1 !important; cursor: default !important;}}
+[class*="st-key-accepted_"] button *, [class*="st-key-ex_"] button:disabled * {{color: #FFFFFF !important;}}
 @media (prefers-reduced-motion: reduce) {{[class*="st-key-page-"] {{animation: none;}}}}
 .steps {{display: flex; gap: .75rem; list-style: none; padding: 0 !important; margin: 0 0 2.25rem 0 !important;}}
 .steps li {{flex: 1; display: flex; align-items: center; gap: .5rem; padding-top: .7rem; font-size: .9rem;
@@ -249,11 +254,15 @@ def page_data() -> None:
         with col.container(border=True, height="stretch"):
             st.markdown(f"**{example.title}**")
             st.caption(example.blurb)
-            if st.button("Use this example", key=f"ex_{key}", width="stretch"):
+            chosen = ss.get("data") is not None and ss.get("example_key") == key
+            if st.button("Selected ✓" if chosen else "Use this example", key=f"ex_{key}", width="stretch",
+                         type="primary" if chosen else "secondary", disabled=chosen):
                 try:
                     select_data(load_example(key), example.label, key)
                 except Exception as exc:  # noqa: BLE001
                     fail(exc)
+                else:
+                    st.rerun()  # show this example as selected at once
 
     data = ss.get("data")
     if data is not None:
@@ -479,6 +488,8 @@ def show_version(req, v) -> None:
     if v.rule is not None and v.rule.assumptions:
         st.caption("Assumptions: " + " · ".join(v.rule.assumptions))
     if h.version_status(v) == "approved":
+        a, _ = st.columns([1, 4])
+        a.button("Accepted ✓", key=f"accepted_{v.key}_{v.version}", type="primary", disabled=True, width="stretch")
         return
     codes = h.warning_codes(v)
     ack = st.checkbox(f"I accept the warnings ({', '.join(codes)})", key=f"ack_{v.key}_{v.version}") \
