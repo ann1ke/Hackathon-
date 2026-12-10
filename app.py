@@ -21,7 +21,7 @@ import app_helpers as h
 from synthpop_constraints.agent import Answer, ApprovalError, PrivacyViolation, RuleAgent, RuleSession
 from synthpop_constraints.api import SynthesisInputError, available_modes, synthesise
 
-st.set_page_config(page_title="Synthetic data with business rules", layout="centered",
+st.set_page_config(page_title="Orda · Synthetic data with business rules", layout="centered",
                    initial_sidebar_state="collapsed")
 ss = st.session_state
 
@@ -210,7 +210,7 @@ def privacy_note() -> str:
 def page_welcome() -> None:
     st.write("")
     st.html('<p class="eyebrow">OneGov #3 · Challenge 3</p>')
-    st.title("Synthetic data that follows your business rules")
+    st.title("Orda: synthetic data that follows your business rules")
     st.html('<p class="lead">Make a realistic, synthetic copy of a sensitive dataset, one that also respects the '
             "rules your data has to follow. You stay in control: no rule is used until you approve it.</p>")
     for col, (title, text) in zip(st.columns(3), [

@@ -1,6 +1,8 @@
-# synthpop-constraints
+# Orda
 
-**Generate logically valid synthetic data with DUO’s synthpop-py — and measure the statistical cost of enforcing business rules.**
+**Orda generates logically valid synthetic data with DUO’s synthpop-py — and measures the statistical cost of enforcing business rules.**
+
+Orda is the app and engine in this repository; the Python package is called `synthpop-constraints`.
 
 OneGov AI Hackathon Series, Edition #3 · Challenge 3: Synthetic data rules! · Team Leiden Larpers · 9–10 December 2026
 
