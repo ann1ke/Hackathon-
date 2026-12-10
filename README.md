@@ -76,7 +76,7 @@ python -m pip install -e ".[app]" "synthpop-py==1.0.0"
 python -m streamlit run app.py
 ```
 
-Open [localhost:8501](http://localhost:8501). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose Fast, Hybrid or Max Fidelity, and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
+Open [localhost:8501](http://localhost:8503). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose Fast, Hybrid or Max Fidelity, and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
 
 ## Add a business rule
 
