@@ -1,6 +1,6 @@
 # Orda
 
-**Orda generates logically valid synthetic data with DUO’s synthpop-py — and measure the statistical cost of enforcing business rules.**
+**Orda generates logically valid synthetic data with DUO’s synthpop-py — and measures the statistical cost of enforcing business rules.**
 
 Orda is the app and engine in this repository; the Python package is called `synthpop-constraints`.
 
