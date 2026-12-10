@@ -339,3 +339,16 @@ def test_time_estimates_grow_with_rows_and_follow_the_benchmark():
         "not measured", "under 10 seconds", "about 20 seconds", "about 1 minute", "about 2.5 minutes",
         "about 5 minutes"]
     assert "10,000" in h.demo_limit_note() and "50,000 in Fast" in h.demo_limit_note()
+
+
+def test_claim_kind_tells_duplicates_from_permissions():
+    dup = ("Already implemented by existing rule 3.1 in the rule set: identical constraint (date_previous <= "
+           "date_crime when the previous date is filled).")
+    perm = ("'DNA', 'fingerprints' and 'witnesses' are always allowed' is a permission, not a restriction: it rules "
+            "out no row. It only matters as context for the other evidence rules (6.2-6.4), which already permit "
+            "these values.")
+    assert h.claim_kind(dup) == ("duplicate", "3.1")
+    assert h.claim_kind(perm) == ("permission", None)
+    assert h.claim_kind("It is about the whole table, not a row.") == (None, None)
+    assert h.claim_label("duplicate", "3.1") == "Duplicate of 3.1"
+    assert h.claim_label(None, None) is None

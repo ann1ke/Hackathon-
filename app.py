@@ -142,8 +142,8 @@ def note(text: str) -> None:
         st.markdown(text)
 
 
-def badge(status: str) -> str:
-    return f'<span class="badge {h.status_tone(status)}">{html.escape(h.status_label(status))}</span>'
+def badge(status: str, label: str | None = None) -> str:
+    return f'<span class="badge {h.status_tone(status)}">{html.escape(label or h.status_label(status))}</span>'
 
 
 def step_indicator(current: int) -> None:
@@ -448,6 +448,9 @@ def rules_with_ai() -> None:
 def draft_with_ai() -> None:
     try:
         items = h.parse_requirements(ss.reqs)
+        if "session" in ss and h.requirements_changed(ss.session, items):
+            for key in ("session", "results", "turn_note"):  # the review shows exactly the rules in the text
+                ss.pop(key, None)                                 # box: a changed text is a fresh start
         if "session" not in ss:
             tables, aliases = h.parse_tables_text(ss.tables)
             ss.session = RuleSession(ss.data, dataset_name=ss.data_name, tables=tables, aliases=aliases,
@@ -568,7 +571,7 @@ def show_version(req, v) -> None:
     codes = h.warning_codes(v)
     ack = st.checkbox(f"I accept the warnings ({', '.join(codes)})", key=f"ack_{v.key}_{v.version}") \
         if codes else True
-    a, e, r, _ = st.columns([1, 1, 1, 2])
+    a, e, r, rv = st.columns([1, 1, 1, 2])
     if a.button("Accept", key=f"ap_{v.key}_{v.version}", disabled=not v.report.ok or not ack,
                 width="stretch"):
         try:
@@ -595,21 +598,29 @@ def show_version(req, v) -> None:
                 st.rerun()
             except Exception as exc:  # noqa: BLE001
                 fail(exc)
-    with r.popover("Reject", width="stretch"):
-        reason = st.text_input("Why? (required, kept in the audit log)", key=f"rr_{v.key}_{v.version}")
-        if st.button("Reject", key=f"rj_{v.key}_{v.version}", disabled=not reason.strip()):
-            session.reject(v.key, by=BY, reason=reason)
-            if not session.current_versions(req.id) and not session.open_questions(req.id):
-                session.decide(req.id, "rejected", by=BY, reason=reason)   # nothing left of it: that is the decision
-            st.rerun()
-        if ss.method == "ai" and st.button("Reject and let the assistant revise", key=f"rv_{v.key}_{v.version}",
-                                           disabled=not reason.strip()):
-            agent_turn(lambda s, fb: ss.agent.revise(s, fb, by=BY), {req.id: reason})
+    r.button("Reject", key=f"rj_{v.key}_{v.version}", on_click=reject_requirement, args=(req.id,),
+             width="stretch")
+    if ss.method == "ai":
+        with rv.popover("Ask the assistant to revise", width="stretch"):
+            reason = st.text_input("What should change?", key=f"rr_{v.key}_{v.version}")
+            if st.button("Revise", key=f"rv_{v.key}_{v.version}", disabled=not reason.strip()):
+                agent_turn(lambda s, fb: ss.agent.revise(s, fb, by=BY), {req.id: reason})
+
+
+REJECT_REASON = "Rejected in review"
+
+
+def reject_requirement(req_id: str) -> None:
+    """One click: the rule and every draft of it are rejected (kept in the audit log; Reconsider undoes it)."""
+    session = ss.session
+    for v in session.current_versions(req_id):
+        session.reject(v.key, by=BY, reason=REJECT_REASON)
+    session.decide(req_id, "rejected", by=BY, reason=REJECT_REASON)
 
 
 def show_other_decisions(req) -> None:
     session = ss.session
-    with st.popover("Other options"):
+    with st.popover("Other options", width="stretch"):
         if not session.current_versions(req.id):
             with st.form(f"new_{req.id}", border=False):
                 st.caption("Write the rule yourself")
@@ -670,14 +681,21 @@ def page_review() -> None:
         with st.container(border=True):
             head, tag = st.columns([4, 1.4], vertical_alignment="center")
             head.markdown(f"**{req.id}** · {req.text}")
-            tag.html(f'<div style="text-align: right">{badge(status)}</div>')
+            claim = session.claims.get(req.id) if status == "claimed_not_enforceable" else None
+            kind, other_rule = h.claim_kind(claim.reason) if claim else (None, None)
+            tag.html(f'<div style="text-align: right">{badge(status, h.claim_label(kind, other_rule))}</div>')
             show_questions(req.id)
-            if req.id in session.claims and status == "claimed_not_enforceable":
-                note(f"The assistant says this is not a row-level rule: {session.claims[req.id].reason}")
+            if claim:
+                note(f"{h.claim_intro(kind, other_rule)} {claim.reason}")
             for v in session.current_versions(req.id):
                 show_version(req, v)
             if status in ("no_draft", "claimed_not_enforceable", "invalid", "needs_clarification"):
-                show_other_decisions(req)
+                rj, other, _ = st.columns([1, 1.4, 2.6])
+                if not session.current_versions(req.id):  # otherwise the draft's own row has Reject
+                    rj.button("Reject", key=f"rjr_{req.id}", on_click=reject_requirement, args=(req.id,),
+                              width="stretch")
+                with other:
+                    show_other_decisions(req)
             if status in ("rejected", "not_enforceable") and req.id in session.decisions:
                 st.caption(f"Your decision: {h.status_label(status).lower()}. Reason: "
                            f"{session.decisions[req.id].reason}")
