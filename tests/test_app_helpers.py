@@ -317,3 +317,25 @@ def test_demo_needs_a_typed_greenpt_key_and_refuses_other_servers(monkeypatch):
 def test_duo_data_is_found_in_this_repo_without_onegov3_repo(monkeypatch):
     monkeypatch.delenv("ONEGOV3_REPO", raising=False)
     assert h.find_duo_csv() is not None
+
+
+def test_remove_rule_keeps_everything_else():
+    text = ('# header\n[[rules]]\nid = "a"\nthen = "x > 1"\n\n# about b\n[[rules]]\nid = "b"\nthen = "y > 1"\n'
+            '[[derive]]\ncolumn = "z"\nexpression = "x - y"\n[tables.t]\nk = 1\n')
+    without_a = h.remove_rule(text, "a")
+    assert [r["id"] for r in h.listed_rules(without_a)] == ["b", "derive:z"]
+    assert "# header" in without_a and "# about b" in without_a and "[tables.t]" in without_a
+    assert [r["id"] for r in h.listed_rules(h.remove_rule(text, "derive:z"))] == ["a", "b"]
+    assert h.remove_rule(text, "missing") == text
+
+
+def test_time_estimates_grow_with_rows_and_follow_the_benchmark():
+    official = {m: h.estimated_seconds(m, 50_000, 22) for m in ("fast", "max_fidelity", "hybrid")}
+    assert 10 < official["fast"] < 20 and 140 < official["max_fidelity"] < 165 and 290 < official["hybrid"] < 320
+    assert h.estimated_seconds("hybrid", 10_000, 22) < official["hybrid"]
+    assert h.estimated_seconds("fast", 5_000, 10, compare=True) > h.estimated_seconds("fast", 5_000, 10)
+    assert h.estimated_seconds("some_new_mode", 1_000, 5) is None
+    assert [h.duration_label(s) for s in (None, 3, 24, 60, 150, 300)] == [
+        "not measured", "under 10 seconds", "about 20 seconds", "about 1 minute", "about 2.5 minutes",
+        "about 5 minutes"]
+    assert "10,000" in h.demo_limit_note() and "50,000 in Fast" in h.demo_limit_note()
