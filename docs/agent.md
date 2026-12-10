@@ -110,6 +110,12 @@ A question carries 2-4 options, each a complete rule variant (validated when the
 submitted). Choosing an option applies that variant **without any model call**: auditable and
 reproducible. A free-text answer goes back to the model, which revises only the affected requirements.
 
+### Review in the Streamlit application
+
+Choose **Use the AI assistant** in the Rules step. The provider key is requested immediately; the public demo supports GreenPT only. The local app exposes provider and model settings. The assistant drafts from one requirement per line; changing that text and drafting again starts a fresh review rather than retaining removed requirements.
+
+The review screen offers one-click Reject (recorded with the default reason "Rejected in review"), Reconsider, and a separate assistant revision control. Duplicate and no-restriction claims have distinct labels; they are not automatically treated as approved enforceable rules. Every requirement must have a decision before generation. Only approved rules are included in synthesis and evaluation; the resulting coverage is displayed and exported.
+
 ### Rejection with a reason
 
 At review, a person can reject the drafts of a requirement and say why (`agent.revise(session,
