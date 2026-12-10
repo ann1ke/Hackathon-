@@ -52,6 +52,7 @@ class Profile:
     privacy_guard: bool = True
     tiers: tuple[int, ...] = ()
     leaf: int = 0
+    bastian_percent: int = 0
     pool_leaves: tuple[int, ...] = ()
 
 
@@ -95,10 +96,19 @@ def run_profile(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None,
     t0 = time.perf_counter()
     # one engine, or one per leaf size: equal parts of the pool from engines with different leaf sizes
     variants = [replace(profile, leaf=leaf) for leaf in profile.pool_leaves] or [profile]
+    total = n * profile.oversample
+    share = -(-total // len(variants))
+    sizes = [share] * len(variants)
+    if profile.bastian_percent:
+        calibrated = total * profile.bastian_percent // 100
+        plain = total - calibrated
+        sizes = [plain // len(variants) + int(i < plain % len(variants)) for i in range(len(variants))]
+        variants.append(Profile(proposals=8, proposal_passes=7, bins=25))
+        sizes.append(calibrated)
     engines = [_engine(data, rules, seed, variant).fit(data) for variant in variants]
     t1 = time.perf_counter()
-    share = -(-n * profile.oversample // len(engines))
-    pool = pd.concat([engine.generate(share)[columns] for engine in engines], ignore_index=True)
+    pool = pd.concat([engine.generate(size)[columns] for engine, size in zip(engines, sizes, strict=True)],
+                     ignore_index=True)
     t2 = time.perf_counter()
     selection: dict[str, Any] | None = None
     if profile.oversample > 1:
