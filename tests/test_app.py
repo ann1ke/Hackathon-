@@ -129,10 +129,9 @@ def test_manual_rules_review_and_synthesis():
     session = at.session_state["session"]
     left = session.unresolved()
     assert left and button(at, "Continue to generate").disabled      # the rules with a warning are still open
-    for req in left:                                                  # reject them one by one, with a reason
-        for v in session.current_versions(req):
-            at.text_input(key=f"rr_{v.key}_{v.version}").input("not needed").run()
-            at.button(key=f"rj_{v.key}_{v.version}").click().run()
+    for req in left:                                                  # reject them one by one, with one click
+        v = session.current_versions(req)[0]
+        at.button(key=f"rj_{v.key}_{v.version}").click().run()
     assert not at.session_state["session"].unresolved()
     assert any("Every rule has a decision" in x.value for x in at.success)
     assert not button(at, "Continue to generate").disabled
@@ -279,6 +278,35 @@ def test_ai_flow_drafts_asks_and_needs_approval():
     button(at, "Accept all valid rules").click().run()
     assert metrics(at)["Approved"] == "2"
     assert not any(NAME in s for s in sent)  # the first name never goes to the AI
+
+
+def test_drafting_a_changed_text_starts_a_fresh_review():
+    def model(messages, tools, response_format):
+        text = json.dumps(messages)
+        rules = [{"id": rid, "requirement": rid, "description": rid, "when": None,
+                  "then": "registration_date >= enrolment_date", "target": "registration_date"}
+                 for rid in ("old", "new") if f'"{rid}' in text or f"{rid}:" in text]
+        not_enf = [{"requirement": "dup", "reason": "Already implemented by existing rule new in the rule set."},
+                   {"requirement": "perm", "reason": "A permission, not a restriction: it rules out no row."}]
+        not_enf = [n for n in not_enf if n["requirement"] + ":" in text or f'"{n["requirement"]}' in text]
+        return ChatResponse(None, [ToolCall(id="c", name="submit_rules",
+                                            arguments=json.dumps({"rules": rules, "not_enforceable": not_enf}))])
+
+    at = start(ai=True)
+    at.text_area(key="reqs").set_value("old: Registration is not before enrolment.").run()
+    at.session_state["agent"] = RuleAgent(ScriptedClient(model))
+    button(at, "Draft rules with AI").click().run()
+    assert list(at.session_state["session"].requirements) == ["old"]
+    button(at, "Back").click().run()
+    at.text_area(key="reqs").set_value("new: Registration is not before enrolment.\n"
+                                       "dup: The same again.\nperm: Any school type is allowed.").run()
+    button(at, "Draft rules with AI").click().run()
+    assert not at.exception and not at.error, [e.value for e in at.error]
+    assert list(at.session_state["session"].requirements) == ["new", "dup", "perm"]   # "old" is gone
+    shown = " ".join(x.value for x in at.get("html"))
+    assert "Duplicate of new" in shown and "No restriction – nothing to enforce" in shown
+    at.button(key="rjr_perm").click().run()                           # reject in one click
+    assert at.session_state["session"].requirement_status("perm") == "rejected"
 
 
 def _empty_values_model(sent: list[str], phase: dict):

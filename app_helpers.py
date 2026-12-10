@@ -599,6 +599,44 @@ STATUS_LABELS = {  # status -> (label, tone); the tone only picks the badge colo
 }
 
 
+# The assistant files both duplicates and permissions under "not a row-level rule"; say which one it is.
+_DUPLICATE = re.compile(r"(?:already (?:implemented|covered|enforced|expressed|in)|duplicates?|same as|identical to|"
+                        r"repeats)[^.]*?\brule\s+([A-Za-z0-9_][A-Za-z0-9_.\-]*[A-Za-z0-9_]|[A-Za-z0-9_])", re.I)
+_PERMISSION = re.compile(r"permission|rules out no row|not a restriction|always allowed|nothing to (?:check|enforce)|"
+                         r"forbids nothing", re.I)
+
+
+def claim_kind(reason: str) -> tuple[str | None, str | None]:
+    """("duplicate", other rule id), ("permission", None) or (None, None) for the assistant's reason."""
+    m = _DUPLICATE.search(reason or "")
+    if m:
+        return "duplicate", m.group(1)
+    if _PERMISSION.search(reason or ""):
+        return "permission", None
+    return None, None
+
+
+def claim_label(kind: str | None, other_rule: str | None) -> str | None:
+    if kind == "duplicate":
+        return f"Duplicate of {other_rule}"
+    if kind == "permission":
+        return "No restriction – nothing to enforce"
+    return None
+
+
+def claim_intro(kind: str | None, other_rule: str | None) -> str:
+    if kind == "duplicate":
+        return f"The assistant says this repeats rule {other_rule}, so no new rule is needed:"
+    if kind == "permission":
+        return "The assistant says this allows values but forbids nothing, so there is nothing to enforce:"
+    return "The assistant says this is not a row-level rule:"
+
+
+def requirements_changed(session: RuleSession, items: list[tuple[str, str]]) -> bool:
+    """True if the text box no longer lists exactly the session's requirements."""
+    return {rid: r.text for rid, r in session.requirements.items()} != dict(items)
+
+
 def status_label(status: str) -> str:
     return STATUS_LABELS.get(status, (status.replace("_", " ").capitalize(), "neutral"))[0]
 
