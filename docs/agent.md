@@ -1,6 +1,6 @@
 # Rule agent: from plain-language business rules to approved, enforced rules
 
-An optional AI assistant on top of `synthpop-constraints`. A data scientist writes business rules in
+Orda's optional AI assistant, built on the `synthpop-constraints` Python package. A data scientist writes business rules in
 words; the agent drafts them in the engine's rule format, checks them with deterministic tools, asks
 the data owner where the text is ambiguous, and suggests missing rules with evidence. A person
 approves every rule. The engine then enforces the approved rules during synthesis, inside synthpop-py.
