@@ -51,6 +51,12 @@ st.html(f"""<style>
 [data-testid="stMainBlockContainer"] {{max-width: 980px; padding-top: 2.5rem; padding-bottom: 6rem;}}
 @keyframes page-in {{from {{opacity: 0; transform: translateY(6px);}} to {{opacity: 1; transform: none;}}}}
 [class*="st-key-page-"] {{animation: page-in .35s ease-out both;}}
+.st-key-scroll-top {{display: none;}}
+/* a choice that was made stays visible: "Selected" example and "Accepted" rules are filled orange buttons */
+[class*="st-key-accepted_"] button, [class*="st-key-ex_"] button:disabled {{
+    background: {ACCENT} !important; border-color: {ACCENT} !important; color: #FFFFFF !important;
+    opacity: 1 !important; cursor: default !important;}}
+[class*="st-key-accepted_"] button *, [class*="st-key-ex_"] button:disabled * {{color: #FFFFFF !important;}}
 @media (prefers-reduced-motion: reduce) {{[class*="st-key-page-"] {{animation: none;}}}}
 .steps {{display: flex; gap: .75rem; list-style: none; padding: 0 !important; margin: 0 0 2.25rem 0 !important;}}
 .steps li {{flex: 1; display: flex; align-items: center; gap: .5rem; padding-top: .7rem; font-size: .9rem;
@@ -84,6 +90,26 @@ st.html(f"""<style>
 
 def go(step: int) -> None:
     ss.step = step
+
+
+def scroll_to_top() -> None:
+    """Open a step at its top. Streamlit keeps the scroll position on a rerun, and the buttons that change the
+    step sit at the bottom of a page, so without this the next step would open at its bottom."""
+    ss.scroll_count = ss.get("scroll_count", 0) + 1  # a new script body each time, so the browser runs it again
+    with st.container(key="scroll-top"):
+        st.html(f"""<script data-n="{ss.scroll_count}">
+(() => {{
+  const top = () => {{
+    for (const sel of ['[data-testid="stMain"]', '[data-testid="stAppViewContainer"]', 'section.main']) {{
+      const el = document.querySelector(sel);
+      if (el) el.scrollTo({{top: 0, left: 0, behavior: "instant"}});
+    }}
+    window.scrollTo(0, 0);
+  }};
+  top();
+  [50, 200, 500].forEach(ms => setTimeout(top, ms));  // again once the rest of the page has rendered
+}})();
+</script>""", unsafe_allow_javascript=True)
 
 
 def reset_rules() -> None:
@@ -228,11 +254,15 @@ def page_data() -> None:
         with col.container(border=True, height="stretch"):
             st.markdown(f"**{example.title}**")
             st.caption(example.blurb)
-            if st.button("Use this example", key=f"ex_{key}", width="stretch"):
+            chosen = ss.get("data") is not None and ss.get("example_key") == key
+            if st.button("Selected ✓" if chosen else "Use this example", key=f"ex_{key}", width="stretch",
+                         type="primary" if chosen else "secondary", disabled=chosen):
                 try:
                     select_data(load_example(key), example.label, key)
                 except Exception as exc:  # noqa: BLE001
                     fail(exc)
+                else:
+                    st.rerun()  # show this example as selected at once
 
     data = ss.get("data")
     if data is not None:
@@ -458,6 +488,8 @@ def show_version(req, v) -> None:
     if v.rule is not None and v.rule.assumptions:
         st.caption("Assumptions: " + " · ".join(v.rule.assumptions))
     if h.version_status(v) == "approved":
+        a, _ = st.columns([1, 4])
+        a.button("Accepted ✓", key=f"accepted_{v.key}_{v.version}", type="primary", disabled=True, width="stretch")
         return
     codes = h.warning_codes(v)
     ack = st.checkbox(f"I accept the warnings ({', '.join(codes)})", key=f"ack_{v.key}_{v.version}") \
@@ -771,6 +803,9 @@ elif ss.step >= 3 and ss.get("session") is None:
 elif ss.step >= 5 and not ss.get("results"):
     ss.step = 4
 
+if ss.get("shown_step") != ss.step:  # first load, or a new step
+    ss.shown_step = ss.step
+    scroll_to_top()
 if ss.step:
     step_indicator(ss.step)
 with st.container(key=f"page-{ss.step}"):  # a new container per step, so the gentle fade-in runs on each step
