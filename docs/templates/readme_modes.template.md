@@ -1,7 +1,8 @@
 ## Result at the official settings (50,000 rows, seed 2834727)
 
-One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
-input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
+The baseline, `fast` and `max_fidelity` columns come from the same benchmark run, on the same machine, with the same
+input, seed and number of rows. The `hybrid` column was measured later on another machine with the same seed and rows
+([results/modes/hybrid_runs.json](results/modes/hybrid_runs.json)); its counts are all 0 because DUO's rulecheck passes. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
 `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
 `python -m rulecheck <file> --strict` exits with 0 for every mode.
 
