@@ -4,7 +4,8 @@ Start with the matched current-mode benchmark, not the historical experiments. T
 
 | Evidence | File |
 |---|---|
-| Official per-rule counts and pairwise S_pMSE | [modes/official_evaluate.md](modes/official_evaluate.md) |
+| Official per-rule counts and pairwise S_pMSE | [modes/official_evaluate.md](modes/official_evaluate.md) (recorded before Hybrid existed; its `balanced` column is the retired mode) |
+| Hybrid mode runs and paired comparison with Max fidelity | [modes/hybrid_runs.json](modes/hybrid_runs.json), [hybrid_pool.csv](hybrid_pool.csv) |
 | Five-seed and holdout comparison, including rejected configurations | [modes/benchmark.md](modes/benchmark.md) |
 | Exact input checksum, code revision and versions | [modes/provenance.json](modes/provenance.json) |
 | Additional mode experiments | [modes/experiments.md](modes/experiments.md) |

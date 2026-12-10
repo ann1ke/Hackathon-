@@ -27,12 +27,14 @@ DUO’s challenge asks how to enforce user-defined business rules during synthes
 
 Official settings (50,000 rows, seed `2834727`), scored with DUO's own `scripts/evaluate.py`. The baseline is exactly DUO's published baseline ([docs/baseline.md](https://github.com/govtechnl/onegov3-synthpop-py/blob/main/docs/baseline.md)):
 
-| Metric | Default synthpop-py | Fast | Max fidelity |
-|---|---:|---:|---:|
-| Rows with a violation | 35,935 (71.87%) | **0 (0%)** | **0 (0%)** |
-| Checkable rules passing | 3/10 | **10/10** | **10/10** |
-| Mean S_pMSE (lower is better) | 22.41 | 24.34 | **12.35** |
-| Median / max S_pMSE | 23.38 / 58.56 | 26.91 / 60.82 | **9.23 / 36.50** |
+| Metric | Default synthpop-py | Fast | Max fidelity | Hybrid¹ |
+|---|---:|---:|---:|---:|
+| Rows with a violation | 35,935 (71.87%) | **0 (0%)** | **0 (0%)** | **0 (0%)** |
+| Checkable rules passing | 3/10 | **10/10** | **10/10** | **10/10** |
+| Mean S_pMSE (lower is better) | 22.41 | 24.34 | 12.35 | **8.12** |
+| Median / max S_pMSE | 23.38 / 58.56 | 26.91 / 60.82 | 9.23 / 36.50 | **5.45 / 28.45** |
+
+¹ Hybrid was added later and measured in a separate run on another machine, same seed and row count ([results/modes/hybrid_runs.json](results/modes/hybrid_runs.json)); DUO's `rulecheck --strict` passes on its output. The other columns come from one matched run.
 
 Mean S_pMSE fell by 45% with Max fidelity. The Hybrid mode goes lower still: 8.12 at this seed on our own machine and 7.99 in a paired run on GitHub Actions, where Max fidelity scored 12.46 ([results/hybrid_pool.csv](results/hybrid_pool.csv)), also with zero violations and no copies of real records. It pays for that with a holdout score about 7% worse than Max fidelity, so part of the gain is fit to this sample ([docs/modes.md](docs/modes.md)). All three supported modes had zero violations; the fast mode costs +1.9 mean S_pMSE against the baseline. These are recorded experimental results, not guarantees on arbitrary data. The separate lower-scoring calibrated CART experiment was rejected because of copying and poor holdout performance. Per rule, before and after: [table below](#result-at-the-official-settings-50000-rows-seed-2834727).
 
@@ -249,8 +251,9 @@ Detailed generated tables follow for reproducibility and automated jury review. 
 <!-- modes:start (numbers filled by benchmarks/render_modes_doc.py) -->
 ## Result at the official settings (50,000 rows, seed 2834727)
 
-One matched comparison: every column below comes from the same benchmark run, on the same machine, with the same
-input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
+The baseline, `fast` and `max_fidelity` columns come from the same benchmark run, on the same machine, with the same
+input, seed and number of rows. The `hybrid` column was measured later on another machine with the same seed and rows
+([results/modes/hybrid_runs.json](results/modes/hybrid_runs.json)); its counts are all 0 because DUO's rulecheck passes. Written by `benchmarks/benchmark_modes.py`, scored by DUO's own
 `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
 `python -m rulecheck <file> --strict` exits with 0 for every mode.
 
