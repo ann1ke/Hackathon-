@@ -21,6 +21,22 @@ OneGov AI Hackathon Series, Edition #3 · Challenge 3: Synthetic data rules! · 
 
 **Local version:** follow the [quick start](#quick-start) below. This is the intended route for working with your own datasets.
 
+## Application walkthrough
+
+The current Streamlit UI is a guided, five-step workflow after the welcome screen. The first name is used only for on-screen greetings.
+
+| Step | What you do |
+|---|---|
+| 01 — Data | Select a bundled synthetic example or upload a CSV locally (at least 10 rows). Inspect the preview, dimensions, missing cells and **Data check**. Format warnings flag dates/numbers stored as text, ID-like or free-text columns, inconsistent yes/no labels and constant or nearly empty columns. They do not modify data or block progress. |
+| 02 — Rules | Choose **Write my own rules** (no AI or key) or **Use the AI assistant**. Manual rules use a form or editable TOML; remove unwanted rules with ×. For AI, the key field appears immediately and requirements are written one per line. Changing the requirement text and drafting again starts a fresh review. |
+| 03 — Check and approve | Inspect validation, resolve questions, accept or reject each requirement. Accept all valid rules only covers warning-free drafts; warnings require acknowledgement. Reject directly, revise with the assistant or reconsider a decision. Duplicate/no-restriction claims are labelled separately. Continue is blocked until every requirement has a decision. |
+| 04 — Generate | Choose Fast, Hybrid or Max fidelity, row count and seed. Compare with plain synthpop-py using the same approved rule set (optional, enabled by default). Estimated durations are benchmark-based, not promises. |
+| 05 — Results | Inspect violations, pairwise S_pMSE, privacy indicators, data preview and enforcement details. Download CSV, approved TOML, JSON report with audit log, and Markdown report. If generated rows violate approved rules, CSV download is withheld; diagnostic reports remain available. |
+
+The app distinguishes approved subsets from full rule coverage; rejected requirements are not enforced or evaluated. With no approved rules, the output is plain synthpop-py and the UI explicitly says no rules were evaluated. Data-check warnings are recorded in the audit log and reports. The audit hash chain is an integrity indicator, not a guarantee of tamper-proof storage.
+
+The public demo permits 50,000 rows in Fast and 10,000 in Hybrid or Max fidelity, with one slow-mode job at a time. The local UI permits up to 200,000 rows (practical capacity depends on hardware). The UI uses a light theme, orange selection indicators and a step progress bar. See the [technical guide](docs/project-guide.md#application) for details.
+
 ## Results at a glance
 
 DUO’s challenge asks how to enforce user-defined business rules during synthesis without sacrificing statistical utility. Our extension uses the existing synthpop-py API, not a modified upstream package. Rules are reusable configuration, and the optional AI assistant helps draft them; deterministic code enforces them.
@@ -76,13 +92,13 @@ python -m pip install -e ".[app]" "synthpop-py==1.0.0"
 python -m streamlit run app.py
 ```
 
-Open [localhost:8501](http://localhost:8503). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose Fast, Hybrid or Max Fidelity, and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
+Open the Local URL printed in the terminal (normally [localhost:8501](http://localhost:8501)). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose Fast, Hybrid or Max Fidelity, and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
 
 ## Add a business rule
 
 Rules are configuration, not code. Adding a rule for any dataset takes five steps, without changing the engine:
 
-1. **Open the rule file** of the dataset (DUO: [examples/homicide/rules.toml](examples/homicide/rules.toml)), or start a new one. In the app, step 02 shows the same TOML.
+1. **Open the rule file** of the dataset (DUO: [examples/homicide/rules.toml](examples/homicide/rules.toml)), or start a new one. In the app, choose Write my own rules in step 02, then expand Edit the rules directly (TOML).
 2. **Optional: short aliases** for long column names under `[aliases]`, e.g. `age_perp = "Age of main perpetrator"`.
 3. **Add a `[[rules]]` block:** `id`, `description`, optional `if` (when the rule applies), `then` (what must hold) and `target` (the column the engine steers; the rule's other columns are generated first). A value that follows exactly from other columns becomes a `[[derive]]` block instead.
 4. **Check it on the real data:** `RuleSet.from_file(path).check(original)` should report 0 violations for every rule. If a rule breaks only where a value is empty, add `notna(<column>)` to `if`; the validator refuses such a rule otherwise ([why](docs/project-guide.md#empty-values-say-what-they-mean)).
@@ -134,7 +150,7 @@ flowchart LR
 
 Constraints are applied during sequential synthesis using `column_order`, `special_syn_method` and `BaseSynthMethod`. The engine uses targeted resampling, derived columns and dependency-aware ordering; higher-fidelity modes select from rule-valid candidates to improve distributions. Impossible configurations are surfaced rather than silently returned as valid.
 
-The optional [AI rule assistant](docs/agent.md) uses GreenPT or an OpenAI-compatible provider to draft and clarify rules. Human approval and deterministic validation are required. Dataset rows are not sent to the model; avoid entering sensitive text in requirements. The [recorded agent benchmark](results/agent/benchmark.md) improved from 7/11 correct one-shot interpretations to 11/11 after simulated owner clarification; one-shot with all clarifications also achieved 11/11 (one model, one recorded repeat).
+The optional [AI rule assistant](docs/agent.md) uses GreenPT or an OpenAI-compatible provider to draft and clarify rules. Human approval and deterministic validation are required. Dataset rows are not sent to the model; schema, missingness summaries, rule texts, lookup tables and privacy-filtered check counts may be sent, plus frequent category labels only if explicitly enabled. Avoid entering sensitive text in requirements or lookup tables. The [recorded agent benchmark](results/agent/benchmark.md) improved from 7/11 correct one-shot interpretations to 11/11 after simulated owner clarification; one-shot with all clarifications also achieved 11/11 (one model, one recorded repeat).
 
 ## Trade-offs, measured
 

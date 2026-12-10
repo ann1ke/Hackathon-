@@ -99,10 +99,10 @@ python -m pip install -e ".[app]" "synthpop-py==1.0.0"
 ### Launch the application
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
-Open [localhost:8501](http://localhost:8501) in your browser.
+Open the Local URL printed in your terminal (normally [localhost:8501](http://localhost:8501)).
 
 The application runs locally and does not require an external AI service for its core functionality.
 
@@ -142,17 +142,17 @@ The API accepts rule configurations as TOML, JSON, dictionaries or `RuleSet` obj
 
 ## Application
 
-The Streamlit application guides data scientists through five steps, from uploading a dataset to generating and evaluating synthetic data.
+The Streamlit application guides data scientists through five steps after a welcome screen. The first name is used only for greetings; the audit records the role `data owner` instead. A light theme, orange selection indicators and a progress bar show the current step.
 
 | Step | Functionality |
 |---|---|
-| **01 — Data** | Upload a CSV or select the DUO or artificial students example. |
-| **02 — Rules** | Define business rules manually, edit TOML or use the optional AI assistant. |
-| **03 — Approval** | Validate rules, clarify ambiguities and approve, edit or reject individual rules. A rule with an error cannot be approved, for example one that would [fill in every empty value](#empty-values-say-what-they-mean) of a column. |
-| **04 — Generation** | Select synthesis mode, sample size and random seed. |
+| **01 — Data** | Upload a CSV locally or select the DUO or artificial students example. Inspect dimensions, missing cells and preview. Data check warns about potentially problematic formats without changing or blocking data; warnings are recorded in the audit and reports. |
+| **02 — Rules** | Choose manual authoring or the optional AI assistant. Use a form or TOML and remove rules with ×; AI asks for the key up front. Changed requirement text starts a fresh review when drafted again. |
+| **03 — Check and approve** | Validate rules, clarify ambiguities, accept warning-free rules in bulk, acknowledge warnings individually, reject or reconsider rules, and revise drafts. Every requirement must have a decision before continuing. A rule with an error cannot be approved, for example one that would [fill in every empty value](#empty-values-say-what-they-mean) of a column. |
+| **04 — Generate** | Select Fast, Hybrid or Max fidelity, row count and seed, with rough duration estimates and optional before/after comparison. Hosted caps: 50,000 Fast; 10,000 other modes. Local UI cap: 200,000. |
 | **05 — Results** | Compare rule violations, statistical quality and privacy indicators, then export results. |
 
-Users can download the synthetic dataset, approved rule configuration and evaluation reports, including the audit history.
+Users can download the synthetic dataset (CSV), approved rules (TOML), JSON report including the audit history, and Markdown report. If the final check finds violations of approved rules, CSV download is withheld; diagnostic reports remain available. No approved rules means plain synthpop-py output and no rules evaluated.
 
 The results screen counts violations "before" and "after" with **the rules approved in that session**. A count can therefore differ from DUO's rulecheck when an approved rule says something else than DUO's rule. If not every rule was approved, the result is labelled as an approved subset and the file names say so (for example `_subset11of12`). To reproduce or investigate a run, keep the approved rules (TOML) or the JSON report: they hold the exact rules that were used.
 
