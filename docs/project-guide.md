@@ -1,4 +1,4 @@
-# Technical guide: synthpop-constraints
+# Orda — technical guide
 
 **Rule-aware synthetic data generation with measured statistical quality trade-offs.**
 
@@ -20,7 +20,7 @@ Synthetic data should not only look statistically realistic — it should also b
 
 Traditional synthesis models learn relationships from data but do not inherently understand the business rules governing it. This can produce impossible combinations, such as a sixth-year HAVO student or an age difference that contradicts the underlying ages.
 
-**synthpop-constraints** solves this by incorporating user-defined business rules directly into the sequential synthesis process of synthpop-py.
+**Orda** (Python package `synthpop-constraints`) addresses this by incorporating user-defined business rules directly into the sequential synthesis process of synthpop-py.
 
 Our solution combines:
 
