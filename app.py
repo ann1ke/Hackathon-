@@ -934,7 +934,7 @@ with st.container(key=f"page-{ss.step}"):  # a new container per step, so the ge
     (page_welcome, page_data, page_rules, page_review, page_generate, page_results)[ss.step]()
 if h.DEMO:
     st.divider()
-    st.caption("**Public demo.** Only synthetic example data, no uploads, nothing is stored: everything is gone when "
-               "you close this tab. Hosted on Streamlit Community Cloud (United States). Do not enter personal "
+    st.caption("**Public demo.** Only synthetic example data, no uploads. The app does not intentionally "
+               "persist session data. Hosted on Streamlit Community Cloud (United States). Do not enter personal "
                "data. [Privacy notice](https://github.com/ann1ke/Hackathon-/blob/main/PRIVACY.md) · "
                "[Source code (EUPL-1.2)](https://github.com/ann1ke/Hackathon-)")
