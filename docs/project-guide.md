@@ -622,7 +622,7 @@ Potential next steps, subject to discussion with DUO:
 
 ## Team
 
-Developed by **Annike, Rayane, Bastian and Lukasz** for the OneGov AI Hackathon Series — Edition #3, 9–10 December 2026, The Hague.
+Developed by **Annike, Rayane, Bastian and Łukasz** for the OneGov AI Hackathon Series — Edition #3, 9–10 December 2026, The Hague.
 
 **Challenge:** Synthetic data rules! Business rules in synthpop-py.
 

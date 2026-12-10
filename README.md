@@ -240,7 +240,7 @@ Single-table, row-level rules only; conflicting constraints or dependencies can 
 
 Read the [technical guide](docs/project-guide.md), [mode analysis](docs/modes.md), [AI assistant guide](docs/agent.md), [results index](results/README.md), [data card](data/README.md) and [demo privacy notice](PRIVACY.md).
 
-Developed by **Annike, Rayane, Bastian and Lukasz** for OneGov #3. Thanks to DUO’s Team Synthetische Data, GovTechNL and GreenPT. The code is licensed under [EUPL-1.2](LICENSE); see [NOTICE](NOTICE.md). The bundled synthetic Dutch Homicide Monitor dataset is CC BY 4.0, with fictional challenge rules added by DUO; these do not describe actual law or real cases. Source and credits: [data card](data/README.md), [DOI](https://doi.org/10.5281/zenodo.13378063).
+Developed by **Annike, Rayane, Bastian and Łukasz** for OneGov #3. Thanks to DUO’s Team Synthetische Data, GovTechNL and GreenPT. The code is licensed under [EUPL-1.2](LICENSE); see [NOTICE](NOTICE.md). The bundled synthetic Dutch Homicide Monitor dataset is CC BY 4.0, with fictional challenge rules added by DUO; these do not describe actual law or real cases. Source and credits: [data card](data/README.md), [DOI](https://doi.org/10.5281/zenodo.13378063).
 
 ## Benchmark results
 
@@ -318,3 +318,12 @@ mode does, the evidence, what worked and what did not, and the limitations are i
 all runs are in [results/modes/benchmark.md](results/modes/benchmark.md) (`python benchmarks/benchmark_modes.py`).
 
 <!-- modes:end -->
+
+## Team Leiden Larpers
+
+| Name | GitHub |
+|---|---|
+| Annike | [@ann1ke](https://github.com/ann1ke) |
+| Bastian | [@Bastian2310](https://github.com/Bastian2310) |
+| Łukasz | [@lszalus](https://github.com/lszalus) |
+| Rayane | [@Mirashinh](https://github.com/Mirashinh) |
