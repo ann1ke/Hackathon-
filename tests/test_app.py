@@ -73,6 +73,20 @@ def generate(at: AppTest, rows: int = 1000, mode: str | None = None) -> AppTest:
     return at
 
 
+def scrolls_to_top(at: AppTest) -> bool:
+    return any("scrollTo" in x.value for x in at.get("html"))
+
+
+def test_each_step_opens_at_the_top():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert scrolls_to_top(at)                                       # first load
+    button(at, "Get started").click().run()                         # no name: an error on the same step
+    assert at.error and not scrolls_to_top(at)                      # same step: keep the position
+    at.text_input(key="name_input").input(NAME)
+    button(at, "Get started").click().run()
+    assert scrolls_to_top(at)                                       # a new step
+
+
 def test_welcome_needs_a_first_name():
     at = AppTest.from_file(APP, default_timeout=60).run()
     button(at, "Get started").click().run()

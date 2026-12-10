@@ -51,6 +51,7 @@ st.html(f"""<style>
 [data-testid="stMainBlockContainer"] {{max-width: 980px; padding-top: 2.5rem; padding-bottom: 6rem;}}
 @keyframes page-in {{from {{opacity: 0; transform: translateY(6px);}} to {{opacity: 1; transform: none;}}}}
 [class*="st-key-page-"] {{animation: page-in .35s ease-out both;}}
+.st-key-scroll-top {{display: none;}}
 @media (prefers-reduced-motion: reduce) {{[class*="st-key-page-"] {{animation: none;}}}}
 .steps {{display: flex; gap: .75rem; list-style: none; padding: 0 !important; margin: 0 0 2.25rem 0 !important;}}
 .steps li {{flex: 1; display: flex; align-items: center; gap: .5rem; padding-top: .7rem; font-size: .9rem;
@@ -84,6 +85,26 @@ st.html(f"""<style>
 
 def go(step: int) -> None:
     ss.step = step
+
+
+def scroll_to_top() -> None:
+    """Open a step at its top. Streamlit keeps the scroll position on a rerun, and the buttons that change the
+    step sit at the bottom of a page, so without this the next step would open at its bottom."""
+    ss.scroll_count = ss.get("scroll_count", 0) + 1  # a new script body each time, so the browser runs it again
+    with st.container(key="scroll-top"):
+        st.html(f"""<script data-n="{ss.scroll_count}">
+(() => {{
+  const top = () => {{
+    for (const sel of ['[data-testid="stMain"]', '[data-testid="stAppViewContainer"]', 'section.main']) {{
+      const el = document.querySelector(sel);
+      if (el) el.scrollTo({{top: 0, left: 0, behavior: "instant"}});
+    }}
+    window.scrollTo(0, 0);
+  }};
+  top();
+  [50, 200, 500].forEach(ms => setTimeout(top, ms));  // again once the rest of the page has rendered
+}})();
+</script>""", unsafe_allow_javascript=True)
 
 
 def reset_rules() -> None:
@@ -771,6 +792,9 @@ elif ss.step >= 3 and ss.get("session") is None:
 elif ss.step >= 5 and not ss.get("results"):
     ss.step = 4
 
+if ss.get("shown_step") != ss.step:  # first load, or a new step
+    ss.shown_step = ss.step
+    scroll_to_top()
 if ss.step:
     step_indicator(ss.step)
 with st.container(key=f"page-{ss.step}"):  # a new container per step, so the gentle fade-in runs on each step
