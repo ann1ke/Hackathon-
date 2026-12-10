@@ -1,10 +1,11 @@
-"""The ``balanced`` and ``max_fidelity`` modes of :func:`synthpop_constraints.api.synthesise`.
+"""The ``hybrid`` and ``max_fidelity`` modes of :func:`synthpop_constraints.api.synthesise`.
 
 Every mode generates rows with the rule engine (:func:`constrained_synthesiser`), so every
 row satisfies the rules by construction. ``fast`` (registered in :mod:`.api`) returns ``n`` rows of
 the engine. The modes here let the same engine generate a larger pool of valid rows, and
 :class:`~synthpop_constraints.calibration.PairwiseCalibrator` keeps ``n`` of them so that the
-one- and two-way tables follow the original data more closely. Rows are never edited.
+one- and two-way tables follow the original data more closely. ``hybrid`` builds a quarter of that
+pool with :class:`~synthpop_constraints.calibrated.CalibratedCart`. Rows are never edited.
 
 The modes are registered with :func:`synthpop_constraints.api.register_mode`; there is one entry
 point, ``synthesise``. See docs/modes.md for measurements, rejected alternatives and limitations.
@@ -40,6 +41,9 @@ class Profile:
     :param tiers: see :class:`PairwiseCalibrator`.
     :param leaf: minimum leaf size of the CART trees; 0 = synthpop-py's default (5).
     :param pool_leaves: build the pool in equal parts from engines with these leaf sizes (overrides ``leaf``).
+    :param calibrated_percent: this share of the pool (0-99) comes from a :class:`CalibratedCart` engine
+        (8 proposals per row, 7 passes) instead; the pool size stays ``n * oversample``. Needs ``oversample > 1``:
+        alone, that engine copies and overfits (docs/modes.md), so its rows always pass the selection step.
     :param proposals: 0 = plain CART draws; k > 1 = :class:`CalibratedCart` with k proposals per row.
     """
 
@@ -52,12 +56,12 @@ class Profile:
     privacy_guard: bool = True
     tiers: tuple[int, ...] = ()
     leaf: int = 0
-    bastian_percent: int = 0
     pool_leaves: tuple[int, ...] = ()
+    calibrated_percent: int = 0
 
 
 MODES: dict[str, Profile] = {
-    "balanced": Profile(oversample=2, min_count=30, passes=10),
+    "hybrid": Profile(oversample=8, min_count=10, passes=16, pool_leaves=(5, 20), calibrated_percent=25),
     "max_fidelity": Profile(oversample=8, min_count=10, passes=16, pool_leaves=(5, 20)),
 }
 
@@ -92,18 +96,21 @@ def run_profile(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None,
     """
     if profile.oversample < 1:
         raise ValueError("oversample must be at least 1")
+    if not 0 <= profile.calibrated_percent < 100:
+        raise ValueError("calibrated_percent must be between 0 and 99")
+    if profile.calibrated_percent and profile.oversample < 2:
+        raise ValueError("calibrated_percent needs a selection step (oversample of at least 2)")
     columns = list(data.columns)
     t0 = time.perf_counter()
     # one engine, or one per leaf size: equal parts of the pool from engines with different leaf sizes
     variants = [replace(profile, leaf=leaf) for leaf in profile.pool_leaves] or [profile]
     total = n * profile.oversample
-    share = -(-total // len(variants))
-    sizes = [share] * len(variants)
-    if profile.bastian_percent:
-        calibrated = total * profile.bastian_percent // 100
+    sizes = [-(-total // len(variants))] * len(variants)
+    calibrated = total * profile.calibrated_percent // 100
+    if calibrated:   # same pool size: the calibrated engine replaces part of the plain engines' rows
         plain = total - calibrated
         sizes = [plain // len(variants) + int(i < plain % len(variants)) for i in range(len(variants))]
-        variants.append(Profile(proposals=8, proposal_passes=7, bins=25))
+        variants.append(Profile(proposals=8, proposal_passes=7, bins=profile.bins))
         sizes.append(calibrated)
     engines = [_engine(data, rules, seed, variant).fit(data) for variant in variants]
     t1 = time.perf_counter()
@@ -142,13 +149,15 @@ def _mode(name: str):
 
 
 register_mode(
-    "balanced", _mode("balanced"), label="Balanced",
-    description="Fast engine generates 2x the rows; keeps those that make the one- and two-way tables follow the "
-                "original data. Better S_pMSE, about 3x the time of Fast.")
+    "hybrid", _mode("hybrid"), label="Hybrid",
+    description="Pool of 8x the rows: a quarter from calibrated trees, the rest as in Max fidelity. Lowest S_pMSE "
+                "against the original data (about 8 on DUO's data, Max fidelity about 12.5), but follows the "
+                "original sample more closely: about 7% worse than Max fidelity on unseen data. About twice the "
+                "time of Max fidelity.")
 register_mode(
     "max_fidelity", _mode("max_fidelity"), label="Max fidelity",
     description="Pool of 8x the rows, half from the usual trees and half from smoother trees (leaf size 20), and a "
-                "finer calibration. Best S_pMSE among supported modes in the measured benchmark; "
+                "finer calibration. Best S_pMSE on unseen data (holdout) in the measured benchmark; "
                 "about 13x the time of Fast.")
 
 

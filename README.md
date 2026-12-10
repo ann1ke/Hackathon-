@@ -34,7 +34,7 @@ Official settings (50,000 rows, seed `2834727`), scored with DUO's own `scripts/
 | Mean S_pMSE (lower is better) | 22.41 | 24.34 | **12.35** |
 | Median / max S_pMSE | 23.38 / 58.56 | 26.91 / 60.82 | **9.23 / 36.50** |
 
-Mean S_pMSE fell by 45% with Max fidelity. All three supported modes had zero violations; the fast mode costs +1.9 mean S_pMSE against the baseline. These are recorded experimental results, not guarantees on arbitrary data. The separate lower-scoring calibrated CART experiment was rejected because of copying and poor holdout performance. Per rule, before and after: [table below](#result-at-the-official-settings-50000-rows-seed-2834727).
+Mean S_pMSE fell by 45% with Max fidelity. The Hybrid mode goes lower still: 8.12 at this seed on our own machine and 7.99 in a paired run on GitHub Actions, where Max fidelity scored 12.46 ([results/hybrid_pool.csv](results/hybrid_pool.csv)), also with zero violations and no copies of real records. It pays for that with a holdout score about 7% worse than Max fidelity, so part of the gain is fit to this sample ([docs/modes.md](docs/modes.md)). All three supported modes had zero violations; the fast mode costs +1.9 mean S_pMSE against the baseline. These are recorded experimental results, not guarantees on arbitrary data. The separate lower-scoring calibrated CART experiment was rejected because of copying and poor holdout performance. Per rule, before and after: [table below](#result-at-the-official-settings-50000-rows-seed-2834727).
 
 [Per-rule official results](results/modes/official_evaluate.md) · [Five-seed and holdout comparison](results/modes/benchmark.md) · [Provenance](results/modes/provenance.json) · [Results index](results/README.md)
 
@@ -76,7 +76,7 @@ python -m pip install -e ".[app]" "synthpop-py==1.0.0"
 python -m streamlit run app.py
 ```
 
-Open [localhost:8501](http://localhost:8501). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose Fast, Balanced or Max Fidelity, and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
+Open [localhost:8501](http://localhost:8501). Select the DUO or students example, or upload a CSV locally. Define rules, approve them, choose Fast, Hybrid or Max Fidelity, and generate. Inspect the results and download the synthetic data, rules and report. No API key is needed for manual rules and core synthesis.
 
 ## Add a business rule
 
@@ -254,7 +254,7 @@ input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scor
 `scripts/evaluate.py` on the exported CSV files ([results/modes/official_evaluate.md](results/modes/official_evaluate.md)).
 `python -m rulecheck <file> --strict` exits with 0 for every mode.
 
-| Rule (DUO's rulecheck) | baseline (synthpop-py defaults) | `fast` | `balanced` | `max_fidelity` |
+| Rule (DUO's rulecheck) | baseline (synthpop-py defaults) | `fast` | `hybrid` | `max_fidelity` |
 |---|---:|---:|---:|---:|
 | 1 Birth city lies in birth country | 294 | 0 | 0 | 0 |
 | 2 Age difference matches both ages | 35,556 | 0 | 0 | 0 |
@@ -267,7 +267,7 @@ input, seed and number of rows. Written by `benchmarks/benchmark_modes.py`, scor
 | 6.3 No confession if mentally disturbed | 16 | 0 | 0 | 0 |
 | 6.4 Confession only if record complete | 203 | 0 | 0 | 0 |
 | **Rows with at least 1 violation** | **35,935** | **0** | **0** | **0** |
-| S_pMSE mean (lower is better) | 22.41 | 24.34 | 16.70 | 12.35 |
+| S_pMSE mean (lower is better) | 22.41 | 24.34 | 8.12 | 12.35 |
 
 | Provenance | |
 |---|---|
@@ -285,7 +285,7 @@ baseline was 21.92), so always compare each mode with the baseline of the same r
 
 ## Modes: quality against cost
 
-`synthesise(data, rules, mode="fast" | "balanced" | "max_fidelity", n=None, seed=None)` returns
+`synthesise(data, rules, mode="fast" | "hybrid" | "max_fidelity", n=None, seed=None)` returns
 `(synthetic_df, report_dict)`. It is the one entry point in `synthpop_constraints.api`; the modes are registered
 there with `register_mode`, so the app lists them. **No mode returns an exact copy of a real record**: such rows are
 replaced by newly generated ones. Near-copies (one column differs from a real record) are replaced too when they are
@@ -295,19 +295,26 @@ the closest real record).
 `fast` is the core constraint-aware engine. The other modes let it generate a larger pool of rule-valid rows and keep the
 rows that make the one- and two-way tables follow the original data, with a brake on overfitting and a guard that
 keeps the distance to real records where the engine has it. `max_fidelity` builds half of its pool with smoother
-trees, which makes it both more accurate and further from the real records.
+trees, which makes it both more accurate and further from the real records. `hybrid` builds a quarter of the same
+pool with calibrated trees: the lowest S_pMSE against the original data, at about 2.0 times the time, and
+about 7% worse than `max_fidelity` on unseen data.
 
 | 50,000 rows, 5 seeds | S_pMSE mean | violating rows | exact copies | near-copies per 50,000 | closest-record distance (5th pct) | S_pMSE on unseen data (holdout) | seconds |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | baseline (synthpop-py defaults) | 22.10 | 36,147 | 0.6 | 8.0 | 0.1180 | 186.4 | 8.1 |
 | `fast` | 24.32 | **0** | **0** | 0.0 | 0.1176 | 200.2 | 11.7 |
-| `balanced` | 16.64 | **0** | **0** | 0.0 | 0.1179 | 187.8 | 30.0 |
-| `max_fidelity` | **12.49** | **0** | **0** | 0.0 | 0.1274 | 177.5 | 150.6 |
+| `hybrid` | **8.01** | **0** | **0** | 0.0 | 0.1216 | 189.1 | ≈ 301 |
+| `max_fidelity` | 12.49 | **0** | **0** | 0.0 | 0.1274 | **177.5** | 150.6 |
+
+The `hybrid` row was measured in a separate run on another machine (`results/modes/hybrid_runs.json`); the paired
+comparison with `max_fidelity` on one runner is in [results/hybrid_pool.csv](results/hybrid_pool.csv)
+(S_pMSE 8.12 against 12.51, holdout 188.6 against 177.1).
 
 Read this table with three things in mind:
 
 - **The selection step uses the one- and two-way tables of the original data,** the same kind of table S_pMSE
-  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting.
+  scores. The holdout result (fit on half of the rows, score on the other half) is the check against overfitting:
+  `max_fidelity` is the best there, and `hybrid` buys part of its lower official score with a worse holdout score.
 - **Near-copies** are removed only where copies and near-copies are rare (at most 1% of the rows); on data with few
   or coarse columns they are counted and reported instead.
 - **These are signals, not a privacy guarantee.**

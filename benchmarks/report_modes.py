@@ -13,7 +13,7 @@ UNTOUCHED_SPLITS = [99, 2024, 555]   # must match benchmark_modes.py
 LABELS = {
     "baseline": "baseline (synthpop-py defaults, no rules)",
     "fast": "fast",
-    "balanced": "balanced",
+    "hybrid": "hybrid (measured in a separate run, see docs/modes.md)",
     "max_fidelity": "max_fidelity",
     "calibrated_cart": "rejected: CART proposal calibration (the 8.38 run)",
     "copy": "control: resampled training rows (pure copying)",

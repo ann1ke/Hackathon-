@@ -15,14 +15,14 @@ for every mode (rule violations, quality, timing), so the app shows any new mode
 
     from synthpop_constraints.api import register_mode
 
-    def _balanced(data, rules, n, seed):
+    def _mine(data, rules, n, seed):
         ...
         return synthetic, {"enforcement": [...]}          # details are free-form, JSON-serialisable
 
-    register_mode("balanced", _balanced, label="Balanced", description="...")
+    register_mode("mine", _mine, label="Mine", description="...")
 
 ``"fast"`` is defined here (rules enforced during synthesis with CART, see :mod:`.synthesis`);
-``"balanced"`` and ``"max_fidelity"`` are registered by :mod:`.modes` (see docs/modes.md).
+``"hybrid"`` and ``"max_fidelity"`` are registered by :mod:`.modes` (see docs/modes.md).
 """
 
 from __future__ import annotations
@@ -306,4 +306,4 @@ def _fast(data: pd.DataFrame, rules: RuleSet, n: int, seed: int | None) -> tuple
 register_mode("fast", _fast, label="Fast",
               description="Rules enforced during synthesis (CART + redraw of rule-breaking values). Seconds.")
 
-from . import modes as _modes  # noqa: E402, F401  (registers "balanced" and "max_fidelity")
+from . import modes as _modes  # noqa: E402, F401  (registers "hybrid" and "max_fidelity")

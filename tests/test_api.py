@@ -146,7 +146,7 @@ MARGIN_RULES = {"rules": [{"id": "pos", "then": "margin >= 0"}],
                 "derive": [{"column": "margin", "expression": "x - y"}]}
 
 
-@pytest.mark.parametrize("mode", ["fast", "balanced"])
+@pytest.mark.parametrize("mode", ["fast", "hybrid"])
 @pytest.mark.parametrize("target", [None, "margin"])
 def test_a_rule_on_a_derived_column_never_overwrites_the_computed_value(mode, target):
     data = _margin_data()
@@ -172,7 +172,7 @@ def test_the_final_check_verifies_derived_columns():
     assert evaluate(data, data, rules)["rows_with_violation"] == 0
 
 
-@pytest.mark.parametrize("mode", ["fast", "balanced"])
+@pytest.mark.parametrize("mode", ["fast", "hybrid"])
 def test_no_mode_returns_rows_that_break_an_impossible_rule(mode):
     rng = np.random.default_rng(1)
     data = pd.DataFrame({"a": rng.integers(0, 10, 300), "b": rng.choice(list("uv"), 300),

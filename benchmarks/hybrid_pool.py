@@ -3,7 +3,6 @@ import io
 import json
 import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -28,7 +27,7 @@ def main():
         mode = "max_fidelity"
         if percent:
             mode = f"experiment_{percent}"
-            profile = with_settings("max_fidelity", bastian_percent=percent)
+            profile = with_settings("max_fidelity", calibrated_percent=percent)
             def generate(data, rules, n, seed, settings=profile):
                 return run_profile(data, rules, n, seed, settings)
             register_mode(mode, generate)
