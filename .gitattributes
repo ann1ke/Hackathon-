@@ -1,0 +1,5 @@
+# GitHub language statistics (Linguist)
+# results/ holds generated outputs (e.g. the 4.8 MB Plotly chart results/chart.html).
+# Without this, GitHub shows the repo as ~90% HTML although the code is Python.
+results/** linguist-generated
+*.html linguist-documentation
